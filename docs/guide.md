@@ -38,6 +38,7 @@ ADRs, specs, RFCs, postmortems, meeting notes, ticket exports, vendor documentat
 | After a release, or once a week | `wiki lint` (flags pages superseded by later commits) |
 | After a big refactor or when you inherit the repo | `wiki doctor` (finds docs and code the wiki does not cover yet) |
 | This repo publishes a new version | paste [prompts/04-update.md](../prompts/04-update.md) |
+| You forget a command | `wiki help` (each command, with an example from your repo) |
 | Onboarding a colleague | open `knowledge/wiki/index.md`, or the folder in Obsidian (graph view) |
 
 ## 7. Caveats

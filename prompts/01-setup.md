@@ -30,7 +30,7 @@ The schema must work with any coding agent, so it lives in [WIKI_DIR]/AGENTS.md,
      wiki/sources/  wiki/entities/  wiki/concepts/  wiki/syntheses/   (+ .gitkeep)
 3. Write [WIKI_DIR]/AGENTS.md with these sections:
    - Purpose and roles: I choose the sources and ask questions; you write the whole wiki.
-   - Triggers: "wiki ingest <path>" runs INGEST, "wiki query <question>" runs QUERY, "wiki lint [scope]" runs LINT, "wiki doctor [scope]" runs DOCTOR. Read this whole file before running any of them.
+   - Triggers: "wiki ingest <path>" runs INGEST, "wiki query <question>" runs QUERY, "wiki lint [scope]" runs LINT, "wiki doctor [scope]" runs DOCTOR, "wiki help" runs HELP: fetch https://raw.githubusercontent.com/tizianocappai/llm-wiki-agents/main/prompts/05-help.md in full and run its prompt. It is read-only. Read this whole file before running any of them.
    - Fixed rules: NEVER modify raw/. Every factual claim cites its source with a relative link to wiki/sources/<slug>.md. Contradictions are never resolved silently: they go in the page's "## Open contradictions" section, with both sources.
    - Conventions: kebab-case file names; standard relative markdown links (not [[wikilinks]]), so they work on both GitHub and Obsidian; YAML frontmatter on every page with `type` (source|entity|concept|synthesis|overview), `sources` (list of slugs), `updated` (YYYY-MM-DD). Optional fields for pages that describe code: `code_paths` (list) and `verified_at` (full 40-character SHA of the commit you verified against, from `git rev-parse HEAD`).
    - INGEST workflow:
@@ -77,9 +77,9 @@ The schema must work with any coding agent, so it lives in [WIKI_DIR]/AGENTS.md,
         - Code gaps (types 3–4): propose the pages to create or update, with `code_paths` and `verified_at` = the current SHA (`git rev-parse HEAD`); write them, and update index.md, only after my OK;
      e) append a `## [YYYY-MM-DD] doctor | <title>` entry to the log with the number of gaps found and closed.
 4. Make sure you will find the schema in future sessions. Propose ONE pointer line for the root instruction file your tool reads (AGENTS.md, CLAUDE.md, GEMINI.md, or your tool's equivalent):
-   "## Knowledge wiki — Before any wiki task, read [WIKI_DIR]/AGENTS.md. Triggers: wiki ingest, wiki query, wiki lint, wiki doctor."
+   "## Knowledge wiki — Before any wiki task, read [WIKI_DIR]/AGENTS.md. Triggers: wiki ingest, wiki query, wiki lint, wiki doctor, wiki help."
    If you are Claude Code, also propose [WIKI_DIR]/CLAUDE.md containing only the line `@AGENTS.md`, because Claude Code reads CLAUDE.md, not AGENTS.md.
-5. Optional: if your tool supports project-level custom commands, propose thin wrappers named wiki-ingest, wiki-query, wiki-lint and wiki-doctor in your tool's native format and location. Each one only says: read [WIKI_DIR]/AGENTS.md, then run the matching workflow with the command's arguments. If you are not sure of the format or location, skip this step and say so.
+5. Optional: if your tool supports project-level custom commands, propose thin wrappers named wiki-ingest, wiki-query, wiki-lint, wiki-doctor and wiki-help in your tool's native format and location. Each one only says: read [WIKI_DIR]/AGENTS.md, then run the matching workflow with the command's arguments. If you are not sure of the format or location, skip this step and say so.
 </task>
 
 <constraints>
