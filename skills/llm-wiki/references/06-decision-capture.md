@@ -1,0 +1,1 @@
+../../../prompts/06-decision-capture.md

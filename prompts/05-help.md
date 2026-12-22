@@ -24,16 +24,17 @@ This task is READ-ONLY.
    - setup: once, to create the wiki. Produces [WIKI_DIR]/ with AGENTS.md (the schema), raw/, wiki/index.md, wiki/log.md and wiki/overview.md, plus a pointer line in the root instruction file after my OK.
    - bootstrap: once, after setup, in a repo that already has code. Produces at most 15 pages that map the code, each with `code_paths` and `verified_at`.
    - update: when llm-wiki-agents publishes a new version. Brings the schema, the pointer line and the command wrappers up to date. Never touches raw/ or the wiki pages.
+   - decision capture: once, after setup, if I want agents to keep the decisions I make in any task. Adds a "Decision capture" rule and the trigger `wiki decisions` to the schema. Paste prompts/06-decision-capture.md.
    - wiki ingest <path>: a new source in raw/. Produces a page in wiki/sources/, new or updated entity and concept pages, an updated index.md and a log entry.
    - wiki query <question>: a question about the project. Produces an answer that cites wiki pages. If the answer has lasting value, it offers to file it in wiki/syntheses/.
    - wiki lint [scope]: after a release, or once a week. Produces a numbered report: contradictions, broken links, orphan pages, pages made stale by later commits.
    - wiki doctor [scope]: after a big refactor, or when I inherit the repo. Produces a numbered audit of the docs and code that the wiki does not cover yet.
    - wiki help: to see this table again. Read-only.
    Write the Example column as follows:
-   - A: ingest uses a real file in raw/, preferably one not ingested yet. query asks a plausible question about a topic in index.md. lint and doctor use a real page or folder as scope only where it helps. Mark setup as "done", and bootstrap as "done" if the log has a bootstrap entry. If the schema has triggers that are not in this list, add a row for each one, with the description from the schema.
+   - A: ingest uses a real file in raw/, preferably one not ingested yet. query asks a plausible question about a topic in index.md. lint and doctor use a real page or folder as scope only where it helps. Mark setup as "done", bootstrap as "done" if the log has a bootstrap entry, and decision capture as "done" if the schema has a "Decision capture" section. If the schema has triggers that are not in this list, add a row for each one, with the description from the schema.
    - B: ingest uses a real document from the repo, and says that it goes into raw/ first. query asks about a real module or folder.
    - C: generic examples, such as `wiki ingest knowledge/raw/meeting-notes.md` (example).
-   For setup, bootstrap and update, the example is the request in plain words, such as "set up an LLM Wiki", or the prompt file to paste.
+   For setup, bootstrap, update and decision capture, the example is the request in plain words, such as "set up an LLM Wiki", or the prompt file to paste.
 4. End with one line, "Next step: <command> — <reason>":
    - A: ingest if raw/ has files that are not ingested; else lint if there is no lint entry or the last one is older than 7 days; else query.
    - B: setup, then bootstrap.

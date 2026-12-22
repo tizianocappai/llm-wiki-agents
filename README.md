@@ -100,7 +100,7 @@ npx skills add tizianocappai/llm-wiki-agents -g
 
 By default, the skill goes into your project, for example `.claude/skills/llm-wiki/` for Claude Code or `.agents/skills/llm-wiki/` for Codex, Cursor, Gemini CLI and GitHub Copilot. With `-g` it goes into your home folder (`~/.claude/skills/`, `~/.agents/skills/`). The CLI sends anonymous telemetry unless you set `DISABLE_TELEMETRY=1`.
 
-Then ask your agent to "set up an LLM Wiki". The skill runs the same prompts as the quick start, with the same checkpoints. It also answers `wiki ingest`, `wiki query`, `wiki lint`, `wiki doctor`, `wiki help`, and requests to bootstrap or update the wiki.
+Then ask your agent to "set up an LLM Wiki". The skill runs the same prompts as the quick start, with the same checkpoints. It also answers `wiki ingest`, `wiki query`, `wiki lint`, `wiki doctor`, `wiki help`, and requests to bootstrap or update the wiki or to add decision capture.
 
 ## Daily use
 
@@ -148,6 +148,8 @@ npx skills update llm-wiki
 | [prompts/02-daily-use.md](prompts/02-daily-use.md) | Reference for the daily triggers |
 | [prompts/03-bootstrap-existing-project.md](prompts/03-bootstrap-existing-project.md) | Once, in a repo that already has code |
 | [prompts/04-update.md](prompts/04-update.md) | When this repo changes, to update an existing setup |
+| [prompts/05-help.md](prompts/05-help.md) | When you forget a command (`wiki help`) |
+| [prompts/06-decision-capture.md](prompts/06-decision-capture.md) | Once, after setup, so agents file the decisions you make in any task |
 | [skills/llm-wiki/SKILL.md](skills/llm-wiki/SKILL.md) | The skill: routes each request to the prompts above, with their checkpoints |
 | [docs/guide.md](docs/guide.md) | Step by step in an existing project: where the wiki lives, protecting `raw/`, what to ingest, caveats |
 
