@@ -34,6 +34,7 @@
   --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
   --gutter: clamp(20px, 4vw, 56px);
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; background: var(--paper); }
@@ -98,15 +99,38 @@ section { padding: calc(var(--u) * 12) 0; }
 /* Hero */
 .hero { padding-top: calc(var(--u) * 4); padding-bottom: calc(var(--u) * 10); }
 .hero h1 {
-  font-size: clamp(2.25rem, 1.2rem + 4.1vw, 4.6rem);
+  font-size: clamp(2.5rem, 1.2rem + 4.6vw, 5.25rem);
   font-weight: 800;
-  line-height: 1.02;
-  letter-spacing: -0.035em;
-  max-width: 25ch;
-  margin-bottom: calc(var(--u) * 4);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  max-width: 18ch;
+  margin-bottom: calc(var(--u) * 3);
 }
-.hero-grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: calc(var(--u) * 6); align-items: start; }
-.hero-grid .lead { margin-bottom: calc(var(--u) * 4); }
+.hero-intro { margin-bottom: calc(var(--u) * 5); }
+.hero-grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: calc(var(--u) * 6); align-items: start; margin-top: calc(var(--u) * 8); }
+.hero-grid > div > p:first-child { margin-bottom: calc(var(--u) * 4); }
+/* first visit only: one short staggered entrance for the hero, transform + opacity */
+.hero .in { opacity: 0; transform: translateY(10px); animation: rise 520ms var(--ease-out) forwards; }
+.hero-intro .lead.in { animation-delay: 60ms; }
+.cmp.in { animation-delay: 120ms; }
+@keyframes rise { to { opacity: 1; transform: none; } }
+
+/* Before / after: the same question, without and with the wiki. The range input is the handle. */
+.cmp { position: relative; display: grid; margin: 0; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--hair); user-select: none; -webkit-user-select: none; }
+.cmp .pane {
+  grid-area: 1 / 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: calc(var(--u) * 6);
+  padding: calc(var(--u) * 3) 0; font-family: var(--mono); font-size: clamp(0.8125rem, 0.7rem + 0.4vw, 1rem); line-height: 1.7;
+}
+.cmp .pane p { margin: 0; max-width: none; }
+.cmp .with { background: var(--paper); clip-path: inset(0 0 0 50%); }
+.cmp .k { display: block; font-family: var(--sans); font-weight: 700; font-size: 0.9375rem; margin-bottom: var(--u); }
+.cmp .dim { color: var(--ink-2); }
+.cmp .amb { color: var(--check); }
+.cmp .bad { color: var(--stale); }
+.cmp .rule { position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; background: var(--ink); transform: translateX(-1px); pointer-events: none; }
+.cmp .rule span { position: absolute; top: calc(var(--u) * 2); left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--paper); font: 700 0.75rem/1 var(--sans); padding: 6px 8px; border-radius: 2px; white-space: nowrap; }
+.cmp input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
+.cmp input:focus-visible ~ .rule { outline: 2px solid var(--check); outline-offset: 2px; }
 .label { display: block; font-weight: 700; font-size: 0.9375rem; margin-bottom: var(--u); }
 .label .need { display: block; font-weight: 400; color: var(--ink-2); }
 .alt { margin-top: calc(var(--u) * 2); font-size: 0.9375rem; }
@@ -129,13 +153,20 @@ section { padding: calc(var(--u) * 12) 0; }
   font: 600 0.8125rem/1 var(--sans); color: var(--ink); background: var(--paper);
   border: 1px solid var(--ink); border-radius: 2px; padding: calc(var(--u) * 1) calc(var(--u) * 1.5); cursor: pointer;
   min-height: 36px; min-width: 72px;
+  transition: transform 160ms var(--ease-out);
 }
-.copy:hover { background: var(--ink); color: var(--paper); }
+/* every pressable control answers the press */
+.copy:active, .toggle:active, .cta:active { transform: scale(0.97); }
+@media (hover: hover) and (pointer: fine) {
+  .copy:hover { background: var(--ink); color: var(--paper); }
+  .hero .copy:hover { background: var(--check-deep); border-color: var(--check-deep); color: var(--paper); }
+  .toggle:hover { background: var(--ink); color: var(--paper); }
+  .cta:hover { background: var(--check-deep); color: var(--paper); }
+}
 .copy[data-state="done"] { background: var(--check); border-color: var(--check); color: var(--paper); }
 .copy[data-state="fail"] { border-color: var(--ink-2); color: var(--ink-2); }
 /* the hero copy is the page's first action, so it carries the action colour */
 .hero .copy { background: var(--check); border-color: var(--check); color: var(--paper); }
-.hero .copy:hover { background: var(--check-deep); border-color: var(--check-deep); }
 .hero .copy[data-state="done"] { background: var(--ink); border-color: var(--ink); }
 .hero .copy[data-state="fail"] { background: var(--paper); border-color: var(--ink-2); color: var(--ink-2); }
 
@@ -175,8 +206,8 @@ section { padding: calc(var(--u) * 12) 0; }
 .toggle {
   font: 600 0.875rem/1.2 var(--sans); color: var(--ink); background: transparent; border: 1px solid var(--ink);
   border-radius: 2px; padding: calc(var(--u) * 1.25) calc(var(--u) * 2); cursor: pointer; min-height: 40px; text-align: left;
+  transition: transform 160ms var(--ease-out);
 }
-.toggle:hover { background: var(--ink); color: var(--paper); }
 .lint-out { margin: calc(var(--u) * 1.5) 0 0; font-size: 0.875rem; line-height: 1.5; }
 .flag { color: var(--stale); font-weight: 700; }
 .lint-out code { white-space: nowrap; }
@@ -247,8 +278,8 @@ section { padding: calc(var(--u) * 12) 0; }
   display: inline-flex; align-items: center; gap: calc(var(--u) * 1.5); margin-top: calc(var(--u) * 2);
   background: var(--check); color: var(--paper); text-decoration: none; font-weight: 700; font-size: 1.125rem;
   padding: calc(var(--u) * 2) calc(var(--u) * 3); border-radius: 2px; min-height: 56px;
+  transition: transform 160ms var(--ease-out);
 }
-.cta:hover { background: var(--check-deep); color: var(--paper); }
 .cta .mono { font-weight: 400; font-size: 0.9375rem; opacity: 0.85; }
 .skipit { margin-top: calc(var(--u) * 6); border-top: 1px solid var(--hair); padding-top: calc(var(--u) * 2); }
 footer { border-top: 1px solid var(--hair); padding: calc(var(--u) * 3) 0 calc(var(--u) * 5); font-size: 0.875rem; color: var(--ink-2); }
@@ -266,8 +297,14 @@ footer p { max-width: none; margin: 0; }
   body { font-size: 16px; }
   section { padding: calc(var(--u) * 8) 0; }
   .hero { padding-top: calc(var(--u) * 4); }
-  .hero h1 { font-size: 1.875rem; letter-spacing: -0.03em; margin-bottom: calc(var(--u) * 3); }
+  .hero h1 { font-size: 2.5rem; letter-spacing: -0.035em; margin-bottom: calc(var(--u) * 3); }
   .hero .lead { font-size: 1.0625rem; margin-bottom: calc(var(--u) * 3); }
+  .hero-grid { margin-top: calc(var(--u) * 5); }
+  /* on a phone the two sessions stack: no handle to drag, nothing hidden */
+  .cmp .pane { grid-area: auto; grid-template-columns: minmax(0, 1fr); font-size: 0.8125rem; padding: calc(var(--u) * 2.5) 0; }
+  .cmp .pane > div:empty { display: none; }
+  .cmp .with { clip-path: none !important; border-top: 1px solid var(--hair); }
+  .cmp input, .cmp .rule { display: none; }
   .head .wrap { gap: 4px calc(var(--u) * 2); padding-top: calc(var(--u) * 1.5); padding-bottom: calc(var(--u) * 1.5); }
   .head nav ul { gap: var(--u) calc(var(--u) * 1.75); font-size: 0.875rem; }
   .cmd { grid-template-columns: minmax(0, 1fr); }
@@ -321,10 +358,49 @@ footer p { max-width: none; margin: 0; }
 
 <section class="hero" aria-labelledby="title">
   <div class="wrap">
-    <h1 id="title">Give your coding agents a project wiki they maintain themselves, so the team stops re-explaining the codebase every session.</h1>
+    <div class="hero-intro">
+      <h1 id="title" class="in">Same question. One agent remembers.</h1>
+      <p class="lead in">Give your coding agents a project wiki they maintain themselves, so the team stops re-explaining the codebase every session.</p>
+    </div>
+
+    <figure class="cmp in" id="cmp" aria-labelledby="cmp-cap">
+      <figcaption id="cmp-cap" class="vh">The same question asked in a new session, without a wiki and with the LLM Wiki</figcaption>
+      <div class="pane without">
+        <p>
+          <span class="k">Without a wiki · new session</span>
+          &gt; How is the invoice total computed?<br>
+          <span class="dim">Searching the codebase…</span><br>
+          <span class="dim">Reading src/billing/invoice.py</span><br>
+          <span class="dim">Reading src/billing/tax.py</span><br>
+          <span class="dim">Reading src/billing/discounts.py</span><br>
+          <span class="dim">Reading tests/test_invoice.py</span><br>
+          <span class="dim">… 11 more files</span><br>
+          A best guess, from what this session read.<br>
+          <span class="bad">Gone when the session ends.</span>
+        </p>
+        <div></div>
+      </div>
+      <div class="pane with" id="cmp-with">
+        <div></div>
+        <p>
+          <span class="k">With the LLM Wiki · new session</span>
+          &gt; How is the invoice total computed?<br>
+          <span class="dim">Reading knowledge/wiki/index.md</span><br>
+          <span class="dim">Reading wiki/concepts/invoice-total.md</span><br>
+          <span class="amb">verified_at ee885e7 · no later commit</span><br>
+          An answer that cites the page and<br>src/billing/invoice.py at ee885e7.<br>
+          Anything it does not cover: <span class="amb">[not in wiki]</span><br>
+          <span class="amb">Written once, reviewed in git.</span>
+        </p>
+      </div>
+      <input type="range" min="8" max="92" value="50" id="cmp-range" aria-label="Move the divider between the session without a wiki and the session with the LLM Wiki">
+      <div class="rule" id="cmp-rule" aria-hidden="true"><span>⇆ Drag</span></div>
+    </figure>
+    <p class="note">Illustration of the query workflow, not a recorded session.</p>
+
     <div class="hero-grid">
       <div>
-        <p class="lead">Ready-to-paste prompts, plus an optional skill, that set up Andrej Karpathy’s <a href="https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f">LLM Wiki</a> pattern in your repository. The agent reads the sources you choose, writes interlinked markdown pages with citations, and keeps them in step with the code.</p>
+        <p>Ready-to-paste prompts, plus an optional skill, that set up Andrej Karpathy’s <a href="https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f">LLM Wiki</a> pattern in your repository. The agent reads the sources you choose, writes interlinked markdown pages with citations, and keeps them in step with the code.</p>
         <span class="label" id="hero-cmd">1. Install the skill at the root of your project <span class="need">Needs Node.js 22.20 or later</span></span>
         <div class="cmd">
           <pre><code>npx skills add <span class="slug">tizianocappai/llm-wiki-agents</span></code></pre>
@@ -643,6 +719,17 @@ Your own changes kept; only what you approve applied
       }
     });
   });
+
+  // before / after divider: clip the "with" pane directly, no inherited variable
+  var range = document.getElementById('cmp-range');
+  var withPane = document.getElementById('cmp-with');
+  var rule = document.getElementById('cmp-rule');
+  function slide() {
+    withPane.style.clipPath = 'inset(0 0 0 ' + range.value + '%)';
+    rule.style.left = range.value + '%';
+  }
+  range.addEventListener('input', slide);
+  slide();
 
   var entry = document.getElementById('entry');
   var toggle = document.getElementById('lint-toggle');
