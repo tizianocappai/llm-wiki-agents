@@ -1,0 +1,1 @@
+../../../prompts/02-daily-use.md

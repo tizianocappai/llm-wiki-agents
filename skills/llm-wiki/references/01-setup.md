@@ -1,0 +1,1 @@
+../../../prompts/01-setup.md
