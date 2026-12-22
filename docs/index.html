@@ -112,7 +112,7 @@ section { padding: calc(var(--u) * 12) 0; }
 /* first visit only: one short staggered entrance for the hero, transform + opacity */
 .hero .in { opacity: 0; transform: translateY(10px); animation: rise 520ms var(--ease-out) forwards; }
 .hero-intro .lead.in { animation-delay: 60ms; }
-.cmp.in { animation-delay: 120ms; }
+.cmp.in, .note.in { animation-delay: 120ms; }
 @keyframes rise { to { opacity: 1; transform: none; } }
 
 /* Before / after: the same question, without and with the wiki. The range input is the handle. */
@@ -184,9 +184,13 @@ section { padding: calc(var(--u) * 12) 0; }
 .entry[data-stale="true"] .sha { color: var(--stale); }
 .entry[data-stale="true"] .sha::after { transform: scaleX(1); }
 .proof-sha { grid-column: 1 / -1; }
-.verdict { margin: 0; font-size: 1.25rem; line-height: 1.35; font-weight: 650; max-width: 22ch; }
-.v-stale, .entry[data-stale="true"] .v-ok { display: none; }
-.entry[data-stale="true"] .v-stale { display: inline; color: var(--stale); }
+.verdict { margin: 0; font-size: 1.25rem; line-height: 1.35; font-weight: 650; max-width: 22ch; display: grid; }
+/* both verdicts share one cell and crossfade; the blur blends them into one change */
+.verdict > span { grid-area: 1 / 1; }
+.v-ok { transition: opacity 200ms ease, filter 200ms ease, visibility 0s; }
+.v-stale { color: var(--stale); }
+.v-stale, .entry[data-stale="true"] .v-ok { opacity: 0; filter: blur(2px); visibility: hidden; transition: opacity 200ms ease, filter 200ms ease, visibility 0s linear 200ms; }
+.entry[data-stale="true"] .v-stale { opacity: 1; filter: none; visibility: visible; transition: opacity 200ms ease, filter 200ms ease, visibility 0s; }
 .log { list-style: none; margin: calc(var(--u) * 0.5) 0 0 5px; padding: 0; border-left: 2px solid var(--hair); font-size: 0.875rem; line-height: 1.4; }
 .log li { position: relative; padding: 0 0 calc(var(--u) * 2) calc(var(--u) * 2.5); }
 .log li:last-child { padding-bottom: 0; }
@@ -198,10 +202,20 @@ section { padding: calc(var(--u) * 12) 0; }
 .log .c-head::before { background: var(--ink); }
 .log .c-verified b { color: var(--check); }
 .log .c-verified::before { background: var(--check); }
-.log .c-later { display: none; }
 .log .c-later b { color: var(--stale); }
 .log .c-later::before { background: var(--stale); }
-.entry[data-stale="true"] .c-later { display: block; animation: inkin 420ms var(--ease) both; }
+/* what a later commit adds opens in height, so the rows below slide instead of jumping; exit is faster than entry */
+.reveal {
+  display: grid; grid-template-rows: 0fr; opacity: 0; visibility: hidden;
+  transition: grid-template-rows 200ms var(--ease-out), opacity 200ms var(--ease-out), visibility 0s linear 200ms;
+}
+.reveal > div { min-height: 0; overflow: hidden; }
+.entry[data-stale="true"] .reveal {
+  grid-template-rows: 1fr; opacity: 1; visibility: visible;
+  transition: grid-template-rows 250ms var(--ease-out), opacity 250ms var(--ease-out), visibility 0s;
+}
+.log li.reveal { padding-bottom: 0; }
+.log li.reveal > div > div { padding-bottom: calc(var(--u) * 2); }
 .lint { border-top: 1px solid var(--hair); padding-top: calc(var(--u) * 2); }
 .toggle {
   font: 600 0.875rem/1.2 var(--sans); color: var(--ink); background: transparent; border: 1px solid var(--ink);
@@ -211,9 +225,6 @@ section { padding: calc(var(--u) * 12) 0; }
 .lint-out { margin: calc(var(--u) * 1.5) 0 0; font-size: 0.875rem; line-height: 1.5; }
 .flag { color: var(--stale); font-weight: 700; }
 .lint-out code { white-space: nowrap; }
-.lint-out[hidden] { display: none; }
-.entry[data-stale="true"] .lint-out { animation: inkin 420ms var(--ease) both; }
-@keyframes inkin { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 
 /* Problem */
 .ledger { margin: calc(var(--u) * 5) 0 0; padding: 0; list-style: none; border-top: 2px solid var(--ink); }
@@ -328,10 +339,18 @@ footer p { max-width: none; margin: 0; }
   .compare td.wiki::before { font-size: 0.8125rem; }
   .cta { width: 100%; justify-content: space-between; flex-wrap: wrap; }
 }
+/* reduced motion: no movement, but fades and colour changes stay, since they explain the state */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+  .hero .in { transform: none; animation: fade 200ms ease forwards; }
+  .note.in, .cmp.in, .hero-intro .lead.in { animation-delay: 0ms; }
+  .copy:active, .toggle:active, .cta:active { transform: none; }
+  .sha::after { transform: scaleX(1); opacity: 0; transition: opacity 200ms ease; }
+  .entry[data-stale="true"] .sha::after { opacity: 1; }
+  .reveal { transition: opacity 200ms ease, visibility 0s linear 200ms; }
+  .entry[data-stale="true"] .reveal { transition: opacity 200ms ease, visibility 0s; }
 }
+@keyframes fade { to { opacity: 1; } }
 </style>
 </head>
 <body>
@@ -396,7 +415,7 @@ footer p { max-width: none; margin: 0; }
       <input type="range" min="8" max="92" value="50" id="cmp-range" aria-label="Move the divider between the session without a wiki and the session with the LLM Wiki">
       <div class="rule" id="cmp-rule" aria-hidden="true"><span>⇆ Drag</span></div>
     </figure>
-    <p class="note">Illustration of the query workflow, not a recorded session.</p>
+    <p class="note in">Illustration of the query workflow, not a recorded session.</p>
 
     <div class="hero-grid">
       <div>
@@ -423,7 +442,7 @@ footer p { max-width: none; margin: 0; }
             <span class="proof-k">git log, newest first</span>
             <ol class="log">
               <li class="c-head"><b class="mono">HEAD</b></li>
-              <li class="c-later"><b>A later commit</b><span class="mono">changes src/billing/invoice.py</span></li>
+              <li class="c-later reveal"><div><div><b>A later commit</b><span class="mono">changes src/billing/invoice.py</span></div></div></li>
               <li class="c-verified"><b class="mono">ee885e7</b><span>the commit the page was checked against</span></li>
               <li class="c-source"><b class="mono">bde4c6e</b><span>an earlier commit the page cites as a source</span></li>
             </ol>
@@ -431,7 +450,7 @@ footer p { max-width: none; margin: 0; }
         </div>
         <div class="lint">
           <button class="toggle" type="button" id="lint-toggle" aria-expanded="false" aria-controls="lint-out">Commit a change to <code>invoice.py</code></button>
-          <p class="lint-out" id="lint-out" hidden><code>git log ee885e7..HEAD -- src/billing/invoice.py</code> returns a commit, so <code>wiki lint</code> flags the page and asks you before it proposes the update.</p>
+          <div class="reveal" id="lint-out"><div><p class="lint-out"><code>git log ee885e7..HEAD -- src/billing/invoice.py</code> returns a commit, so <code>wiki lint</code> flags the page and asks you before it proposes the update.</p></div></div>
           <p class="note">Illustration of the lint workflow, on a page from a test run on a small sample repo (see the README).</p>
         </div>
       </figure>
@@ -739,11 +758,9 @@ One page each in <i>wiki/decisions/</i>, with context and options rejected</pre>
 
   var entry = document.getElementById('entry');
   var toggle = document.getElementById('lint-toggle');
-  var out = document.getElementById('lint-out');
   toggle.addEventListener('click', function () {
     var stale = entry.dataset.stale !== 'true';
     entry.dataset.stale = String(stale);
-    out.hidden = !stale;
     toggle.setAttribute('aria-expanded', String(stale));
     toggle.innerHTML = stale ? 'Back to the verified page' : 'Commit a change to <code>invoice.py</code>';
   });
