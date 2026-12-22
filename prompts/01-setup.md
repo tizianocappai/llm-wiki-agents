@@ -11,8 +11,8 @@ The pattern, in short:
 - Wiki: interlinked markdown pages that you write and maintain entirely (source summaries, entities, concepts, comparisons, overview). The wiki grows richer with every source.
 - Schema: an instructions file with structure, conventions and workflows. We evolve it together.
 - index.md: catalog by category, with a link and a one-line summary for each page. Updated on every ingest and read first on every query.
-- log.md: append-only. Every entry starts with `## [YYYY-MM-DD] <ingest|query|lint> | <title>`.
-- Operations: ingest, query, lint.
+- log.md: append-only. Every entry starts with `## [YYYY-MM-DD] <ingest|query|lint|doctor> | <title>`.
+- Operations: ingest, query, lint, doctor.
 Wiki folder: [WIKI_DIR] (if left empty, use `knowledge/`).
 The schema must work with any coding agent, so it lives in [WIKI_DIR]/AGENTS.md, a plain markdown file with no tool-specific syntax.
 </context>
@@ -30,7 +30,7 @@ The schema must work with any coding agent, so it lives in [WIKI_DIR]/AGENTS.md,
      wiki/sources/  wiki/entities/  wiki/concepts/  wiki/syntheses/   (+ .gitkeep)
 3. Write [WIKI_DIR]/AGENTS.md with these sections:
    - Purpose and roles: I choose the sources and ask questions; you write the whole wiki.
-   - Triggers: "wiki ingest <path>" runs INGEST, "wiki query <question>" runs QUERY, "wiki lint [scope]" runs LINT. Read this whole file before running any of them.
+   - Triggers: "wiki ingest <path>" runs INGEST, "wiki query <question>" runs QUERY, "wiki lint [scope]" runs LINT, "wiki doctor [scope]" runs DOCTOR. Read this whole file before running any of them.
    - Fixed rules: NEVER modify raw/. Every factual claim cites its source with a relative link to wiki/sources/<slug>.md. Contradictions are never resolved silently: they go in the page's "## Open contradictions" section, with both sources.
    - Conventions: kebab-case file names; standard relative markdown links (not [[wikilinks]]), so they work on both GitHub and Obsidian; YAML frontmatter on every page with `type` (source|entity|concept|synthesis|overview), `sources` (list of slugs), `updated` (YYYY-MM-DD). Optional fields for pages that describe code: `code_paths` (list) and `verified_at` (SHA of the commit you verified against).
    - INGEST workflow:
@@ -61,10 +61,25 @@ The schema must work with any coding agent, so it lives in [WIKI_DIR]/AGENTS.md,
           Reply on one line, for example: `1A 2C 3: <your own answer>`
      d) apply ONLY the decisions I gave and the other findings I approved. Every conflict I did not answer goes in "## Open contradictions" with both sources. Update `updated` in the frontmatter of every page you touch;
      e) append an entry to the log that lists each finding and the decision taken (or "unresolved").
+   - DOCTOR workflow: finds the gaps between [WIKI_DIR] and the rest of the repo (coverage); the wiki's internal consistency is LINT's job. Read-only until my OK. NEVER modify existing files in raw/. Never invent content to fill a gap: what the sources do not say becomes a question.
+     a) Inventory: read this schema, wiki/index.md and the last 5 log entries; list the project files with `git ls-files` (never untracked or gitignored files), excluding [WIKI_DIR]; group the code by top-level folder or module. If [scope] is given, limit yourself to it;
+     b) look for these gaps, each with its evidence (path or page):
+        1. files in raw/ without a matching wiki/sources/<slug>.md (never ingested);
+        2. project documents (README, docs/, ADRs, specs, CHANGELOG) neither in raw/ nor cited by any page;
+        3. code modules or folders not covered by any `code_paths`;
+        4. `code_paths` pointing to files that no longer exist (files that still exist but changed after `verified_at` are LINT's job);
+        5. information gaps: central entities or concepts in the code (main modules, external integrations, configuration, data models) without a page, and questions only I can answer (the reason behind a decision, an owner, the status of a deprecated module).
+        For each finding, state whether you checked it against the file or inferred it;
+     c) produce a numbered audit grouped by type of gap, at most 25 findings (then "+N more, run `wiki doctor <scope>`"). Each finding gives its evidence, checked | inferred, and the proposed next step: `ingest`, `question for you`, `run wiki lint`, `none (out of scope)`;
+     d) Resolution:
+        - Gaps that need my answer (type 5 and doubtful cases): if your tool has a structured question tool (such as AskUserQuestion), use it: one question per gap, at most 4 questions per call, a short header (12 characters or fewer) such as "Gap 4", 2–4 options with the recommended one first, marked "(Recommended)"; send more calls if there are more gaps. If it does not, write the questions in chat in the same format as LINT step c) (heading "### Gap resolution", numbered bold title with evidence, lettered options, one-line reply such as `1A 2C 3: <your own answer>`) and wait for my answer;
+        - Missing documents (types 1–2): show the list and ask once: "all / pick numbers / none". Copy each chosen document from outside raw/ into raw/ only after my OK, then run INGEST on one source at a time, including its confirmation at step c);
+        - Code gaps (types 3–4): propose the pages to create or update, with `code_paths` and `verified_at` = the current SHA (`git rev-parse HEAD`); write them, and update index.md, only after my OK;
+     e) append a `## [YYYY-MM-DD] doctor | <title>` entry to the log with the number of gaps found and closed.
 4. Make sure you will find the schema in future sessions. Propose ONE pointer line for the root instruction file your tool reads (AGENTS.md, CLAUDE.md, GEMINI.md, or your tool's equivalent):
-   "## Knowledge wiki — Before any wiki task, read [WIKI_DIR]/AGENTS.md. Triggers: wiki ingest, wiki query, wiki lint."
+   "## Knowledge wiki — Before any wiki task, read [WIKI_DIR]/AGENTS.md. Triggers: wiki ingest, wiki query, wiki lint, wiki doctor."
    If you are Claude Code, also propose [WIKI_DIR]/CLAUDE.md containing only the line `@AGENTS.md`, because Claude Code reads CLAUDE.md, not AGENTS.md.
-5. Optional: if your tool supports project-level custom commands, propose thin wrappers named wiki-ingest, wiki-query and wiki-lint in your tool's native format and location. Each one only says: read [WIKI_DIR]/AGENTS.md, then run the matching workflow with the command's arguments. If you are not sure of the format or location, skip this step and say so.
+5. Optional: if your tool supports project-level custom commands, propose thin wrappers named wiki-ingest, wiki-query, wiki-lint and wiki-doctor in your tool's native format and location. Each one only says: read [WIKI_DIR]/AGENTS.md, then run the matching workflow with the command's arguments. If you are not sure of the format or location, skip this step and say so.
 </task>
 
 <constraints>

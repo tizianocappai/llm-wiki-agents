@@ -14,6 +14,10 @@ wiki query <your question>
 wiki lint
 ```
 
+```
+wiki doctor
+```
+
 If the setup created command wrappers for your tool, you can use them instead, e.g. `/wiki-ingest knowledge/raw/<source-file>.md`.
 
 If your agent ignores the trigger, start the message with: `Read knowledge/AGENTS.md, then`.
