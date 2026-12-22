@@ -1,34 +1,34 @@
-# LLM Wiki per Claude Code
+# LLM Wiki for Claude Code
 
-Prompt pronti da incollare in Claude Code per adottare il pattern [LLM Wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) di Andrej Karpathy: invece di fare RAG a ogni domanda, l'agente costruisce e mantiene nel tempo un wiki markdown di pagine collegate tra loro.
+Ready-to-paste Claude Code prompts for adopting Andrej Karpathy's [LLM Wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) pattern. Instead of running RAG on every question, the agent builds and maintains a markdown wiki of interlinked pages over time.
 
-Il pattern ha tre livelli:
+The pattern has three layers:
 
-- **`raw/`**: le sorgenti che scegli tu. Sono immutabili.
-- **`wiki/`**: le pagine scritte e mantenute dall'LLM, con `index.md` (catalogo) e `log.md` (cronologia append-only).
-- **Schema** (`CLAUDE.md`): struttura, convenzioni e workflow.
+- **`raw/`**: the sources you choose. They are immutable.
+- **`wiki/`**: the pages written and maintained by the LLM, with `index.md` (catalog) and `log.md` (append-only history).
+- **Schema** (`CLAUDE.md`): structure, conventions and workflows.
 
-Le operazioni sono tre: **ingest**, **query** e **lint**.
+There are three operations: **ingest**, **query** and **lint**.
 
-Il gist è volutamente astratto. Nomi delle cartelle, frontmatter, formato dei link e slash command sono scelte di questo repo.
+The gist is intentionally abstract. Folder names, frontmatter, link format and slash commands are choices made by this repo.
 
-## Prompt
+## Prompts
 
-| File | Quando |
+| File | When |
 |---|---|
-| [prompts/01-setup.md](prompts/01-setup.md) | Una volta, per creare struttura, schema e slash command |
-| [prompts/02-uso-quotidiano.md](prompts/02-uso-quotidiano.md) | Ogni giorno: `/wiki-ingest`, `/wiki-query`, `/wiki-lint` |
-| [prompts/03-bootstrap-progetto-esistente.md](prompts/03-bootstrap-progetto-esistente.md) | Una volta, in un repo che ha già codice |
+| [prompts/01-setup.md](prompts/01-setup.md) | Once, to create the structure, schema and slash commands |
+| [prompts/02-daily-use.md](prompts/02-daily-use.md) | Every day: `/wiki-ingest`, `/wiki-query`, `/wiki-lint` |
+| [prompts/03-bootstrap-existing-project.md](prompts/03-bootstrap-existing-project.md) | Once, in a repo that already has code |
 
-> Questi prompt sono pensati per un agente che ha accesso reale al sistema. Prima di incollarli, controlla i limiti sui file, le azioni vietate e le condizioni di stop, e verifica che percorsi e permessi corrispondano al tuo progetto.
+> These prompts are for an agent with real system access. Before pasting them, review the file scope limits, forbidden actions and stop conditions, and check that paths and permissions match your project.
 
-## Struttura creata dal setup
+## Structure created by the setup
 
 ```
 knowledge/
   CLAUDE.md          schema
-  raw/               sorgenti immutabili
-  raw/assets/        immagini delle sorgenti
+  raw/               immutable sources
+  raw/assets/        images from the sources
   wiki/
     index.md
     log.md
@@ -38,45 +38,45 @@ knowledge/
   wiki-ingest.md  wiki-query.md  wiki-lint.md
 ```
 
-## Guida: usarlo in un progetto esistente
+## Guide: using it in an existing project
 
-### 1. Decidi dove mettere il wiki
+### 1. Decide where the wiki lives
 
-- **Dentro il repo** (`knowledge/`): è la scelta predefinita. Il wiki viene versionato insieme al codice e lo vedi nelle PR.
-- **In un repo separato**: conviene quando la conoscenza riguarda più repo o quando le sorgenti contengono materiale riservato che non deve finire nel repo del codice.
+- **Inside the repo** (`knowledge/`): the default choice. The wiki is versioned with the code and shows up in PRs.
+- **In a separate repo**: better when the knowledge spans several repos, or when the sources contain confidential material that must not end up in the code repo.
 
-### 2. Esegui il setup
+### 2. Run the setup
 
-Usa [prompts/01-setup.md](prompts/01-setup.md). Se il repo ha già un `CLAUDE.md`, l'agente si limita a proporti una sezione di 2 righe da aggiungere. Le regole del wiki restano in `knowledge/CLAUDE.md`, separate dalle regole del codice.
+Use [prompts/01-setup.md](prompts/01-setup.md). If the repo already has a `CLAUDE.md`, the agent only proposes a 2-line section to append. The wiki rules stay in `knowledge/CLAUDE.md`, separate from the code rules.
 
-### 3. Proteggi `raw/` con i permessi (consigliato)
+### 3. Protect `raw/` with permissions (recommended)
 
-Dai commenti al gist emerge che il solo prompt non basta a impedire che l'agente modifichi le sorgenti. Aggiungi quindi in `.claude/settings.json`:
+Comments on the gist show that a prompt alone is not enough to stop the agent from modifying the sources. Add this to `.claude/settings.json`:
 
 ```json
 { "permissions": { "deny": ["Edit(knowledge/raw/**)", "Write(knowledge/raw/**)"] } }
 ```
 
-### 4. Fai il bootstrap
+### 4. Bootstrap
 
-Usa [prompts/03-bootstrap-progetto-esistente.md](prompts/03-bootstrap-progetto-esistente.md). Ottieni una prima mappa del codice di al massimo 15 pagine, legate allo SHA del commit su cui sono state verificate. Il codice non va copiato in `raw/`: si cita per percorso e commit, così il lint può accorgersi quando una pagina diventa obsoleta.
+Use [prompts/03-bootstrap-existing-project.md](prompts/03-bootstrap-existing-project.md). You get a first map of the code of at most 15 pages, tied to the SHA of the commit they were verified against. Code is not copied into `raw/`: it is cited by path and commit, so lint can detect when a page goes stale.
 
-### 5. Popola `raw/` con quello che il codice non dice
+### 5. Fill `raw/` with what the code does not say
 
-ADR, spec, RFC, postmortem, note delle riunioni, export dei ticket, documentazione dei fornitori. Per gli articoli web puoi usare Obsidian Web Clipper. Fai un ingest alla volta e controlla le pagine che l'agente propone di toccare.
+ADRs, specs, RFCs, postmortems, meeting notes, ticket exports, vendor documentation. For web articles you can use Obsidian Web Clipper. Ingest one source at a time and review the pages the agent proposes to touch.
 
 ### 6. Routine
 
-| Quando | Comando |
+| When | Command |
 |---|---|
-| Arriva un documento nuovo | `/wiki-ingest knowledge/raw/...` |
-| Hai una domanda sul progetto | `/wiki-query ...` (archivia le risposte utili in `syntheses/`) |
-| Dopo una release o una volta a settimana | `/wiki-lint` (segnala le pagine superate dai commit successivi) |
-| Onboarding di un collega | apri `knowledge/wiki/index.md` o la cartella in Obsidian (graph view) |
+| A new document arrives | `/wiki-ingest knowledge/raw/...` |
+| You have a question about the project | `/wiki-query ...` (file useful answers in `syntheses/`) |
+| After a release, or once a week | `/wiki-lint` (flags pages superseded by later commits) |
+| Onboarding a colleague | open `knowledge/wiki/index.md`, or the folder in Obsidian (graph view) |
 
-### 7. Attenzioni
+### 7. Caveats
 
-- Revisiona le modifiche al wiki come se fossero codice: un ingest può toccare 10–15 pagine.
-- Con poco più di 100 sorgenti `index.md` basta. Oltre, valuta [qmd](https://github.com/tobi/qmd) per la ricerca.
-- Non mettere in `raw/` credenziali né dati personali, perché tutto finisce nella cronologia git.
-- Lo schema evolve: quando una convenzione non funziona, chiedi all'agente di aggiornare `knowledge/CLAUDE.md`.
+- Review wiki changes like code: one ingest can touch 10–15 pages.
+- Up to roughly 100 sources, `index.md` is enough. Beyond that, consider [qmd](https://github.com/tobi/qmd) for search.
+- Do not put credentials or personal data in `raw/`: everything ends up in the git history.
+- The schema evolves: when a convention does not work, ask the agent to update `knowledge/CLAUDE.md`.

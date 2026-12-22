@@ -1,0 +1,25 @@
+# Prompt 3 — Bootstrap an existing project
+
+Run this after [setup](01-setup.md). It creates a first map of the code in the wiki, tied to the SHA of the commit it was verified against.
+
+```
+<context>
+The wiki in [WIKI_DIR] has just been created and the schema is in [WIKI_DIR]/CLAUDE.md: read it first and follow its conventions.
+This repository already contains code and documentation. I want a first map of the project inside the wiki.
+</context>
+
+<task>
+1. Run `git rev-parse HEAD` and use the resulting SHA as `verified_at`.
+2. READ-ONLY, explore the repo structure (top-level folders, entry points, dependency manifests, README, docs/ and existing ADRs).
+3. Propose at most 15 pages to create: 1 overview.md, entity pages for the main modules or services, concept pages for domain concepts and architectural patterns. For each one give title, type and code_paths. Then WAIT for my confirmation.
+4. After confirmation, create the pages with `code_paths` and `verified_at` in the frontmatter. Also create wiki/sources/codebase-<first-7-chars-of-sha>.md as the reference source: code is not copied into raw/.
+5. List the existing documents (README, docs/, ADRs, specs) worth copying into raw/ for later ingests. Do not copy them yourself.
+6. Update index.md and log.md.
+</task>
+
+<constraints>
+- NEVER modify files outside [WIKI_DIR]. Code is read-only.
+- Describe only what you read in the code. Mark anything you infer with "[inferred]".
+- Stop after step 6 with a summary: pages created, uncertain points, recommended next ingests.
+</constraints>
+```
