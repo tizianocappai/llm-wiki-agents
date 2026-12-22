@@ -4,7 +4,7 @@ Run this after [setup](01-setup.md). It creates a first map of the code in the w
 
 ```
 <context>
-The wiki in [WIKI_DIR] has just been created and the schema is in [WIKI_DIR]/CLAUDE.md: read it first and follow its conventions.
+The wiki in [WIKI_DIR] has just been created and the schema is in [WIKI_DIR]/AGENTS.md: read it first and follow its conventions.
 This repository already contains code and documentation. I want a first map of the project inside the wiki.
 </context>
 

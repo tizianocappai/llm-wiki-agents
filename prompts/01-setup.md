@@ -1,6 +1,6 @@
 # Prompt 1 — Setup
 
-Works for new and existing projects. Start Claude Code from the repo root, replace `[WIKI_DIR]` (or leave it empty to use `knowledge/`), and paste the block below.
+Works for new and existing projects, with any coding agent that can read and write files (Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot, and others). Start the agent from the repo root, replace `[WIKI_DIR]` (or leave it empty to use `knowledge/`), and paste the block below.
 
 ```
 <context>
@@ -14,22 +14,23 @@ The pattern, in short:
 - log.md: append-only. Every entry starts with `## [YYYY-MM-DD] <ingest|query|lint> | <title>`.
 - Operations: ingest, query, lint.
 Wiki folder: [WIKI_DIR] (if left empty, use `knowledge/`).
+The schema must work with any coding agent, so it lives in [WIKI_DIR]/AGENTS.md, a plain markdown file with no tool-specific syntax.
 </context>
 
 <task>
-1. Inspect the repo: list the files in the root and check whether CLAUDE.md, .claude/commands/ and [WIKI_DIR] already exist. Report what you found before creating any file.
+1. Inspect the repo: list the files in the root and check whether [WIKI_DIR] and any agent instruction files already exist (AGENTS.md, CLAUDE.md, GEMINI.md, .cursor/rules/, .github/copilot-instructions.md). Tell me which coding agent you are. Report what you found before creating any file.
 2. Create this structure:
    [WIKI_DIR]/
-     CLAUDE.md            ← schema (content below)
+     AGENTS.md            ← schema (content below)
      raw/                 ← immutable sources (+ .gitkeep)
      raw/assets/          ← images from the sources (+ .gitkeep)
      wiki/index.md        ← headings: Overview, Sources, Entities, Concepts, Syntheses
      wiki/log.md          ← first entry: `## [TODAY] setup | Wiki initialization`
      wiki/overview.md     ← global synthesis, initially empty with frontmatter
      wiki/sources/  wiki/entities/  wiki/concepts/  wiki/syntheses/   (+ .gitkeep)
-   .claude/commands/wiki-ingest.md, wiki-query.md, wiki-lint.md
-3. Write [WIKI_DIR]/CLAUDE.md with these sections:
+3. Write [WIKI_DIR]/AGENTS.md with these sections:
    - Purpose and roles: I choose the sources and ask questions; you write the whole wiki.
+   - Triggers: "wiki ingest <path>" runs INGEST, "wiki query <question>" runs QUERY, "wiki lint [scope]" runs LINT. Read this whole file before running any of them.
    - Fixed rules: NEVER modify raw/. Every factual claim cites its source with a relative link to wiki/sources/<slug>.md. Contradictions are never resolved silently: they go in the page's "## Open contradictions" section, with both sources.
    - Conventions: kebab-case file names; standard relative markdown links (not [[wikilinks]]), so they work on both GitHub and Obsidian; YAML frontmatter on every page with `type` (source|entity|concept|synthesis|overview), `sources` (list of slugs), `updated` (YYYY-MM-DD). Optional fields for pages that describe code: `code_paths` (list) and `verified_at` (SHA of the commit you verified against).
    - INGEST workflow:
@@ -41,20 +42,23 @@ Wiki folder: [WIKI_DIR] (if left empty, use `knowledge/`).
      One source at a time, unless I ask for a batch.
    - QUERY workflow: read index.md first, then the relevant pages; answer citing the wiki pages; explicitly mark anything not covered as "[not in wiki]". If the answer has lasting value, offer to file it in wiki/syntheses/ and file it only if I confirm. Append an entry to the log.
    - LINT workflow: look for contradictions between pages, claims superseded by newer sources, orphan pages with no inbound links, concepts mentioned but without their own page, broken links, mismatches between index.md and the files present, gaps that new sources could fill; for pages with `code_paths`, check `git log <verified_at>..HEAD -- <code_paths>`. For each finding, state whether you verified it against the source or only against the wiki. Produce a numbered report and fix ONLY the items I approve. Append an entry to the log.
-4. Each file in .claude/commands/ makes Claude read [WIKI_DIR]/CLAUDE.md and then run the matching workflow using $ARGUMENTS (ingest: path of the source; query: the question; lint: optional scope).
+4. Make sure you will find the schema in future sessions. Propose ONE pointer line for the root instruction file your tool reads (AGENTS.md, CLAUDE.md, GEMINI.md, or your tool's equivalent):
+   "## Knowledge wiki — Before any wiki task, read [WIKI_DIR]/AGENTS.md. Triggers: wiki ingest, wiki query, wiki lint."
+   If you are Claude Code, also propose [WIKI_DIR]/CLAUDE.md containing only the line `@AGENTS.md`, because Claude Code reads CLAUDE.md, not AGENTS.md.
+5. Optional: if your tool supports project-level custom commands, propose thin wrappers named wiki-ingest, wiki-query and wiki-lint in your tool's native format and location. Each one only says: read [WIKI_DIR]/AGENTS.md, then run the matching workflow with the command's arguments. If you are not sure of the format or location, skip this step and say so.
 </task>
 
 <constraints>
 - Create only the files listed above. No dependencies, scripts, plugins or CI.
-- If a CLAUDE.md already exists in the root: do NOT rewrite it. Propose appending only this section at the end and wait for my OK before modifying it:
-  "## Knowledge wiki — See [WIKI_DIR]/CLAUDE.md. Use /wiki-ingest, /wiki-query, /wiki-lint."
-- If [WIKI_DIR] or one of the commands already exists: stop and ask me how to proceed. NEVER overwrite.
-- Do not touch anything outside [WIKI_DIR] and .claude/commands/.
+- Steps 4 and 5: show me the exact paths and content and wait for my OK before writing anything outside [WIKI_DIR].
+- If a root instruction file already exists: do NOT rewrite it. Only append the pointer line, after my OK.
+- If [WIKI_DIR] or one of the wrapper files already exists: stop and ask me how to proceed. NEVER overwrite.
+- Do not touch anything outside [WIKI_DIR], except what I approve in steps 4 and 5.
 </constraints>
 
 <done_when>
-- `find [WIKI_DIR] .claude/commands -type f | sort` shows exactly the expected files.
+- `find [WIKI_DIR] -type f | sort` shows exactly the expected files.
 - `grep "^## \[" [WIKI_DIR]/wiki/log.md` returns the setup entry.
-- You show me the output of these two commands and the content of [WIKI_DIR]/CLAUDE.md, then stop.
+- You show me the output of these two commands, the content of [WIKI_DIR]/AGENTS.md and the list of files you wrote outside [WIKI_DIR], then stop.
 </done_when>
 ```

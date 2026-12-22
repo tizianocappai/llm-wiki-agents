@@ -1,23 +1,30 @@
-# LLM Wiki for Claude Code
+# LLM Wiki for AI coding agents
 
-Ready-to-paste Claude Code prompts for adopting Andrej Karpathy's [LLM Wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) pattern. Instead of running RAG on every question, the agent builds and maintains a markdown wiki of interlinked pages over time.
+Ready-to-paste prompts for adopting Andrej Karpathy's [LLM Wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) pattern with any coding agent: Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot, and others. Instead of running RAG on every question, the agent builds and maintains a markdown wiki of interlinked pages over time.
 
 The pattern has three layers:
 
 - **`raw/`**: the sources you choose. They are immutable.
 - **`wiki/`**: the pages written and maintained by the LLM, with `index.md` (catalog) and `log.md` (append-only history).
-- **Schema** (`CLAUDE.md`): structure, conventions and workflows.
+- **Schema** (`AGENTS.md`): structure, conventions and workflows.
 
 There are three operations: **ingest**, **query** and **lint**.
 
-The gist is intentionally abstract. Folder names, frontmatter, link format and slash commands are choices made by this repo.
+The gist is intentionally abstract. Folder names, frontmatter, link format and triggers are choices made by this repo.
+
+## Why it works with any agent
+
+- The schema is a plain markdown file, `knowledge/AGENTS.md`. [AGENTS.md](https://agents.md) is the instruction file read by most coding agents.
+- The workflows are started with plain text (`wiki ingest`, `wiki query`, `wiki lint`), not with tool-specific commands.
+- The setup adds one pointer line to the root instruction file your tool reads, so future sessions find the schema. Claude Code reads `CLAUDE.md`, so it also gets a one-line `knowledge/CLAUDE.md` that imports `AGENTS.md`.
+- Slash-command wrappers are optional: the setup creates them only if your tool supports them.
 
 ## Prompts
 
 | File | When |
 |---|---|
-| [prompts/01-setup.md](prompts/01-setup.md) | Once, to create the structure, schema and slash commands |
-| [prompts/02-daily-use.md](prompts/02-daily-use.md) | Every day: `/wiki-ingest`, `/wiki-query`, `/wiki-lint` |
+| [prompts/01-setup.md](prompts/01-setup.md) | Once, to create the structure and the schema |
+| [prompts/02-daily-use.md](prompts/02-daily-use.md) | Every day: `wiki ingest`, `wiki query`, `wiki lint` |
 | [prompts/03-bootstrap-existing-project.md](prompts/03-bootstrap-existing-project.md) | Once, in a repo that already has code |
 
 > These prompts are for an agent with real system access. Before pasting them, review the file scope limits, forbidden actions and stop conditions, and check that paths and permissions match your project.
@@ -26,7 +33,7 @@ The gist is intentionally abstract. Folder names, frontmatter, link format and s
 
 ```
 knowledge/
-  CLAUDE.md          schema
+  AGENTS.md          schema
   raw/               immutable sources
   raw/assets/        images from the sources
   wiki/
@@ -34,9 +41,9 @@ knowledge/
     log.md
     overview.md
     sources/  entities/  concepts/  syntheses/
-.claude/commands/
-  wiki-ingest.md  wiki-query.md  wiki-lint.md
 ```
+
+Plus, after your OK: one pointer line in your root instruction file, and optional command wrappers in your tool's format.
 
 ## Guide: using it in an existing project
 
@@ -47,15 +54,17 @@ knowledge/
 
 ### 2. Run the setup
 
-Use [prompts/01-setup.md](prompts/01-setup.md). If the repo already has a `CLAUDE.md`, the agent only proposes a 2-line section to append. The wiki rules stay in `knowledge/CLAUDE.md`, separate from the code rules.
+Use [prompts/01-setup.md](prompts/01-setup.md). If the repo already has an instruction file (`AGENTS.md`, `CLAUDE.md`, ...), the agent only proposes one line to append. The wiki rules stay in `knowledge/AGENTS.md`, separate from the code rules.
 
-### 3. Protect `raw/` with permissions (recommended)
+### 3. Protect `raw/` (recommended)
 
-Comments on the gist show that a prompt alone is not enough to stop the agent from modifying the sources. Add this to `.claude/settings.json`:
+Comments on the gist show that a prompt alone is not enough to stop the agent from modifying the sources. Use your tool's permission settings if it has them. For example, in Claude Code add this to `.claude/settings.json`:
 
 ```json
 { "permissions": { "deny": ["Edit(knowledge/raw/**)", "Write(knowledge/raw/**)"] } }
 ```
+
+With any tool, review `git diff --stat knowledge/raw` before you commit.
 
 ### 4. Bootstrap
 
@@ -67,11 +76,11 @@ ADRs, specs, RFCs, postmortems, meeting notes, ticket exports, vendor documentat
 
 ### 6. Routine
 
-| When | Command |
+| When | Message |
 |---|---|
-| A new document arrives | `/wiki-ingest knowledge/raw/...` |
-| You have a question about the project | `/wiki-query ...` (file useful answers in `syntheses/`) |
-| After a release, or once a week | `/wiki-lint` (flags pages superseded by later commits) |
+| A new document arrives | `wiki ingest knowledge/raw/...` |
+| You have a question about the project | `wiki query ...` (file useful answers in `syntheses/`) |
+| After a release, or once a week | `wiki lint` (flags pages superseded by later commits) |
 | Onboarding a colleague | open `knowledge/wiki/index.md`, or the folder in Obsidian (graph view) |
 
 ### 7. Caveats
@@ -79,7 +88,8 @@ ADRs, specs, RFCs, postmortems, meeting notes, ticket exports, vendor documentat
 - Review wiki changes like code: one ingest can touch 10–15 pages.
 - Up to roughly 100 sources, `index.md` is enough. Beyond that, consider [qmd](https://github.com/tobi/qmd) for search.
 - Do not put credentials or personal data in `raw/`: everything ends up in the git history.
-- The schema evolves: when a convention does not work, ask the agent to update `knowledge/CLAUDE.md`.
+- The schema evolves: when a convention does not work, ask the agent to update `knowledge/AGENTS.md`.
+- You can switch agents at any time: the wiki and the schema are plain markdown.
 
 ## License
 
