@@ -4,7 +4,9 @@ Give your coding agents a project wiki they maintain themselves, so the team sto
 
 This repo is a set of ready-to-paste prompts that set up Andrej Karpathy's [LLM Wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) pattern in your repository. The agent reads the sources you choose, writes interlinked markdown pages with citations, and keeps them in step with the code. It works with Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot and any other agent that can read and write files.
 
-**Status:** early. Created in December 2026 and used daily by the maintainer on their own projects. The schema can still change; [prompts/04-update.md](prompts/04-update.md) upgrades an existing wiki without touching your pages. [MIT licence](LICENSE).
+**Status:** early. Created in December 2026 and used daily by the maintainer on their own projects. The schema can still change; [prompts/04-update.md](prompts/04-update.md) upgrades an existing wiki without touching your pages.
+
+**See it first:** the [showcase page](https://tizianocappai.github.io/llm-wiki-agents/) shows the same question answered with and without the wiki, and compares it with `CLAUDE.md` and RAG.
 
 ## Why this instead of…
 
@@ -21,6 +23,8 @@ This repo is a set of ready-to-paste prompts that set up Andrej Karpathy's [LLM 
 - For the one-prompt setup, an agent that can fetch URLs and read the full text. Some fetch tools return only a summary; if yours does, paste the prompt files yourself.
 
 The prompts install nothing: no dependencies, scripts, plugins or CI. The optional skill (below) adds one skill folder to your agent's skills directory, and nothing else.
+
+The prompts run with your agent's real access to your system. Before you paste one, read its scope limits, forbidden actions and stop conditions.
 
 ## Quick start: one prompt
 
@@ -116,7 +120,7 @@ Type these as plain messages in any agent:
 | You forget a command, or want examples for your repo | `wiki help`: each command, with an example to copy |
 | You want to file the decisions of this session now | `wiki decisions`: the pending list, after you [add decision capture](#capture-decisions) |
 
-Review wiki changes like code. Protect `raw/` with your tool's permission settings, because a prompt alone is not a hard boundary; the [guide](docs/guide.md#3-protect-raw-recommended) has a Claude Code example.
+Every command that writes shows the pages it will create or change, then waits for your OK. Review wiki changes like code. Protect `raw/` with your tool's permission settings, because a prompt alone is not a hard boundary; the [guide](docs/guide.md#3-protect-raw-recommended) has a Claude Code example.
 
 ## Capture decisions
 
@@ -173,13 +177,15 @@ npx skills update llm-wiki
 | [prompts/01-setup.md](prompts/01-setup.md) | Once, to create the structure and the schema |
 | [prompts/02-daily-use.md](prompts/02-daily-use.md) | Reference for the daily triggers |
 | [prompts/03-bootstrap-existing-project.md](prompts/03-bootstrap-existing-project.md) | Once, in a repo that already has code |
-| [prompts/04-update.md](prompts/04-update.md) | When this repo changes, to update an existing setup |
+| [prompts/04-update.md](prompts/04-update.md) | When llm-wiki-agents publishes a new version, to update an existing setup |
 | [prompts/05-help.md](prompts/05-help.md) | When you forget a command (`wiki help`) |
 | [prompts/06-decision-capture.md](prompts/06-decision-capture.md) | Once, after setup, so agents file the decisions you make in any task |
 | [skills/llm-wiki/SKILL.md](skills/llm-wiki/SKILL.md) | The skill: routes each request to the prompts above, with their checkpoints |
 | [docs/guide.md](docs/guide.md) | Step by step in an existing project: where the wiki lives, protecting `raw/`, what to ingest, caveats |
 
-These prompts are for an agent with real access to your system. Before pasting one, read its scope limits, forbidden actions and stop conditions.
+## Feedback
+
+Found a prompt that misbehaves with your agent? [Open an issue](https://github.com/tizianocappai/llm-wiki-agents/issues) with the agent name, the prompt and what happened.
 
 ## Licence
 
