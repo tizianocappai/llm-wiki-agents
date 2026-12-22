@@ -41,7 +41,26 @@ The schema must work with any coding agent, so it lives in [WIKI_DIR]/AGENTS.md,
      e) update index.md, and overview.md if the global synthesis changes; append an entry to the log.
      One source at a time, unless I ask for a batch.
    - QUERY workflow: read index.md first, then the relevant pages; answer citing the wiki pages; explicitly mark anything not covered as "[not in wiki]". If the answer has lasting value, offer to file it in wiki/syntheses/ and file it only if I confirm. Append an entry to the log.
-   - LINT workflow: look for contradictions between pages, claims superseded by newer sources, orphan pages with no inbound links, concepts mentioned but without their own page, broken links, mismatches between index.md and the files present, gaps that new sources could fill; for pages with `code_paths`, check `git log <verified_at>..HEAD -- <code_paths>`. For each finding, state whether you verified it against the source or only against the wiki. Produce a numbered report and fix ONLY the items I approve. Append an entry to the log.
+   - LINT workflow:
+     a) look for contradictions between pages, claims superseded by newer sources, orphan pages with no inbound links, concepts mentioned but without their own page, broken links, mismatches between index.md and the files present, gaps that new sources could fill; for pages with `code_paths`, check `git log <verified_at>..HEAD -- <code_paths>`. For each finding, state whether you verified it against the source or only against the wiki;
+     b) produce a numbered report;
+     c) Conflict resolution. Ask me a question only about the findings that need my judgment: contradictions between pages or sources, claims superseded by newer sources, pages with `code_paths` that are stale against `git log <verified_at>..HEAD`, duplicate or overlapping pages. All other findings (broken links, index.md mismatches, orphan pages, missing concept pages, gaps) get no question: list them together and ask once: "approve all / pick numbers".
+        - Each question gives: the finding number, the pages involved, both conflicting claims with their sources (relative links), and whether you verified it against the source or only against the wiki.
+        - Each question has 2–4 suggested answers, chosen from those that apply: keep claim A (cite its source) and update the other page; keep claim B (cite its source) and update the other page; keep both and record them in "## Open contradictions"; verify against the source/code first, then propose again; merge the pages (overlap only). Each option says what it will change in the wiki. Put the recommended option first, marked "(Recommended)", with a short reason based on evidence (newer source date, `verified_at` SHA, checked against the source). If no evidence favours one side, recommend "keep both in Open contradictions".
+        - If your tool has a structured question tool (such as AskUserQuestion), use it: one question per conflict, at most 4 questions per call, a short header (12 characters or fewer) such as "Finding 3"; send more calls if there are more conflicts. If it does not, write the questions in chat in exactly this format and wait for my answer:
+
+          ### Conflict resolution
+          **1. <short title>** — <page-a.md> vs <page-b.md> (verified: source | wiki only)
+          - A says: "<claim>" ([source](wiki/sources/x.md))
+          - B says: "<claim>" ([source](wiki/sources/y.md))
+            A) <option> (Recommended) — <reason>
+            B) <option>
+            C) <option>
+          **2. ...**
+
+          Reply on one line, for example: `1A 2C 3: <your own answer>`
+     d) apply ONLY the decisions I gave and the other findings I approved. Every conflict I did not answer goes in "## Open contradictions" with both sources. Update `updated` in the frontmatter of every page you touch;
+     e) append an entry to the log that lists each finding and the decision taken (or "unresolved").
 4. Make sure you will find the schema in future sessions. Propose ONE pointer line for the root instruction file your tool reads (AGENTS.md, CLAUDE.md, GEMINI.md, or your tool's equivalent):
    "## Knowledge wiki — Before any wiki task, read [WIKI_DIR]/AGENTS.md. Triggers: wiki ingest, wiki query, wiki lint."
    If you are Claude Code, also propose [WIKI_DIR]/CLAUDE.md containing only the line `@AGENTS.md`, because Claude Code reads CLAUDE.md, not AGENTS.md.
