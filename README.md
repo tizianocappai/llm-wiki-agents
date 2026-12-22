@@ -80,3 +80,7 @@ ADRs, specs, RFCs, postmortems, meeting notes, ticket exports, vendor documentat
 - Up to roughly 100 sources, `index.md` is enough. Beyond that, consider [qmd](https://github.com/tobi/qmd) for search.
 - Do not put credentials or personal data in `raw/`: everything ends up in the git history.
 - The schema evolves: when a convention does not work, ask the agent to update `knowledge/CLAUDE.md`.
+
+## License
+
+[MIT](LICENSE)
