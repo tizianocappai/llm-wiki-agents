@@ -635,6 +635,12 @@ A question for you wherever the sources are silent
 <b>Read-only.</b></pre></dd>
       </div>
       <div>
+        <dt>wiki decisions<span>You want to file this session’s decisions now. Needs decision capture, below.</span></dt>
+        <dd><pre class="out">The lasting decisions you made in this task, numbered
+Only yours: an option the agent proposed counts once you accept it
+<b>all / pick numbers / none, then it writes.</b></pre></dd>
+      </div>
+      <div>
         <dt class="named">Bootstrap<span>Once, after setup, when the repo already has code: <code>prompts/03-bootstrap-existing-project.md</code></span></dt>
         <dd><pre class="out">A first map of at most 15 pages
 Each tied to the SHA of the commit it was verified against
@@ -651,7 +657,9 @@ Your own changes kept; only what you approve applied
         <dt class="named">Decision capture<span>Once, after setup: <code>prompts/06-decision-capture.md</code></span></dt>
         <dd><pre class="out">A rule in the schema that every agent follows, in any task
 At the end of a task, the decisions you made: <b>you pick which to file</b>
-One page each in <i>wiki/decisions/</i>, with context and options rejected</pre></dd>
+One page each in <i>wiki/decisions/</i>, with context and options rejected
+<b>Shows every diff and waits for your OK.</b></pre>
+        <p class="note">With the skill, ask your agent to “add decision capture”.</p></dd>
       </div>
     </dl>
 
@@ -670,7 +678,8 @@ One page each in <i>wiki/decisions/</i>, with context and options rejected</pre>
     index.md         catalog of every page
     log.md           append-only history
     overview.md
-    sources/  entities/  concepts/  syntheses/</code></pre>
+    sources/  entities/  concepts/  syntheses/
+    decisions/       only after you add decision capture</code></pre>
     </div>
   </div>
 </section>
