@@ -11,7 +11,7 @@ The pattern, in short:
 - Wiki: interlinked markdown pages that you write and maintain entirely (source summaries, entities, concepts, comparisons, overview). The wiki grows richer with every source.
 - Schema: an instructions file with structure, conventions and workflows. We evolve it together.
 - index.md: catalog by category, with a link and a one-line summary for each page. Updated on every ingest and read first on every query.
-- log.md: append-only. Every entry starts with `## [YYYY-MM-DD] <ingest|query|lint|doctor> | <title>`.
+- log.md: append-only. Every entry starts with `## [YYYY-MM-DD] <setup|bootstrap|ingest|query|lint|doctor> | <title>`.
 - Operations: ingest, query, lint, doctor.
 Wiki folder: [WIKI_DIR] (if left empty, use `knowledge/`).
 The schema must work with any coding agent, so it lives in [WIKI_DIR]/AGENTS.md, a plain markdown file with no tool-specific syntax.
@@ -32,7 +32,7 @@ The schema must work with any coding agent, so it lives in [WIKI_DIR]/AGENTS.md,
    - Purpose and roles: I choose the sources and ask questions; you write the whole wiki.
    - Triggers: "wiki ingest <path>" runs INGEST, "wiki query <question>" runs QUERY, "wiki lint [scope]" runs LINT, "wiki doctor [scope]" runs DOCTOR. Read this whole file before running any of them.
    - Fixed rules: NEVER modify raw/. Every factual claim cites its source with a relative link to wiki/sources/<slug>.md. Contradictions are never resolved silently: they go in the page's "## Open contradictions" section, with both sources.
-   - Conventions: kebab-case file names; standard relative markdown links (not [[wikilinks]]), so they work on both GitHub and Obsidian; YAML frontmatter on every page with `type` (source|entity|concept|synthesis|overview), `sources` (list of slugs), `updated` (YYYY-MM-DD). Optional fields for pages that describe code: `code_paths` (list) and `verified_at` (SHA of the commit you verified against).
+   - Conventions: kebab-case file names; standard relative markdown links (not [[wikilinks]]), so they work on both GitHub and Obsidian; YAML frontmatter on every page with `type` (source|entity|concept|synthesis|overview), `sources` (list of slugs), `updated` (YYYY-MM-DD). Optional fields for pages that describe code: `code_paths` (list) and `verified_at` (full 40-character SHA of the commit you verified against, from `git rev-parse HEAD`).
    - INGEST workflow:
      a) read this schema, wiki/index.md and the last 5 log entries (`grep "^## \[" wiki/log.md | tail -5`);
      b) read the source in full (if it has images, read the text first, then the referenced images);
@@ -83,7 +83,7 @@ The schema must work with any coding agent, so it lives in [WIKI_DIR]/AGENTS.md,
 </task>
 
 <constraints>
-- Create only the files listed above. No dependencies, scripts, plugins or CI.
+- Create only the files listed in step 2, plus the files I approve in steps 4 and 5. No dependencies, scripts, plugins or CI.
 - Steps 4 and 5: show me the exact paths and content and wait for my OK before writing anything outside [WIKI_DIR].
 - If a root instruction file already exists: do NOT rewrite it. Only append the pointer line, after my OK.
 - If [WIKI_DIR] or one of the wrapper files already exists: stop and ask me how to proceed. NEVER overwrite.
@@ -91,7 +91,7 @@ The schema must work with any coding agent, so it lives in [WIKI_DIR]/AGENTS.md,
 </constraints>
 
 <done_when>
-- `find [WIKI_DIR] -type f | sort` shows exactly the expected files.
+- `find [WIKI_DIR] -type f | sort` shows exactly the files of step 2, plus [WIKI_DIR]/CLAUDE.md if I approved it in step 4.
 - `grep "^## \[" [WIKI_DIR]/wiki/log.md` returns the setup entry.
 - You show me the output of these two commands, the content of [WIKI_DIR]/AGENTS.md and the list of files you wrote outside [WIKI_DIR], then stop.
 </done_when>

@@ -11,10 +11,10 @@ This repository already contains code and documentation. I want a first map of t
 <task>
 1. Run `git rev-parse HEAD` and use the resulting SHA as `verified_at`.
 2. READ-ONLY, explore the repo structure (top-level folders, entry points, dependency manifests, README, docs/ and existing ADRs).
-3. Propose at most 15 pages to create: 1 overview.md, entity pages for the main modules or services, concept pages for domain concepts and architectural patterns. For each one give title, type and code_paths. Then WAIT for my confirmation.
-4. After confirmation, create the pages with `code_paths` and `verified_at` in the frontmatter. Also create wiki/sources/codebase-<first-7-chars-of-sha>.md as the reference source: code is not copied into raw/.
+3. Propose at most 15 pages to create or update: the existing overview.md (update it, do not recreate it), entity pages for the main modules or services, concept pages for domain concepts and architectural patterns. For each one give title, type and code_paths. Then WAIT for my confirmation.
+4. After confirmation, create or update the pages with `code_paths` and `verified_at` in the frontmatter. Also create wiki/sources/codebase-<first-7-chars-of-sha>.md as the reference source: code is not copied into raw/.
 5. List the existing documents (README, docs/, ADRs, specs) worth copying into raw/ for later ingests. Do not copy them yourself.
-6. Update index.md and log.md.
+6. Update index.md and append a `## [YYYY-MM-DD] bootstrap | First code map at <first-7-chars-of-sha>` entry to log.md.
 </task>
 
 <constraints>
