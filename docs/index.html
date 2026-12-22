@@ -647,7 +647,7 @@ Each tied to the SHA of the commit it was verified against
 Code cited by path and commit, not copied into <i>raw/</i></pre></dd>
       </div>
       <div>
-        <dt class="named">Update<span>When a new version of the schema is out: <code>prompts/04-update.md</code></span></dt>
+        <dt class="named">Update<span>When llm-wiki-agents publishes a new version: <code>prompts/04-update.md</code></span></dt>
         <dd><pre class="out">Your <i>knowledge/AGENTS.md</i> compared with the latest setup prompt
 Your own changes kept; only what you approve applied
 <b>Never touches raw/ or the wiki pages.</b></pre>
@@ -694,6 +694,7 @@ One page each in <i>wiki/decisions/</i>, with context and options rejected
       <a class="cta" href="https://github.com/tizianocappai/llm-wiki-agents/tree/main/prompts">Read the prompts <span class="mono">tizianocappai/llm-wiki-agents</span></a>
       <p class="skipit small quiet"><strong class="quiet">Skip it if</strong> your team cannot review wiki diffs (one ingest can touch 10–15 pages), or your sources must not enter git history. In the second case, keep the wiki in a separate repo.</p>
       <p class="small quiet"><strong class="quiet">To undo it</strong>, delete <code>knowledge/</code> and the pointer line in your root instruction file. With the skill, also run <code>npx skills remove llm-wiki</code>, adding <code>-g</code> for a global install.</p>
+      <p class="small quiet"><strong class="quiet">If a prompt misbehaves</strong> with your agent, <a href="https://github.com/tizianocappai/llm-wiki-agents/issues">open an issue</a> with the agent name, the prompt and what happened.</p>
     </div>
   </div>
 </section>
