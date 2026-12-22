@@ -37,7 +37,7 @@ ADRs, specs, RFCs, postmortems, meeting notes, ticket exports, vendor documentat
 | You have a question about the project | `wiki query ...` (file useful answers in `syntheses/`) |
 | After a release, or once a week | `wiki lint` (flags pages superseded by later commits) |
 | After a big refactor or when you inherit the repo | `wiki doctor` (finds docs and code the wiki does not cover yet) |
-| This repo publishes a new version | paste [prompts/04-update.md](../prompts/04-update.md) |
+| This repo publishes a new version | paste [prompts/04-update.md](../prompts/04-update.md) with the latest [prompts/01-setup.md](../prompts/01-setup.md) |
 | You want agents to file the decisions you make in any task | paste [prompts/06-decision-capture.md](../prompts/06-decision-capture.md) once; then `wiki decisions` shows the pending list |
 | You forget a command | `wiki help` (each command, with an example from your repo) |
 | Onboarding a colleague | open `knowledge/wiki/index.md`, or the folder in Obsidian (graph view) |

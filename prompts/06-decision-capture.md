@@ -64,7 +64,8 @@ schema as plain markdown, not in hooks or tool-specific files.
 
 4. Root pointer. The current pointer line fires only "before any wiki task", so agents
    will not read the schema during normal coding. Propose adding this line to the root
-   instruction file your tool reads (and to AGENTS.md at the root, if it exists):
+   instruction file your tool reads (and to AGENTS.md at the root, if it exists). It is
+   optional: if I say no, skip it and tell me how to add it myself:
    "When the user makes a lasting decision in any task, follow 'Decision capture' in
    [WIKI_DIR]/AGENTS.md."
 </task>
@@ -74,7 +75,8 @@ schema as plain markdown, not in hooks or tool-specific files.
 - Touch only: [WIKI_DIR]/AGENTS.md (append the section and the edits of step 3, never
   rewrite other sections), [WIKI_DIR]/wiki/index.md (add the heading),
   [WIKI_DIR]/wiki/log.md (append the setup entry of done_when),
-  [WIKI_DIR]/wiki/decisions/.gitkeep, and the root pointer lines of step 4.
+  [WIKI_DIR]/wiki/decisions/.gitkeep, and the root pointer lines of step 4, after my
+  explicit yes. Never change any other line of a root instruction file.
 - Do not backfill past decisions from git history. No scripts, hooks, dependencies or CI.
 - If a file you need to change does not match what step 1 found, stop and ask.
 </constraints>
