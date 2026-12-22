@@ -51,7 +51,7 @@ Prefer to review each step yourself? Paste the prompts one at a time, as describ
 | File | When |
 |---|---|
 | [prompts/01-setup.md](prompts/01-setup.md) | Once, to create the structure and the schema |
-| [prompts/02-daily-use.md](prompts/02-daily-use.md) | Every day: `wiki ingest`, `wiki query`, `wiki lint`, `wiki doctor` |
+| [prompts/02-daily-use.md](prompts/02-daily-use.md) | Every day: `wiki ingest`, `wiki query`, `wiki lint`; `wiki doctor` after a big refactor or when you inherit the repo |
 | [prompts/03-bootstrap-existing-project.md](prompts/03-bootstrap-existing-project.md) | Once, in a repo that already has code |
 
 > These prompts are for an agent with real system access. Before pasting them, review the file scope limits, forbidden actions and stop conditions, and check that paths and permissions match your project.
