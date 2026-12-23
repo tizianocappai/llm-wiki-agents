@@ -387,15 +387,13 @@ footer p { max-width: none; margin: 0; }
       <div class="pane without">
         <p>
           <span class="k">Without a wiki · new session</span>
-          &gt; How is the invoice total computed?<br>
-          <span class="dim">Searching the codebase…</span><br>
-          <span class="dim">Reading src/billing/invoice.py</span><br>
-          <span class="dim">Reading src/billing/tax.py</span><br>
-          <span class="dim">Reading src/billing/discounts.py</span><br>
-          <span class="dim">Reading tests/test_invoice.py</span><br>
-          <span class="dim">… 11 more files</span><br>
-          A best guess, from what this session read.<br>
-          <span class="bad">Gone when the session ends.</span>
+          &gt; Why do we still use robfig/cron?<br>
+          <span class="dim">Reading go.mod</span><br>
+          <span class="dim">Searching docs/ and the ADRs…</span><br>
+          <span class="dim">Reading internal/schedule/</span><br>
+          Finds where it is used, not why.<br>
+          No record of the decision, or a reason of its own.<br>
+          <span class="bad">The why stayed in last month’s chat.</span>
         </p>
         <div></div>
       </div>
@@ -403,23 +401,23 @@ footer p { max-width: none; margin: 0; }
         <div></div>
         <p>
           <span class="k">With the LLM Wiki · new session</span>
-          &gt; How is the invoice total computed?<br>
+          &gt; Why do we still use robfig/cron?<br>
           <span class="dim">Reading knowledge/wiki/index.md</span><br>
-          <span class="dim">Reading wiki/concepts/invoice-total.md</span><br>
-          <span class="amb">verified_at ee885e7 · no later commit</span><br>
-          An answer that cites the page and<br>src/billing/invoice.py at ee885e7.<br>
-          Anything it does not cover: <span class="amb">[not in wiki]</span><br>
-          <span class="amb">Written once, reviewed in git.</span>
+          <span class="dim">Reading wiki/decisions/keep-robfig-cron.md</span><br>
+          Kept at v3.0.1. Rejected: our own parser,<br>and gronx, which fires at other times.<br>
+          If it breaks: fork it, don’t switch.<br>
+          Cites the session where you decided it.<br>
+          <span class="amb">Filed once, reviewed in git.</span>
         </p>
       </div>
       <input type="range" min="8" max="92" value="50" id="cmp-range" aria-label="Move the divider between the session without a wiki and the session with the LLM Wiki">
       <div class="rule" id="cmp-rule" aria-hidden="true"><span>⇆ Drag</span></div>
     </figure>
-    <p class="note in">Illustration of the query workflow, not a recorded session.</p>
+    <p class="note in">Illustration of a <a href="https://github.com/tizianocappai/llm-wiki-agents/tree/main/bench">benchmark</a> question, not a recorded session. When the answer exists only in the wiki, <code>wiki query</code> found 100% of the expected facts, a plain question 25%. The decisions in that test are written by hand for it.</p>
 
     <div class="hero-grid">
       <div>
-        <p>Ready-to-paste prompts, plus an optional skill, that set up Andrej Karpathy’s <a href="https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f">LLM Wiki</a> pattern in your repository. The agent reads the sources you choose, writes interlinked markdown pages with citations, and keeps them in step with the code.</p>
+        <p>Ready-to-paste prompts, plus an optional skill, that set up Andrej Karpathy’s <a href="https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f">LLM Wiki</a> pattern in your repository. The agent reads the sources you choose, writes interlinked markdown pages with citations, and tells you which pages a later commit made stale. Nothing to host: plain markdown in your repo.</p>
         <span class="label" id="hero-cmd">1. Install the skill at the root of your project <span class="need">Needs Node.js 22.20 or later</span></span>
         <div class="cmd">
           <pre><code>npx skills add <span class="slug">tizianocappai/llm-wiki-agents</span></code></pre>
@@ -466,7 +464,7 @@ footer p { max-width: none; margin: 0; }
     <div>
       <p class="lead">So someone on the team explains the codebase again. And what the agent learned last time is spread across places the next session, or the next agent, will not look.</p>
       <ul class="ledger">
-        <li><b>In chat</b><span>Gone when the session ends.</span></li>
+        <li><b>In chat</b><span>Gone when the session ends, and with it why you chose one approach and rejected the others. <a href="#decision-capture">Decision capture</a> files that in the wiki.</span></li>
         <li><b>In uploaded files</b><span>Inside one tool’s project, outside your repository and its history.</span></li>
         <li><b>In memory files</b><span><code>CLAUDE.md</code>, Cursor rules, memory banks: rules for one tool, not project knowledge with a source for every claim.</span></li>
       </ul>
@@ -529,6 +527,7 @@ footer p { max-width: none; margin: 0; }
         </tr>
       </tbody>
     </table>
+    <p class="small quiet"><strong>What a query costs.</strong> In a <a href="https://github.com/tizianocappai/llm-wiki-agents/tree/main/bench">benchmark</a> on a Go project, when the answer is in the code, <code>wiki query</code> costs about 2× a plain question ($0.087 against $0.043 with Sonnet) and finds the same facts, with a source for every claim. When the answer exists only in the wiki, such as why a decision was made, it finds 100% of the expected facts against 25%. Building the wiki cost $1.82, once.</p>
   </div>
 </section>
 
@@ -654,7 +653,7 @@ Your own changes kept; only what you approve applied
         <p class="note">With the skill, run <code>npx skills update llm-wiki</code> first.</p></dd>
       </div>
       <div>
-        <dt class="named">Decision capture<span>Once, after setup: <code>prompts/06-decision-capture.md</code></span></dt>
+        <dt class="named" id="decision-capture">Decision capture<span>Once, after setup: <code>prompts/06-decision-capture.md</code></span></dt>
         <dd><pre class="out">A rule in the schema that every agent follows, in any task
 At the end of a task, the decisions you made: <b>you pick which to file</b>
 One page each in <i>wiki/decisions/</i>, with context and options rejected

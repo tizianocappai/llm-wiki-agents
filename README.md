@@ -2,19 +2,25 @@
 
 Give your coding agents a project wiki they maintain themselves, so the team stops re-explaining the codebase every session.
 
-This repo is a set of ready-to-paste prompts that set up Andrej Karpathy's [LLM Wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) pattern in your repository. The agent reads the sources you choose, writes interlinked markdown pages with citations, and keeps them in step with the code. It works with Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot and any other agent that can read and write files.
+This repo is a set of ready-to-paste prompts that set up Andrej Karpathy's [LLM Wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) pattern in your repository. The agent reads the sources you choose, writes interlinked markdown pages with citations, and tells you which pages a later commit made stale. It works with Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot and any other agent that can read and write files.
 
 **Status:** early. Created in December 2026 and used daily by the maintainer on their own projects. The schema can still change; [prompts/04-update.md](prompts/04-update.md) upgrades an existing wiki without touching your pages.
 
-**See it first:** the [showcase page](https://tizianocappai.github.io/llm-wiki-agents/) shows the same question answered with and without the wiki, and compares it with `CLAUDE.md` and RAG.
+**See it first:** the [showcase page](https://tizianocappai.github.io/llm-wiki-agents/) shows the same question about a past decision answered with and without the wiki, and compares it with `CLAUDE.md` and RAG.
 
 ## Why this instead of…
 
 - **Karpathy's gist on its own.** The gist is deliberately abstract. These prompts fix the folder names, frontmatter, link format, triggers and approval checkpoints, so every teammate's agent builds the same structure.
 - **RAG or a vector database.** Nothing to host. Knowledge is written once into pages that you review in pull requests, not retrieved again for every question. The trade-off: someone has to review those pages.
 - **Agent memory files** (`CLAUDE.md`, Cursor rules, memory banks). Those hold rules for one tool. The wiki holds project knowledge with a source for every claim, in plain markdown that every agent finds through [AGENTS.md](https://agents.md). A team that uses different agents shares one wiki.
+- **Decisions lost in chat.** Why you chose one approach, and what you rejected, is gone when the session ends; memory files keep rules, not the reasons. [Decision capture](#capture-decisions) files each decision you pick as a wiki page, with the options rejected.
 
-**What a query costs.** In a [benchmark](bench/) on a Go project the model had never seen, `wiki query` found the same facts as a plain question, with a wiki page or a file cited for every claim. Across all 10 questions it cost about 2× as much ($0.087 against $0.043 with Sonnet), because the agent without a wiki finds a single fact with one `grep`. Building the wiki cost $1.82, once.
+**What a query costs.** In a [benchmark](bench/) on a Go project the model had never seen:
+
+- **When the answer is in the code**, `wiki query` found the same facts as a plain question, with a wiki page or a file cited for every claim. It cost about 2× as much ($0.087 against $0.043 with Sonnet), because the agent without a wiki finds a single fact with one `grep`.
+- **When the answer exists only in the wiki**, such as why a decision was made, `wiki query` found 100% of the expected facts and the plain question 25%. Without the wiki, the agent reported no record of the decision and sometimes proposed a reason of its own. The decisions in this test are written by hand for the benchmark.
+
+Building the wiki cost $1.82, once.
 
 **Skip it if** your team cannot review wiki diffs (one ingest can touch 10–15 pages), or your sources must not enter git history. In the second case, keep the wiki in a separate repo.
 
