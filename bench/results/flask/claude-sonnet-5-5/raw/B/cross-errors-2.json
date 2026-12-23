@@ -4,40 +4,40 @@
   "cond": "B",
   "rep": 2,
   "model": "claude-sonnet-5-5",
-  "claude": "2.1.353 (Claude Code)",
-  "date": "2026-12-22",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
   "fixture": "22d924701a6ae2e4cd01e9a15bbaf3946094af65",
   "metrics": {
-    "input_tokens": 83287,
-    "output_tokens": 2132,
-    "cache_read_tokens": 72144,
-    "cost_usd": 0.0730824,
-    "turns": 8,
-    "duration_ms": 29271,
-    "permission_denials": 1,
+    "input_tokens": 101040,
+    "output_tokens": 2976,
+    "cache_read_tokens": 83264,
+    "cost_usd": 0.10415539999999998,
+    "turns": 11,
+    "duration_ms": 27048,
+    "permission_denials": 0,
     "is_error": false
   },
   "facts_hit": [
     true,
-    false,
+    true,
     true,
     true,
     true
   ],
-  "score": 0.8,
-  "answer": "The wiki only partly answers this. I've logged the query and I'm about to write up what it does cover.\n\n**What the wiki covers**\n\n- **Outer flow.** `Flask.wsgi_app` in `src/flask/app.py` builds the request context and pushes it. It then calls `full_dispatch_request()` ([Request lifecycle](concepts/request-lifecycle.md), [source](sources/codebase-22d9247.md)).\n- **Unhandled errors.** If that call raises an `Exception`, `wsgi_app` sets `response = self.handle_exception(e)`. Any other `BaseException` is recorded and re-raised. The response is then returned through `response(environ, start_response)`.\n- **Cleanup.** In `finally`, `should_ignore_error(error)` can clear the error. Then `ctx.pop(error)` runs. Per the docstring, teardown functions run even when an error is unhandled.\n- **View-level handling.** `full_dispatch_request` is built on `preprocess_request`, `dispatch_request`, `handle_user_exception`, `make_response` and `process_response`. The wiki marks this list as inferred from method names, because the method body wasn't read.\n- **Methods that exist.** `handle_user_exception` and `handle_exception` are both present in `app.py`, verified by grep ([Flask application](entities/flask-app.md)).\n- **Signal.** `got_request_exception` is listed among the lifecycle signals.\n\n**What the wiki doesn't cover**\n\n- **HTTP exceptions.** [not in wiki] How `HTTPException` (such as `abort(404)`) becomes a response, and whether it is treated as a response itself.\n- **Handler lookup.** [not in wiki] How `@app.errorhandler` and `register_error_handler` handlers are found, and how blueprint handlers, status-code handlers and exception-class handlers are prioritized.\n- **Unhandled-error details.** [not in wiki] What `handle_exception` does: the 500 response, the `InternalServerError` wrapping, logging, and when `PROPAGATE_EXCEPTIONS` or debug mode re-raises.\n- **`handle_user_exception`.** [not in wiki] What it does with an exception that has no registered handler.\n\nI can read `handle_user_exception`, `handle_exception` and the handler lookup in `src/flask/app.py` and `sansio/app.py`. I'd then file the answer as `wiki/syntheses/error-handling.md` with `code_paths` and `verified_at`. Want me to do that?",
+  "score": 1.0,
+  "answer": "Flask turns a view's exception into a response in two layers. `full_dispatch_request` catches it first and tries the registered error handlers. If that fails, `wsgi_app` falls back to a generic 500.\n\n**What the wiki covers**\n- The [request lifecycle](knowledge/wiki/concepts/request-lifecycle.md) page says the view is called from `dispatch_request` and that \"unhandled exceptions go to `handle_exception`\".\n- It also says teardown runs in `finally`, even on errors.\n- The [signals](knowledge/wiki/concepts/signals.md) page lists `got_request_exception`.\n- The [Scaffold page](knowledge/wiki/entities/scaffold-sansio.md) lists `errorhandler` and `register_error_handler` as the registration API.\n- The wiki has nothing on how handlers are chosen or on the HTTP versus unhandled split. [not in wiki] The rest comes from the code.\n\n**1. First catch: `full_dispatch_request`** (`src/flask/app.py:904`)\n- Any `Exception` from `preprocess_request()` or `dispatch_request()` goes to `handle_user_exception(e)`.\n- The result then goes through `finalize_request`, which calls `make_response` and `process_response`, so `after_request` functions run.\n\n**2. HTTP exceptions** (`handle_user_exception`, `app.py:779`)\n- An `HTTPException` goes to `handle_http_exception` unless `trap_http_exception` returns true. Trapping is controlled by `TRAP_HTTP_EXCEPTIONS` and `TRAP_BAD_REQUEST_ERRORS`. A trapped exception is treated as a normal one.\n- `handle_http_exception` (`app.py:744`) returns the exception itself, which Werkzeug renders as a response, in three cases:\n  - it has no `code`;\n  - it is a `RoutingException`, such as a slash redirect;\n  - no handler is found.\n- Otherwise it calls the handler through `ensure_sync`.\n- Routing failures such as 404 and 405 are raised inside `dispatch_request` by `raise_routing_exception`, so they take this same path.\n\n**3. Handler lookup** (`_find_error_handler`, `src/flask/sansio/app.py:823`)\n- It checks in this order:\n  1. blueprint handler for the specific code;\n  2. app handler for the specific code;\n  3. blueprint handler for the exception class;\n  4. app handler for the exception class.\n- Class matching walks the exception's MRO, so a handler for a base class catches its subclasses.\n\n**4. Non-HTTP exceptions**\n- `handle_user_exception` looks up a handler by exception class. If one exists, its return value is used.\n- If none exists, it re-raises the exception (`app.py:806`).\n\n**5. Unhandled errors** (`wsgi_app`, `app.py:1512`, and `handle_exception`, `app.py:811`)\n- The re-raised exception, or one raised from inside an error handler, is caught in `wsgi_app` and passed to `handle_exception`.\n- That method always sends `got_request_exception`.\n- If `PROPAGATE_EXCEPTIONS` is true, it re-raises. When the setting is `None`, it defaults to `testing or debug`. The debugger or test client then sees the error.\n- Otherwise it:\n  - logs the error with `log_exception`;\n  - wraps the error in `InternalServerError(original_exception=e)`;\n  - uses a 500 or `InternalServerError` handler if one is registered, which receives the wrapper, and the original is available as `e.original_exception`;\n  - returns `finalize_request(server_error, from_error_handler=True)`.\n- With `from_error_handler=True`, failures during response processing are logged and ignored.\n\n**6. Teardown**\n- The `finally` block in `wsgi_app` pops the context. Teardown functions run even on unhandled errors, unless `should_ignore_error` drops the error.\n\nDo you want me to file this as a synthesis page in `wiki/syntheses/`? It would cover the error-handling path, which the wiki currently lacks.",
   "output": {
-    "duration_api_ms": 16016,
+    "duration_api_ms": 20669,
     "stop_reason": "end_turn",
-    "session_id": "f8fb23e6-2e0f-4f39-82b8-e752f8523973",
-    "total_cost_usd": 0.0730824,
+    "session_id": "1cb9653e-0c7e-46be-bedf-7b92a52fb3c5",
+    "total_cost_usd": 0.10415539999999998,
     "usage": {
-      "input_tokens": 12,
-      "cache_creation_input_tokens": 11131,
-      "cache_read_input_tokens": 72144,
-      "output_tokens": 2132,
+      "input_tokens": 14,
+      "cache_creation_input_tokens": 16522,
+      "cache_read_input_tokens": 83264,
+      "output_tokens": 2958,
       "output_tokens_details": {
-        "thinking_tokens": 115
+        "thinking_tokens": 0
       },
       "server_tool_use": {
         "web_search_requests": 0,
@@ -45,19 +45,19 @@
       },
       "service_tier": "standard",
       "cache_creation": {
-        "ephemeral_1h_input_tokens": 11131,
+        "ephemeral_1h_input_tokens": 16522,
         "ephemeral_5m_input_tokens": 0
       },
       "inference_geo": "global",
       "iterations": [
         {
           "input_tokens": 2,
-          "output_tokens": 847,
-          "cache_read_input_tokens": 16120,
-          "cache_creation_input_tokens": 349,
+          "output_tokens": 1386,
+          "cache_read_input_tokens": 21405,
+          "cache_creation_input_tokens": 455,
           "cache_creation": {
             "ephemeral_5m_input_tokens": 0,
-            "ephemeral_1h_input_tokens": 349
+            "ephemeral_1h_input_tokens": 455
           },
           "type": "message"
         }
@@ -66,32 +66,40 @@
       "fallback_credit": null
     },
     "modelUsage": {
-      "claude-sonnet-5-5": {
-        "inputTokens": 12,
-        "outputTokens": 2132,
-        "cacheReadInputTokens": 72144,
-        "cacheCreationInputTokens": 11131,
+      "claude-haiku-5-5": {
+        "inputTokens": 1240,
+        "outputTokens": 18,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
         "webSearchRequests": 0,
-        "costUSD": 0.0730824,
+        "costUSD": 0.000133,
         "contextWindow": 1000000,
         "maxOutputTokens": 128000,
-        "thinkingTokens": 115,
+        "thinkingTokens": 0,
         "cacheCreationEphemeral5mInputTokens": 0,
-        "cacheCreationEphemeral1hInputTokens": 11131,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 14,
+        "outputTokens": 2958,
+        "cacheReadInputTokens": 83264,
+        "cacheCreationInputTokens": 16522,
+        "webSearchRequests": 0,
+        "costUSD": 0.10402239999999999,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 16522,
         "canonicalModel": "claude-sonnet-5-5",
         "provider": "firstParty",
         "costBasis": "list"
       }
     },
-    "permission_denials": [
-      {
-        "tool_name": "Bash",
-        "tool_use_id": "toolu_01FpcY8tGe1dgLs14XJSN787",
-        "tool_input": {
-          "command": "printf '\\n## [2026-12-22] query | How does Flask turn a view exception into a response?\\n\\n- Read index, [request-lifecycle](concepts/request-lifecycle.md), [flask-app](entities/flask-app.md). Wiki covers only the outer flow (`wsgi_app` -> `handle_exception`); HTTP exception handling, `handle_user_exception` and error handler lookup are [not in wiki]. Nothing filed.\\n' >> log.md"
-        }
-      }
-    ],
+    "permission_denials": [],
     "terminal_reason": "completed",
     "fast_mode_state": "off",
     "fast_mode_disabled_reason": "sdk_opt_in_required",
@@ -121,107 +129,19 @@
     },
     "safety_stops": 0,
     "is_error": false,
-    "num_turns": 8,
+    "num_turns": 11,
     "subtype": "success",
     "api_error_status": null,
-    "result": "The wiki only partly answers this. I've logged the query and I'm about to write up what it does cover.\n\n**What the wiki covers**\n\n- **Outer flow.** `Flask.wsgi_app` in `src/flask/app.py` builds the request context and pushes it. It then calls `full_dispatch_request()` ([Request lifecycle](concepts/request-lifecycle.md), [source](sources/codebase-22d9247.md)).\n- **Unhandled errors.** If that call raises an `Exception`, `wsgi_app` sets `response = self.handle_exception(e)`. Any other `BaseException` is recorded and re-raised. The response is then returned through `response(environ, start_response)`.\n- **Cleanup.** In `finally`, `should_ignore_error(error)` can clear the error. Then `ctx.pop(error)` runs. Per the docstring, teardown functions run even when an error is unhandled.\n- **View-level handling.** `full_dispatch_request` is built on `preprocess_request`, `dispatch_request`, `handle_user_exception`, `make_response` and `process_response`. The wiki marks this list as inferred from method names, because the method body wasn't read.\n- **Methods that exist.** `handle_user_exception` and `handle_exception` are both present in `app.py`, verified by grep ([Flask application](entities/flask-app.md)).\n- **Signal.** `got_request_exception` is listed among the lifecycle signals.\n\n**What the wiki doesn't cover**\n\n- **HTTP exceptions.** [not in wiki] How `HTTPException` (such as `abort(404)`) becomes a response, and whether it is treated as a response itself.\n- **Handler lookup.** [not in wiki] How `@app.errorhandler` and `register_error_handler` handlers are found, and how blueprint handlers, status-code handlers and exception-class handlers are prioritized.\n- **Unhandled-error details.** [not in wiki] What `handle_exception` does: the 500 response, the `InternalServerError` wrapping, logging, and when `PROPAGATE_EXCEPTIONS` or debug mode re-raises.\n- **`handle_user_exception`.** [not in wiki] What it does with an exception that has no registered handler.\n\nI can read `handle_user_exception`, `handle_exception` and the handler lookup in `src/flask/app.py` and `sansio/app.py`. I'd then file the answer as `wiki/syntheses/error-handling.md` with `code_paths` and `verified_at`. Want me to do that?",
-    "ttft_ms": 6853,
+    "result": "Flask turns a view's exception into a response in two layers. `full_dispatch_request` catches it first and tries the registered error handlers. If that fails, `wsgi_app` falls back to a generic 500.\n\n**What the wiki covers**\n- The [request lifecycle](knowledge/wiki/concepts/request-lifecycle.md) page says the view is called from `dispatch_request` and that \"unhandled exceptions go to `handle_exception`\".\n- It also says teardown runs in `finally`, even on errors.\n- The [signals](knowledge/wiki/concepts/signals.md) page lists `got_request_exception`.\n- The [Scaffold page](knowledge/wiki/entities/scaffold-sansio.md) lists `errorhandler` and `register_error_handler` as the registration API.\n- The wiki has nothing on how handlers are chosen or on the HTTP versus unhandled split. [not in wiki] The rest comes from the code.\n\n**1. First catch: `full_dispatch_request`** (`src/flask/app.py:904`)\n- Any `Exception` from `preprocess_request()` or `dispatch_request()` goes to `handle_user_exception(e)`.\n- The result then goes through `finalize_request`, which calls `make_response` and `process_response`, so `after_request` functions run.\n\n**2. HTTP exceptions** (`handle_user_exception`, `app.py:779`)\n- An `HTTPException` goes to `handle_http_exception` unless `trap_http_exception` returns true. Trapping is controlled by `TRAP_HTTP_EXCEPTIONS` and `TRAP_BAD_REQUEST_ERRORS`. A trapped exception is treated as a normal one.\n- `handle_http_exception` (`app.py:744`) returns the exception itself, which Werkzeug renders as a response, in three cases:\n  - it has no `code`;\n  - it is a `RoutingException`, such as a slash redirect;\n  - no handler is found.\n- Otherwise it calls the handler through `ensure_sync`.\n- Routing failures such as 404 and 405 are raised inside `dispatch_request` by `raise_routing_exception`, so they take this same path.\n\n**3. Handler lookup** (`_find_error_handler`, `src/flask/sansio/app.py:823`)\n- It checks in this order:\n  1. blueprint handler for the specific code;\n  2. app handler for the specific code;\n  3. blueprint handler for the exception class;\n  4. app handler for the exception class.\n- Class matching walks the exception's MRO, so a handler for a base class catches its subclasses.\n\n**4. Non-HTTP exceptions**\n- `handle_user_exception` looks up a handler by exception class. If one exists, its return value is used.\n- If none exists, it re-raises the exception (`app.py:806`).\n\n**5. Unhandled errors** (`wsgi_app`, `app.py:1512`, and `handle_exception`, `app.py:811`)\n- The re-raised exception, or one raised from inside an error handler, is caught in `wsgi_app` and passed to `handle_exception`.\n- That method always sends `got_request_exception`.\n- If `PROPAGATE_EXCEPTIONS` is true, it re-raises. When the setting is `None`, it defaults to `testing or debug`. The debugger or test client then sees the error.\n- Otherwise it:\n  - logs the error with `log_exception`;\n  - wraps the error in `InternalServerError(original_exception=e)`;\n  - uses a 500 or `InternalServerError` handler if one is registered, which receives the wrapper, and the original is available as `e.original_exception`;\n  - returns `finalize_request(server_error, from_error_handler=True)`.\n- With `from_error_handler=True`, failures during response processing are logged and ignored.\n\n**6. Teardown**\n- The `finally` block in `wsgi_app` pops the context. Teardown functions run even on unhandled errors, unless `should_ignore_error` drops the error.\n\nDo you want me to file this as a synthesis page in `wiki/syntheses/`? It would cover the error-handling path, which the wiki currently lacks.",
+    "ttft_ms": 7896,
     "type": "result",
-    "duration_ms": 29271,
-    "uuid": "9f738a67-6ec4-42f0-9b41-92b466544ef3",
-    "tool_calls": {
-      "refused": {
-        "read_only": 0,
-        "sent": 0,
-        "may_change": 1
-      },
-      "not_refused": {
-        "read_only": 5,
-        "sent": 0,
-        "may_change": 1
-      }
-    },
-    "ttft_stream_ms": 6392,
-    "time_to_request_ms": 5564,
-    "time_to_request_phases_ms": {
-      "other": 1,
-      "system_prompt": 38,
-      "resume_other": 0,
-      "process_user_input": 1,
-      "input_attachments": 1,
-      "input_hooks": 0,
-      "conversation_append": 0,
-      "tool_pool_refresh": 0,
-      "init_message": 1,
-      "init_frame_send": 0,
-      "engine_pickup": 0,
-      "loop_entry": 0,
-      "message_prep": 1,
-      "model_config_wait": 0,
-      "autocompact": 0,
-      "request_announcements": 5517,
-      "query_setup": 0,
-      "model_gates": 0,
-      "tool_schema_build": 2,
-      "message_normalization": 0,
-      "client_creation": 1,
-      "request_build": 1
-    },
-    "turn_start_resume_kind": "none",
-    "process_turn_index": 0,
-    "time_to_request_loop_lag_ms": 4,
-    "time_to_request_cpu_ms": 118,
-    "time_to_request_major_faults": 1,
-    "input_attachments_detail": {
-      "slowest_producer": "deferred_tools_delta",
-      "slowest_producer_ms": 0,
-      "cpu_ms": 1,
-      "major_faults": 0,
-      "setup_ms": 0,
-      "prompt_producers_ms": 0,
-      "ambient_start_ms": 0,
-      "ambient_wait_ms": 0,
-      "render_ms": 0,
-      "producers": 42,
-      "token_counts": 0
-    },
-    "tool_schema_build_detail": {
-      "betas_ms": 0,
-      "waits_ms": 0,
-      "placement_ms": 0,
-      "render_ms": 1,
-      "after_ms": 0,
-      "other_ms": 1,
-      "tools": 6,
-      "new_schemas": 6
-    },
-    "message_normalization_detail": {
-      "before_ms": 0,
-      "normalize_ms": 0,
-      "images_ms": 0,
-      "post_process_ms": 0,
-      "after_ms": 0,
-      "other_ms": 0,
-      "messages": 10,
-      "wire_messages": 2
-    },
-    "request_build_detail": {
-      "records_ms": 0,
-      "system_ms": 0,
-      "headers_ms": 0,
-      "cache_break_record_ms": 1,
-      "plans_ms": 0,
-      "retry_setup_ms": 0,
-      "sent_build_ms": 0,
-      "record_attempt_ms": 0,
-      "other_ms": 0,
-      "sent_build_safety_context_ms": 0,
-      "sent_build_cache_breakpoints_ms": 0,
-      "sent_build_surrogate_scan_ms": 0
-    },
-    "first_content_frame_ms": 6392,
+    "duration_ms": 27048,
+    "uuid": "475da3cc-d462-4048-b4da-9189a7bfd97a",
+    "ttft_stream_ms": 7365,
+    "time_to_request_ms": 6843,
+    "first_content_frame_ms": 7365,
     "queued_turn_count": 0,
     "result_index": 0,
-    "credential_expires_at": "2026-12-24T11:31:40.411Z"
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
   }
 }

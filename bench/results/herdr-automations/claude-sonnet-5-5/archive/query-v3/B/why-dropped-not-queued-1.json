@@ -1,0 +1,206 @@
+{
+  "id": "why-dropped-not-queued",
+  "kind": "decision",
+  "cond": "B",
+  "rep": 1,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 40418,
+    "output_tokens": 1219,
+    "cache_read_tokens": 30911,
+    "cost_usd": 0.0532971,
+    "turns": 5,
+    "duration_ms": 8289,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    true,
+    true,
+    true
+  ],
+  "score": 1.0,
+  "answer": "**What happens:** the occurrence is dropped, not queued. It is recorded in history as `skipped`, and the in-flight run keeps going. ([ADR 0006](knowledge/wiki/sources/adr-0006-occurrences-are-dropped-not-queued.md), [run-lifecycle](knowledge/wiki/concepts/run-lifecycle.md))\n\n- The check is per automation. A long nightly job never blocks a different automation, and automations that come due in the same minute all start. Nothing is serialised across automations.\n- `skipped` has a second cause: a `gate:` that exits 75 (nothing to do). A run holds its in-flight slot while its gate runs. ([run-lifecycle](knowledge/wiki/concepts/run-lifecycle.md), [ADR 0014](knowledge/wiki/sources/adr-0014-a-gate-can-skip-a-run.md))\n- `skipped` is different from `missed`. `missed` means the machine slept past the `catch_up_minutes` window. ([wall-clock-scheduling](knowledge/wiki/concepts/wall-clock-scheduling.md))\n\n**Why it was designed this way** ([ADR 0006](knowledge/wiki/sources/adr-0006-occurrences-are-dropped-not-queued.md)):\n- Queueing unattended runs would let a backlog build up overnight, and all of it would start at once when the machine wakes.\n- Herdr honours the cron literally. A queue would silently disagree with what the cron says.\n- Dropping is acceptable only because the `skipped` record makes the drop visible instead of silent.\n\n**Consequences:**\n- An automation that runs longer than its period runs less often than its cron says.\n- `list` and the wizard report such overlaps while the cron can still be changed.\n- The daemon checks `runner.Busy()` before re-execing on upgrade.\n\nEverything above is covered by the wiki, so I didn't need to read the code.\n\nDo you want me to file this as a synthesis in `wiki/syntheses/`?",
+  "output": {
+    "duration_api_ms": 7880,
+    "stop_reason": "end_turn",
+    "session_id": "a3d96a22-8371-4458-9353-e9b42be168c2",
+    "total_cost_usd": 0.0532971,
+    "usage": {
+      "input_tokens": 6,
+      "cache_creation_input_tokens": 9501,
+      "cache_read_input_tokens": 30911,
+      "output_tokens": 1219,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 9501,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 675,
+          "cache_read_input_tokens": 14361,
+          "cache_creation_input_tokens": 2439,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 2439
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-sonnet-5-5": {
+        "inputTokens": 6,
+        "outputTokens": 1219,
+        "cacheReadInputTokens": 30911,
+        "cacheCreationInputTokens": 9501,
+        "webSearchRequests": 0,
+        "costUSD": 0.0532971,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 9501,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 5,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "**What happens:** the occurrence is dropped, not queued. It is recorded in history as `skipped`, and the in-flight run keeps going. ([ADR 0006](knowledge/wiki/sources/adr-0006-occurrences-are-dropped-not-queued.md), [run-lifecycle](knowledge/wiki/concepts/run-lifecycle.md))\n\n- The check is per automation. A long nightly job never blocks a different automation, and automations that come due in the same minute all start. Nothing is serialised across automations.\n- `skipped` has a second cause: a `gate:` that exits 75 (nothing to do). A run holds its in-flight slot while its gate runs. ([run-lifecycle](knowledge/wiki/concepts/run-lifecycle.md), [ADR 0014](knowledge/wiki/sources/adr-0014-a-gate-can-skip-a-run.md))\n- `skipped` is different from `missed`. `missed` means the machine slept past the `catch_up_minutes` window. ([wall-clock-scheduling](knowledge/wiki/concepts/wall-clock-scheduling.md))\n\n**Why it was designed this way** ([ADR 0006](knowledge/wiki/sources/adr-0006-occurrences-are-dropped-not-queued.md)):\n- Queueing unattended runs would let a backlog build up overnight, and all of it would start at once when the machine wakes.\n- Herdr honours the cron literally. A queue would silently disagree with what the cron says.\n- Dropping is acceptable only because the `skipped` record makes the drop visible instead of silent.\n\n**Consequences:**\n- An automation that runs longer than its period runs less often than its cron says.\n- `list` and the wizard report such overlaps while the cron can still be changed.\n- The daemon checks `runner.Busy()` before re-execing on upgrade.\n\nEverything above is covered by the wiki, so I didn't need to read the code.\n\nDo you want me to file this as a synthesis in `wiki/syntheses/`?",
+    "ttft_ms": 1438,
+    "type": "result",
+    "duration_ms": 8289,
+    "uuid": "39166a36-2080-431b-b6c3-0ad9e0f4c411",
+    "ttft_stream_ms": 955,
+    "time_to_request_ms": 376,
+    "time_to_request_phases_ms": {
+      "other": 1,
+      "system_prompt": 58,
+      "resume_other": 0,
+      "process_user_input": 0,
+      "input_attachments": 1,
+      "input_hooks": 1,
+      "conversation_append": 0,
+      "tool_pool_refresh": 0,
+      "init_message": 0,
+      "init_frame_send": 1,
+      "engine_pickup": 0,
+      "loop_entry": 3,
+      "message_prep": 1,
+      "model_config_wait": 0,
+      "autocompact": 0,
+      "request_announcements": 307,
+      "query_setup": 0,
+      "model_gates": 0,
+      "tool_schema_build": 1,
+      "message_normalization": 0,
+      "client_creation": 1,
+      "request_build": 1
+    },
+    "turn_start_resume_kind": "none",
+    "process_turn_index": 0,
+    "time_to_request_loop_lag_ms": 1,
+    "time_to_request_cpu_ms": 77,
+    "time_to_request_major_faults": 2,
+    "input_attachments_detail": {
+      "slowest_producer": "deferred_tools_delta",
+      "slowest_producer_ms": 1,
+      "cpu_ms": 1,
+      "major_faults": 0,
+      "setup_ms": 0,
+      "prompt_producers_ms": 0,
+      "ambient_start_ms": 0,
+      "ambient_wait_ms": 0,
+      "render_ms": 0,
+      "producers": 42,
+      "token_counts": 0
+    },
+    "tool_schema_build_detail": {
+      "betas_ms": 0,
+      "waits_ms": 0,
+      "placement_ms": 0,
+      "render_ms": 1,
+      "after_ms": 0,
+      "other_ms": 0,
+      "tools": 6,
+      "new_schemas": 6
+    },
+    "message_normalization_detail": {
+      "before_ms": 0,
+      "normalize_ms": 0,
+      "images_ms": 0,
+      "post_process_ms": 0,
+      "after_ms": 0,
+      "other_ms": 0,
+      "messages": 10,
+      "wire_messages": 2
+    },
+    "request_build_detail": {
+      "records_ms": 0,
+      "system_ms": 0,
+      "headers_ms": 0,
+      "cache_break_record_ms": 1,
+      "plans_ms": 0,
+      "retry_setup_ms": 0,
+      "sent_build_ms": 0,
+      "record_attempt_ms": 0,
+      "other_ms": 0,
+      "sent_build_safety_context_ms": 0,
+      "sent_build_cache_breakpoints_ms": 0,
+      "sent_build_surrogate_scan_ms": 0
+    },
+    "first_content_frame_ms": 956,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

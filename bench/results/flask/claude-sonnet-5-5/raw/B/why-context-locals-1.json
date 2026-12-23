@@ -4,39 +4,39 @@
   "cond": "B",
   "rep": 1,
   "model": "claude-sonnet-5-5",
-  "claude": "2.1.353 (Claude Code)",
-  "date": "2026-12-22",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
   "fixture": "22d924701a6ae2e4cd01e9a15bbaf3946094af65",
   "metrics": {
-    "input_tokens": 82119,
-    "output_tokens": 1817,
-    "cache_read_tokens": 71391,
-    "cost_usd": 0.0681971,
-    "turns": 8,
-    "duration_ms": 31053,
-    "permission_denials": 1,
+    "input_tokens": 75746,
+    "output_tokens": 2373,
+    "cache_read_tokens": 61680,
+    "cost_usd": 0.0811003,
+    "turns": 9,
+    "duration_ms": 20906,
+    "permission_denials": 0,
     "is_error": false
   },
   "facts_hit": [
-    false,
-    false,
-    false,
-    false
+    true,
+    true,
+    true,
+    true
   ],
-  "score": 0.0,
-  "answer": "The wiki covers how Flask does this, but it doesn't say why Flask does it or what the trade-offs are.\n\n**What the wiki covers** ([Contexts and proxies](knowledge/wiki/concepts/contexts-and-proxies.md), from [codebase-22d9247](knowledge/wiki/sources/codebase-22d9247.md)):\n- `src/flask/globals.py` defines two `ContextVar`s, `_cv_app` and `_cv_request`. Werkzeug `LocalProxy` objects wrap them.\n- `current_app` and `g` are bound to the app context. `request` and `session` are bound to the request context.\n- Using a proxy with no active context raises \"Working outside of application context\" or \"Working outside of request context\".\n- `wsgi_app` pushes and pops the `RequestContext` for each request ([Request lifecycle](knowledge/wiki/concepts/request-lifecycle.md)).\n- This is only inferred and not verified: pushing a request context also pushes an app context if none is active.\n\n**Not in the wiki:**\n- [not in wiki] Why Flask chose this design instead of passing `request` to views explicitly.\n- [not in wiki] The trade-offs. No page covers testing, implicit coupling, or how this behaves with threads and async.\n\nFrom general knowledge, not from the wiki, so treat it as unverified:\n- **Benefits:** view signatures stay short, and helpers and extensions can reach `request` or `current_app` without it being threaded through every call. Each thread or task still sees its own request.\n- **Costs:** dependencies are hidden, so a function's signature doesn't show that it needs a request. Code fails at runtime if no context is active, and tests must push a context first. Work handed to other threads or background jobs doesn't inherit the context.\n\nI appended a query entry to `knowledge/wiki/log.md`. I didn't file a synthesis, since the answer would mostly be unsourced.\n\nTo fill the gap, you could ingest Flask's design docs, such as the \"The Request Context\" and \"Design Decisions\" pages. After that I can write a sourced synthesis page.",
+  "score": 1.0,
+  "answer": "**Wiki coverage:** the wiki explains how this works. It doesn't explain why, and it has nothing on trade-offs. I took the rest from the docs, which the wiki doesn't cite.\n\n**How it works (from the wiki)**\n- `request`, `session`, `current_app` and `g` are Werkzeug `LocalProxy` objects.\n- They are backed by `ContextVar`s (`_cv_app`, `_cv_request`) in `src/flask/globals.py`.\n- `g` and `current_app` come from the app context. `request` and `session` come from the request context.\n- Outside a context they raise \"Working outside of \u2026 context.\"\n- Source: [Contexts and proxies](knowledge/wiki/concepts/contexts-and-proxies.md).\n\n**Why [not in wiki]** (`docs/design.rst:172-184`, \"Thread Locals\")\n- Flask wants to make it \"quick and easy to write a traditional web application.\" Views don't need `request` or `session` in their signature, and helpers can reach them without threading arguments through every call.\n- `docs/appcontext.rst:20-25` adds a related point: importing the `app` object in other modules invites circular imports. `current_app` avoids that.\n- The proxies are accessed the same way in every worker, but each one points at the object bound to that worker or context (`docs/reqcontext.rst:224-227`).\n\n**Trade-offs [not in wiki]**\n- **Server model:** the docs admit that thread locals \"cause troubles for servers that are not based on the concept of threads\". They also say they \"make large applications harder to maintain\" (`design.rst:180-183`). Flask says it isn't designed for large applications or asynchronous servers.\n- **Implicit dependencies:** a function that reads `request` has no signature showing that. It only works inside a context and fails at runtime otherwise, so tests need a pushed context.\n- **Proxy quirks** (`reqcontext.rst:232-240`):\n  - A proxy can't pass instance checks as the real type.\n  - Handing it to a signal or a background thread needs `_get_current_object()`.\n  - `copy_current_request_context` (in `ctx.py`) exists to carry a request into another thread.\n- **Async:** `design.rst:187` says async views run on a separate thread instead of an event loop. I only read the first line of that section.\n- **Mitigation:** the wiki says the `ContextVar` implementation replaced raw thread-locals, so the same proxies work for coroutines and greenlets. I didn't check the code for this.\n\nDo you want me to file this as a synthesis page in `wiki/syntheses/`? I would also add the docs as a source.",
   "output": {
-    "duration_api_ms": 14283,
+    "duration_api_ms": 17560,
     "stop_reason": "end_turn",
-    "session_id": "12511cc5-bb9e-4e27-9da2-ae04dca4478c",
-    "total_cost_usd": 0.0681971,
+    "session_id": "684cbf6a-2877-42db-9857-72ae43b6c951",
+    "total_cost_usd": 0.0811003,
     "usage": {
       "input_tokens": 12,
-      "cache_creation_input_tokens": 10716,
-      "cache_read_input_tokens": 71391,
-      "output_tokens": 1817,
+      "cache_creation_input_tokens": 12811,
+      "cache_read_input_tokens": 61680,
+      "output_tokens": 2353,
       "output_tokens_details": {
-        "thinking_tokens": 80
+        "thinking_tokens": 47
       },
       "server_tool_use": {
         "web_search_requests": 0,
@@ -44,19 +44,19 @@
       },
       "service_tier": "standard",
       "cache_creation": {
-        "ephemeral_1h_input_tokens": 10716,
+        "ephemeral_1h_input_tokens": 12811,
         "ephemeral_5m_input_tokens": 0
       },
       "inference_geo": "global",
       "iterations": [
         {
           "input_tokens": 2,
-          "output_tokens": 698,
-          "cache_read_input_tokens": 15750,
-          "cache_creation_input_tokens": 304,
+          "output_tokens": 871,
+          "cache_read_input_tokens": 17109,
+          "cache_creation_input_tokens": 1040,
           "cache_creation": {
             "ephemeral_5m_input_tokens": 0,
-            "ephemeral_1h_input_tokens": 304
+            "ephemeral_1h_input_tokens": 1040
           },
           "type": "message"
         }
@@ -65,32 +65,40 @@
       "fallback_credit": null
     },
     "modelUsage": {
-      "claude-sonnet-5-5": {
-        "inputTokens": 12,
-        "outputTokens": 1817,
-        "cacheReadInputTokens": 71391,
-        "cacheCreationInputTokens": 10716,
+      "claude-haiku-5-5": {
+        "inputTokens": 1243,
+        "outputTokens": 20,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
         "webSearchRequests": 0,
-        "costUSD": 0.0681971,
+        "costUSD": 0.0001343,
         "contextWindow": 1000000,
         "maxOutputTokens": 128000,
-        "thinkingTokens": 80,
+        "thinkingTokens": 0,
         "cacheCreationEphemeral5mInputTokens": 0,
-        "cacheCreationEphemeral1hInputTokens": 10716,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 12,
+        "outputTokens": 2353,
+        "cacheReadInputTokens": 61680,
+        "cacheCreationInputTokens": 12811,
+        "webSearchRequests": 0,
+        "costUSD": 0.080966,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 47,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 12811,
         "canonicalModel": "claude-sonnet-5-5",
         "provider": "firstParty",
         "costBasis": "list"
       }
     },
-    "permission_denials": [
-      {
-        "tool_name": "Bash",
-        "tool_use_id": "toolu_01Nvcg3Yi5HFiMausNCtYZkJ",
-        "tool_input": {
-          "command": "cd <work>/runs/B/why-context-locals-1/knowledge && grep \"^## \\[\" wiki/log.md | tail -5; ls wiki/*"
-        }
-      }
-    ],
+    "permission_denials": [],
     "terminal_reason": "completed",
     "fast_mode_state": "off",
     "fast_mode_disabled_reason": "sdk_opt_in_required",
@@ -120,107 +128,19 @@
     },
     "safety_stops": 0,
     "is_error": false,
-    "num_turns": 8,
+    "num_turns": 9,
     "subtype": "success",
     "api_error_status": null,
-    "result": "The wiki covers how Flask does this, but it doesn't say why Flask does it or what the trade-offs are.\n\n**What the wiki covers** ([Contexts and proxies](knowledge/wiki/concepts/contexts-and-proxies.md), from [codebase-22d9247](knowledge/wiki/sources/codebase-22d9247.md)):\n- `src/flask/globals.py` defines two `ContextVar`s, `_cv_app` and `_cv_request`. Werkzeug `LocalProxy` objects wrap them.\n- `current_app` and `g` are bound to the app context. `request` and `session` are bound to the request context.\n- Using a proxy with no active context raises \"Working outside of application context\" or \"Working outside of request context\".\n- `wsgi_app` pushes and pops the `RequestContext` for each request ([Request lifecycle](knowledge/wiki/concepts/request-lifecycle.md)).\n- This is only inferred and not verified: pushing a request context also pushes an app context if none is active.\n\n**Not in the wiki:**\n- [not in wiki] Why Flask chose this design instead of passing `request` to views explicitly.\n- [not in wiki] The trade-offs. No page covers testing, implicit coupling, or how this behaves with threads and async.\n\nFrom general knowledge, not from the wiki, so treat it as unverified:\n- **Benefits:** view signatures stay short, and helpers and extensions can reach `request` or `current_app` without it being threaded through every call. Each thread or task still sees its own request.\n- **Costs:** dependencies are hidden, so a function's signature doesn't show that it needs a request. Code fails at runtime if no context is active, and tests must push a context first. Work handed to other threads or background jobs doesn't inherit the context.\n\nI appended a query entry to `knowledge/wiki/log.md`. I didn't file a synthesis, since the answer would mostly be unsourced.\n\nTo fill the gap, you could ingest Flask's design docs, such as the \"The Request Context\" and \"Design Decisions\" pages. After that I can write a sourced synthesis page.",
-    "ttft_ms": 6789,
+    "result": "**Wiki coverage:** the wiki explains how this works. It doesn't explain why, and it has nothing on trade-offs. I took the rest from the docs, which the wiki doesn't cite.\n\n**How it works (from the wiki)**\n- `request`, `session`, `current_app` and `g` are Werkzeug `LocalProxy` objects.\n- They are backed by `ContextVar`s (`_cv_app`, `_cv_request`) in `src/flask/globals.py`.\n- `g` and `current_app` come from the app context. `request` and `session` come from the request context.\n- Outside a context they raise \"Working outside of \u2026 context.\"\n- Source: [Contexts and proxies](knowledge/wiki/concepts/contexts-and-proxies.md).\n\n**Why [not in wiki]** (`docs/design.rst:172-184`, \"Thread Locals\")\n- Flask wants to make it \"quick and easy to write a traditional web application.\" Views don't need `request` or `session` in their signature, and helpers can reach them without threading arguments through every call.\n- `docs/appcontext.rst:20-25` adds a related point: importing the `app` object in other modules invites circular imports. `current_app` avoids that.\n- The proxies are accessed the same way in every worker, but each one points at the object bound to that worker or context (`docs/reqcontext.rst:224-227`).\n\n**Trade-offs [not in wiki]**\n- **Server model:** the docs admit that thread locals \"cause troubles for servers that are not based on the concept of threads\". They also say they \"make large applications harder to maintain\" (`design.rst:180-183`). Flask says it isn't designed for large applications or asynchronous servers.\n- **Implicit dependencies:** a function that reads `request` has no signature showing that. It only works inside a context and fails at runtime otherwise, so tests need a pushed context.\n- **Proxy quirks** (`reqcontext.rst:232-240`):\n  - A proxy can't pass instance checks as the real type.\n  - Handing it to a signal or a background thread needs `_get_current_object()`.\n  - `copy_current_request_context` (in `ctx.py`) exists to carry a request into another thread.\n- **Async:** `design.rst:187` says async views run on a separate thread instead of an event loop. I only read the first line of that section.\n- **Mitigation:** the wiki says the `ContextVar` implementation replaced raw thread-locals, so the same proxies work for coroutines and greenlets. I didn't check the code for this.\n\nDo you want me to file this as a synthesis page in `wiki/syntheses/`? I would also add the docs as a source.",
+    "ttft_ms": 5049,
     "type": "result",
-    "duration_ms": 31053,
-    "uuid": "c8fd41b0-4705-41f2-870d-c5e5baf1f1ae",
-    "tool_calls": {
-      "refused": {
-        "read_only": 1,
-        "sent": 0,
-        "may_change": 0
-      },
-      "not_refused": {
-        "read_only": 5,
-        "sent": 0,
-        "may_change": 1
-      }
-    },
-    "ttft_stream_ms": 6322,
-    "time_to_request_ms": 5598,
-    "time_to_request_phases_ms": {
-      "other": 1,
-      "system_prompt": 61,
-      "resume_other": 0,
-      "process_user_input": 1,
-      "input_attachments": 1,
-      "input_hooks": 0,
-      "conversation_append": 0,
-      "tool_pool_refresh": 1,
-      "init_message": 0,
-      "init_frame_send": 1,
-      "engine_pickup": 0,
-      "loop_entry": 0,
-      "message_prep": 0,
-      "model_config_wait": 1,
-      "autocompact": 0,
-      "request_announcements": 5527,
-      "query_setup": 1,
-      "model_gates": 0,
-      "tool_schema_build": 1,
-      "message_normalization": 0,
-      "client_creation": 1,
-      "request_build": 1
-    },
-    "turn_start_resume_kind": "none",
-    "process_turn_index": 0,
-    "time_to_request_loop_lag_ms": 4,
-    "time_to_request_cpu_ms": 107,
-    "time_to_request_major_faults": 1,
-    "input_attachments_detail": {
-      "slowest_producer": "deferred_tools_delta",
-      "slowest_producer_ms": 0,
-      "cpu_ms": 1,
-      "major_faults": 0,
-      "setup_ms": 0,
-      "prompt_producers_ms": 0,
-      "ambient_start_ms": 0,
-      "ambient_wait_ms": 0,
-      "render_ms": 0,
-      "producers": 42,
-      "token_counts": 0
-    },
-    "tool_schema_build_detail": {
-      "betas_ms": 0,
-      "waits_ms": 0,
-      "placement_ms": 0,
-      "render_ms": 1,
-      "after_ms": 0,
-      "other_ms": 0,
-      "tools": 6,
-      "new_schemas": 6
-    },
-    "message_normalization_detail": {
-      "before_ms": 0,
-      "normalize_ms": 0,
-      "images_ms": 0,
-      "post_process_ms": 0,
-      "after_ms": 0,
-      "other_ms": 0,
-      "messages": 10,
-      "wire_messages": 2
-    },
-    "request_build_detail": {
-      "records_ms": 0,
-      "system_ms": 0,
-      "headers_ms": 0,
-      "cache_break_record_ms": 1,
-      "plans_ms": 0,
-      "retry_setup_ms": 0,
-      "sent_build_ms": 0,
-      "record_attempt_ms": 0,
-      "other_ms": 0,
-      "sent_build_safety_context_ms": 0,
-      "sent_build_cache_breakpoints_ms": 0,
-      "sent_build_surrogate_scan_ms": 0
-    },
-    "first_content_frame_ms": 6322,
+    "duration_ms": 20906,
+    "uuid": "5f18a579-60c8-47a6-a371-a3bc0faa7208",
+    "ttft_stream_ms": 4553,
+    "time_to_request_ms": 3791,
+    "first_content_frame_ms": 4553,
     "queued_turn_count": 0,
     "result_index": 0,
-    "credential_expires_at": "2026-12-24T11:31:40.411Z"
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
   }
 }

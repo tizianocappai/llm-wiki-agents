@@ -1,0 +1,226 @@
+{
+  "id": "lookup-cli-app",
+  "kind": "lookup",
+  "cond": "B",
+  "rep": 2,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.353 (Claude Code)",
+  "date": "2026-12-22",
+  "fixture": "22d924701a6ae2e4cd01e9a15bbaf3946094af65",
+  "metrics": {
+    "input_tokens": 136364,
+    "output_tokens": 2711,
+    "cache_read_tokens": 123041,
+    "cost_usd": 0.09267009999999999,
+    "turns": 11,
+    "duration_ms": 37375,
+    "permission_denials": 1,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    true,
+    true
+  ],
+  "score": 1.0,
+  "answer": "**What the wiki says:** very little. [CLI](knowledge/wiki/entities/flask-cli.md) lists `ScriptInfo` among the verified definitions. It adds an *inferred* note that `ScriptInfo` \"locates and loads the application\". How it does that is **[not in wiki]**.\n\n**What the code says** (read directly from `src/flask/cli.py` at 22d9247, so this part is not from the wiki):\n\n`ScriptInfo.load_app` (line 333) tries these in order:\n\n1. **`create_app`**: if `ScriptInfo` was given a `create_app` callable, it calls it.\n2. **`--app` / `-A` option or `FLASK_APP` env var**: this sets `app_import_path`.\n   - The path is split on the first `:` that isn't followed by `/` or `\\`, giving a module path and an optional name.\n   - `prepare_import` turns the path into a module name, and `locate_app` imports it.\n   - If a name was given, `find_app_by_string` resolves it. Otherwise `find_best_app` picks the app.\n3. **Default files**: with no `--app`, it tries `wsgi.py`, then `app.py`, in the current directory. A missing file is not an error here (`raise_if_not_found=False`).\n4. **Nothing found**: it raises `NoAppException` (\"Could not locate a Flask application\u2026\").\n\nIf the module has no explicit name, `find_best_app` (line 41) picks the app in this order:\n\n1. A module attribute named `app` or `application` that is a `Flask` instance.\n2. The only `Flask` instance in the module. If there are several, it raises an error that tells you to use `module:name`.\n3. A factory function named `create_app` or `make_app`, called with no arguments. If the call fails because of wrong arguments, it raises an error that tells you to use `module:factory(args)`.\n\nAfter loading, `load_app` sets `app.debug` from `get_debug_flag()` when `set_debug_flag` is true. It caches the app, so repeated calls reuse it.\n\nI logged the query in `wiki/log.md`. The wiki has no page for this yet. I can file a synthesis in `wiki/syntheses/` or add this to the CLI entity page. Do you want me to?",
+  "output": {
+    "duration_api_ms": 21218,
+    "stop_reason": "end_turn",
+    "session_id": "8a43918b-ed6e-4e0d-a047-cba9dd462cff",
+    "total_cost_usd": 0.09267009999999999,
+    "usage": {
+      "input_tokens": 18,
+      "cache_creation_input_tokens": 13305,
+      "cache_read_input_tokens": 123041,
+      "output_tokens": 2711,
+      "output_tokens_details": {
+        "thinking_tokens": 171
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 13305,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 737,
+          "cache_read_input_tokens": 18183,
+          "cache_creation_input_tokens": 460,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 460
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-sonnet-5-5": {
+        "inputTokens": 18,
+        "outputTokens": 2711,
+        "cacheReadInputTokens": 123041,
+        "cacheCreationInputTokens": 13305,
+        "webSearchRequests": 0,
+        "costUSD": 0.09267009999999999,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 171,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 13305,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_01WhA4tzjBW3QLWMDN6iTGXL",
+        "tool_input": {
+          "command": "cd <work>/runs/B/lookup-cli-app-2/knowledge/wiki && printf '\\n## [2026-12-22] query | How does the flask CLI find the application to load?\\nRead index and entities/flask-cli.md. The wiki does not cover app discovery (only an inferred note on `ScriptInfo`). Answered from `src/flask/cli.py` at 22d9247 (`ScriptInfo.load_app`, `find_best_app`). No page filed.\\n' >> log.md && tail -4 log.md",
+          "description": "Append query entry to wiki log"
+        }
+      }
+    ],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 11,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "**What the wiki says:** very little. [CLI](knowledge/wiki/entities/flask-cli.md) lists `ScriptInfo` among the verified definitions. It adds an *inferred* note that `ScriptInfo` \"locates and loads the application\". How it does that is **[not in wiki]**.\n\n**What the code says** (read directly from `src/flask/cli.py` at 22d9247, so this part is not from the wiki):\n\n`ScriptInfo.load_app` (line 333) tries these in order:\n\n1. **`create_app`**: if `ScriptInfo` was given a `create_app` callable, it calls it.\n2. **`--app` / `-A` option or `FLASK_APP` env var**: this sets `app_import_path`.\n   - The path is split on the first `:` that isn't followed by `/` or `\\`, giving a module path and an optional name.\n   - `prepare_import` turns the path into a module name, and `locate_app` imports it.\n   - If a name was given, `find_app_by_string` resolves it. Otherwise `find_best_app` picks the app.\n3. **Default files**: with no `--app`, it tries `wsgi.py`, then `app.py`, in the current directory. A missing file is not an error here (`raise_if_not_found=False`).\n4. **Nothing found**: it raises `NoAppException` (\"Could not locate a Flask application\u2026\").\n\nIf the module has no explicit name, `find_best_app` (line 41) picks the app in this order:\n\n1. A module attribute named `app` or `application` that is a `Flask` instance.\n2. The only `Flask` instance in the module. If there are several, it raises an error that tells you to use `module:name`.\n3. A factory function named `create_app` or `make_app`, called with no arguments. If the call fails because of wrong arguments, it raises an error that tells you to use `module:factory(args)`.\n\nAfter loading, `load_app` sets `app.debug` from `get_debug_flag()` when `set_debug_flag` is true. It caches the app, so repeated calls reuse it.\n\nI logged the query in `wiki/log.md`. The wiki has no page for this yet. I can file a synthesis in `wiki/syntheses/` or add this to the CLI entity page. Do you want me to?",
+    "ttft_ms": 5962,
+    "type": "result",
+    "duration_ms": 37375,
+    "uuid": "a349b2ae-c04c-4b48-bd29-452225e3f0d0",
+    "tool_calls": {
+      "refused": {
+        "read_only": 0,
+        "sent": 0,
+        "may_change": 1
+      },
+      "not_refused": {
+        "read_only": 8,
+        "sent": 0,
+        "may_change": 1
+      }
+    },
+    "ttft_stream_ms": 5505,
+    "time_to_request_ms": 4738,
+    "time_to_request_phases_ms": {
+      "other": 1,
+      "system_prompt": 49,
+      "resume_other": 0,
+      "process_user_input": 0,
+      "input_attachments": 2,
+      "input_hooks": 0,
+      "conversation_append": 0,
+      "tool_pool_refresh": 0,
+      "init_message": 1,
+      "init_frame_send": 0,
+      "engine_pickup": 0,
+      "loop_entry": 1,
+      "message_prep": 0,
+      "model_config_wait": 0,
+      "autocompact": 0,
+      "request_announcements": 4681,
+      "query_setup": 0,
+      "model_gates": 0,
+      "tool_schema_build": 1,
+      "message_normalization": 0,
+      "client_creation": 1,
+      "request_build": 1
+    },
+    "turn_start_resume_kind": "none",
+    "process_turn_index": 0,
+    "time_to_request_loop_lag_ms": 4,
+    "time_to_request_cpu_ms": 107,
+    "time_to_request_major_faults": 0,
+    "input_attachments_detail": {
+      "slowest_producer": "deferred_tools_delta",
+      "slowest_producer_ms": 1,
+      "cpu_ms": 1,
+      "major_faults": 0,
+      "setup_ms": 0,
+      "prompt_producers_ms": 0,
+      "ambient_start_ms": 0,
+      "ambient_wait_ms": 0,
+      "render_ms": 0,
+      "producers": 42,
+      "token_counts": 0
+    },
+    "tool_schema_build_detail": {
+      "betas_ms": 0,
+      "waits_ms": 0,
+      "placement_ms": 0,
+      "render_ms": 1,
+      "after_ms": 0,
+      "other_ms": 0,
+      "tools": 6,
+      "new_schemas": 6
+    },
+    "message_normalization_detail": {
+      "before_ms": 0,
+      "normalize_ms": 0,
+      "images_ms": 0,
+      "post_process_ms": 0,
+      "after_ms": 0,
+      "other_ms": 0,
+      "messages": 10,
+      "wire_messages": 2
+    },
+    "request_build_detail": {
+      "records_ms": 0,
+      "system_ms": 0,
+      "headers_ms": 0,
+      "cache_break_record_ms": 1,
+      "plans_ms": 0,
+      "retry_setup_ms": 0,
+      "sent_build_ms": 0,
+      "record_attempt_ms": 0,
+      "other_ms": 0,
+      "sent_build_safety_context_ms": 0,
+      "sent_build_cache_breakpoints_ms": 0,
+      "sent_build_surrogate_scan_ms": 0
+    },
+    "first_content_frame_ms": 5505,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2026-12-24T11:31:40.411Z"
+  }
+}

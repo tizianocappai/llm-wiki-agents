@@ -1,0 +1,205 @@
+{
+  "id": "lookup-cookie-session",
+  "kind": "lookup",
+  "cond": "B",
+  "rep": 2,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.353 (Claude Code)",
+  "date": "2026-12-22",
+  "fixture": "22d924701a6ae2e4cd01e9a15bbaf3946094af65",
+  "metrics": {
+    "input_tokens": 64382,
+    "output_tokens": 1175,
+    "cache_read_tokens": 54924,
+    "cost_usd": 0.055054399999999996,
+    "turns": 6,
+    "duration_ms": 22441,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    false,
+    true
+  ],
+  "score": 0.6666666666666666,
+  "answer": "**Class:** The wiki says `SecureCookieSessionInterface` implements Flask's default cookie-based session. It lives in `src/flask/sessions.py` and uses the salt `\"cookie-session\"`. The session object it works with is `SecureCookieSession`, a `CallbackDict` ([Sessions](entities/sessions.md), [source](sources/codebase-22d9247.md)).\n\n**Serializer:** [not in wiki]. The Sessions page doesn't name the serializer. It only says that `itsdangerous` is declared as a dependency. It marks as inferred that `itsdangerous` signs the cookie, and that `NullSession` is used when no secret key is set.\n\nThe wiki also doesn't say how the session payload is serialized. [Json provider](entities/json-provider.md) covers a tagged serializer, but nothing in the wiki links it to the session.\n\nTo close the gap, I can read `src/flask/sessions.py` directly and update the Sessions page. That page's `verified_at` is 22d9247, which matches the current commit. I can also file the answer in `wiki/syntheses/`. I haven't done either.\n\nI appended a query entry to `wiki/log.md`.",
+  "output": {
+    "duration_api_ms": 9525,
+    "stop_reason": "end_turn",
+    "session_id": "1f9f636d-cb11-4bdb-b084-79de0e9cd7c6",
+    "total_cost_usd": 0.055054399999999996,
+    "usage": {
+      "input_tokens": 10,
+      "cache_creation_input_tokens": 9448,
+      "cache_read_input_tokens": 54924,
+      "output_tokens": 1175,
+      "output_tokens_details": {
+        "thinking_tokens": 50
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 9448,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 392,
+          "cache_read_input_tokens": 14354,
+          "cache_creation_input_tokens": 432,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 432
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-sonnet-5-5": {
+        "inputTokens": 10,
+        "outputTokens": 1175,
+        "cacheReadInputTokens": 54924,
+        "cacheCreationInputTokens": 9448,
+        "webSearchRequests": 0,
+        "costUSD": 0.055054399999999996,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 50,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 9448,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 6,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "**Class:** The wiki says `SecureCookieSessionInterface` implements Flask's default cookie-based session. It lives in `src/flask/sessions.py` and uses the salt `\"cookie-session\"`. The session object it works with is `SecureCookieSession`, a `CallbackDict` ([Sessions](entities/sessions.md), [source](sources/codebase-22d9247.md)).\n\n**Serializer:** [not in wiki]. The Sessions page doesn't name the serializer. It only says that `itsdangerous` is declared as a dependency. It marks as inferred that `itsdangerous` signs the cookie, and that `NullSession` is used when no secret key is set.\n\nThe wiki also doesn't say how the session payload is serialized. [Json provider](entities/json-provider.md) covers a tagged serializer, but nothing in the wiki links it to the session.\n\nTo close the gap, I can read `src/flask/sessions.py` directly and update the Sessions page. That page's `verified_at` is 22d9247, which matches the current commit. I can also file the answer in `wiki/syntheses/`. I haven't done either.\n\nI appended a query entry to `wiki/log.md`.",
+    "ttft_ms": 5990,
+    "type": "result",
+    "duration_ms": 22441,
+    "uuid": "dbc7e46d-8293-456f-9493-cd129e3fa253",
+    "ttft_stream_ms": 5558,
+    "time_to_request_ms": 4843,
+    "time_to_request_phases_ms": {
+      "other": 1,
+      "system_prompt": 38,
+      "resume_other": 0,
+      "process_user_input": 0,
+      "input_attachments": 2,
+      "input_hooks": 0,
+      "conversation_append": 0,
+      "tool_pool_refresh": 1,
+      "init_message": 0,
+      "init_frame_send": 1,
+      "engine_pickup": 0,
+      "loop_entry": 0,
+      "message_prep": 0,
+      "model_config_wait": 1,
+      "autocompact": 0,
+      "request_announcements": 4796,
+      "query_setup": 0,
+      "model_gates": 0,
+      "tool_schema_build": 1,
+      "message_normalization": 0,
+      "client_creation": 1,
+      "request_build": 1
+    },
+    "turn_start_resume_kind": "none",
+    "process_turn_index": 0,
+    "time_to_request_loop_lag_ms": 7,
+    "time_to_request_cpu_ms": 114,
+    "time_to_request_major_faults": 0,
+    "input_attachments_detail": {
+      "slowest_producer": "deferred_tools_delta",
+      "slowest_producer_ms": 1,
+      "cpu_ms": 1,
+      "major_faults": 0,
+      "setup_ms": 0,
+      "prompt_producers_ms": 0,
+      "ambient_start_ms": 0,
+      "ambient_wait_ms": 0,
+      "render_ms": 0,
+      "producers": 42,
+      "token_counts": 0
+    },
+    "tool_schema_build_detail": {
+      "betas_ms": 0,
+      "waits_ms": 0,
+      "placement_ms": 0,
+      "render_ms": 1,
+      "after_ms": 0,
+      "other_ms": 0,
+      "tools": 6,
+      "new_schemas": 6
+    },
+    "message_normalization_detail": {
+      "before_ms": 0,
+      "normalize_ms": 0,
+      "images_ms": 0,
+      "post_process_ms": 0,
+      "after_ms": 0,
+      "other_ms": 0,
+      "messages": 10,
+      "wire_messages": 2
+    },
+    "request_build_detail": {
+      "records_ms": 0,
+      "system_ms": 0,
+      "headers_ms": 0,
+      "cache_break_record_ms": 1,
+      "plans_ms": 0,
+      "retry_setup_ms": 0,
+      "sent_build_ms": 0,
+      "record_attempt_ms": 0,
+      "other_ms": 0,
+      "sent_build_safety_context_ms": 0,
+      "sent_build_cache_breakpoints_ms": 0,
+      "sent_build_surrogate_scan_ms": 0
+    },
+    "first_content_frame_ms": 5558,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2026-12-24T11:31:40.411Z"
+  }
+}

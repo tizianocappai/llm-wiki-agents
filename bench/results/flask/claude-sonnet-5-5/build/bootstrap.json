@@ -1,31 +1,31 @@
 {
   "step": "bootstrap",
   "model": "claude-sonnet-5-5",
-  "claude": "2.1.353 (Claude Code)",
-  "date": "2026-12-22",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
   "fixture": "22d924701a6ae2e4cd01e9a15bbaf3946094af65",
   "metrics": {
-    "input_tokens": 270070,
-    "output_tokens": 14734,
-    "cache_read_tokens": 233149,
-    "cost_usd": 0.3182949,
-    "turns": 31,
-    "duration_ms": 103223,
-    "permission_denials": 3,
+    "input_tokens": 475647,
+    "output_tokens": 31494,
+    "cache_read_tokens": 417728,
+    "cost_usd": 0.5801976,
+    "turns": 34,
+    "duration_ms": 190135,
+    "permission_denials": 7,
     "is_error": false
   },
   "output": {
-    "duration_api_ms": 93060,
+    "duration_api_ms": 175371,
     "stop_reason": "end_turn",
-    "session_id": "6ab0b793-67dc-4565-be25-56d7fa044628",
-    "total_cost_usd": 0.3182949,
+    "session_id": "ad752788-fa6d-4bf1-8f51-69914cba9dd8",
+    "total_cost_usd": 0.5801976,
     "usage": {
-      "input_tokens": 22,
-      "cache_creation_input_tokens": 36899,
-      "cache_read_input_tokens": 233149,
-      "output_tokens": 14734,
+      "input_tokens": 32,
+      "cache_creation_input_tokens": 55864,
+      "cache_read_input_tokens": 417728,
+      "output_tokens": 31469,
       "output_tokens_details": {
-        "thinking_tokens": 1138
+        "thinking_tokens": 942
       },
       "server_tool_use": {
         "web_search_requests": 0,
@@ -33,19 +33,19 @@
       },
       "service_tier": "standard",
       "cache_creation": {
-        "ephemeral_1h_input_tokens": 36899,
+        "ephemeral_1h_input_tokens": 55864,
         "ephemeral_5m_input_tokens": 0
       },
       "inference_geo": "global",
       "iterations": [
         {
           "input_tokens": 2,
-          "output_tokens": 1027,
-          "cache_read_input_tokens": 42758,
-          "cache_creation_input_tokens": 1417,
+          "output_tokens": 891,
+          "cache_read_input_tokens": 49086,
+          "cache_creation_input_tokens": 12116,
           "cache_creation": {
             "ephemeral_5m_input_tokens": 0,
-            "ephemeral_1h_input_tokens": 1417
+            "ephemeral_1h_input_tokens": 12116
           },
           "type": "message"
         }
@@ -54,18 +54,34 @@
       "fallback_credit": null
     },
     "modelUsage": {
-      "claude-sonnet-5-5": {
-        "inputTokens": 22,
-        "outputTokens": 14734,
-        "cacheReadInputTokens": 233149,
-        "cacheCreationInputTokens": 36899,
+      "claude-haiku-5-5": {
+        "inputTokens": 2023,
+        "outputTokens": 25,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
         "webSearchRequests": 0,
-        "costUSD": 0.3182949,
+        "costUSD": 0.00021480000000000002,
         "contextWindow": 1000000,
         "maxOutputTokens": 128000,
-        "thinkingTokens": 1138,
+        "thinkingTokens": 0,
         "cacheCreationEphemeral5mInputTokens": 0,
-        "cacheCreationEphemeral1hInputTokens": 36899,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 32,
+        "outputTokens": 31469,
+        "cacheReadInputTokens": 417728,
+        "cacheCreationInputTokens": 55864,
+        "webSearchRequests": 0,
+        "costUSD": 0.5799828,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 942,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 55864,
         "canonicalModel": "claude-sonnet-5-5",
         "provider": "firstParty",
         "costBasis": "list"
@@ -74,23 +90,51 @@
     "permission_denials": [
       {
         "tool_name": "Bash",
-        "tool_use_id": "toolu_01JdrtenmsZ4CWrtANYtZRyR",
+        "tool_use_id": "toolu_01WZmRj3HYkM9ghcn9iwhaqj",
         "tool_input": {
-          "command": "cat CLAUDE.md knowledge/CLAUDE.md; for f in knowledge/wiki/*.md; do echo \"--- $f\"; cat $f; done; ls -R knowledge/wiki | head -30; git ls-files src tests examples | head -80; wc -l src/flask/*.py src/flask/*/*.py; cat README.md; sed -n 1,80p pyproject.toml"
+          "command": "cd src/flask; wc -l *.py json/*.py sansio/*.py; sed -n 1,60p ../../pyproject.toml; grep -n \"^class \\|^    def \\|^def \" app.py | head -80; grep -n \"^class \\|^def \" sansio/app.py ctx.py sessions.py config.py globals.py cli.py | head -80; cat ../../README.md | head -30; ls ../../docs/patterns ../../examples ../../tests; cat ../../CLAUDE.md"
         }
       },
       {
         "tool_name": "Bash",
-        "tool_use_id": "toolu_014N36oC1CfnRWE1ZpxVFPW6",
+        "tool_use_id": "toolu_015hPhZCezvo8N3HnWPMNQjv",
         "tool_input": {
-          "command": "cd src/flask; sed -n 1,61p __init__.py | grep -n import | head -40; grep -n \"scripts\" -A3 ../../pyproject.toml; cat sansio/README.md; grep -n \"^class \\|^    def wsgi_app\\|^    def full_dispatch\\|^    def __call__\" app.py ctx.py sessions.py blueprints.py sansio/scaffold.py sansio/app.py sansio/blueprints.py config.py views.py globals.py signals.py | head -80; cat globals.py | tail -30; cat signals.py; ls ../../docs/*.rst | head -0; git -C ../.. ls-files tests | grep -v static | grep -v templates"
+          "command": "cd src/flask; grep -n \"default_config\\|ImmutableDict\" -A32 app.py | sed -n 1,60p; grep -n \"def wsgi_app\\|def full_dispatch_request\\|def dispatch_request\\|def handle_user_exception\\|def handle_exception\\|def finalize_request\\|def preprocess_request\\|def process_response\\|def make_response\\|def do_teardown\\|def run\\|def test_client\\|def ensure_sync\\|def create_url_adapter\\|def app_context\\|def request_context\\|def __call__\" app.py; grep -n \"scripts\" -A3 ../../pyproject.toml; grep -n \"entry-points\" -A3 ../../pyproject.toml; cat globals.py | sed -n 15,51p; grep -n \"salt\\|session_cookie_name\\|key_derivation\\|digest_method\\|serializer\" sessions.py | head -20; sed -n 1,17p signals.py; grep -n \"def from_\\|def get_namespace\" config.py; ls json ../../examples/*; grep -n \"^class\\|^def \" json/tag.py | head -30"
         }
       },
       {
         "tool_name": "Bash",
-        "tool_use_id": "toolu_01SzCcFYJEmrUcXeMPJSigmL",
+        "tool_use_id": "toolu_01XmN4aZQ4UgcEwRkLLTcg7o",
         "tool_input": {
-          "command": "grep -n \"scripts\" -A3 pyproject.toml; cat src/flask/sansio/README.md; cd src/flask; grep -n \"^class \\|    def wsgi_app\\|    def full_dispatch_request\\|    def __call__\" app.py ctx.py sessions.py blueprints.py sansio/scaffold.py sansio/app.py sansio/blueprints.py config.py views.py | head -60; tail -30 globals.py; cat signals.py; ls ../../tests | head -40"
+          "command": "cd src/flask; sed -n 15,51p globals.py; grep -n \"salt =\\|session_cookie_name\\|key_derivation =\\|digest_method\\|serializer =\" sessions.py | head; cat signals.py | tail -12; grep -n \"def from_\\|def get_namespace\" config.py; grep -n \"^class\" json/tag.py json/provider.py; ls ../../examples/*"
+        }
+      },
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_01XqYkNqjcfN2wXQnKcXW1Bc",
+        "tool_input": {
+          "command": "cd knowledge/wiki; SHA=22d924701a6ae2e4cd01e9a15bbaf3946094af65; S=\"../sources/codebase-22d9247.md\"\nfm(){ # type paths...\nt=$1; shift; echo \"---\"; echo \"type: $t\"; echo \"sources: [codebase-22d9247]\"; echo \"updated: 2026-12-23\"; if [ $# -gt 0 ]; then echo \"code_paths:\"; for p in \"$@\"; do echo \"  - $p\"; done; echo \"verified_at: $SHA\"; fi; echo \"---\"; echo; }\n{ fm source src/flask pyproject.toml docs tests examples\ncat <<'E'\n# Codebase snapshot 22d9247\n\nReference source: the Flask repository at commit `22d924701a6ae2e4cd01e9a15bbaf3946094af65` (HEAD, \"release version 3.1.3\", dated 2026-02-18). Code is not copied into `raw/`; pages cite this snapshot and list their `code_paths`.\n\nRepository layout (read directly):\n\n- `src/flask/` \u2014 the package (about 9,200 lines in 30 modules); `src/flask/sansio/` and `src/flask/json/` are sub-packages.\n- `docs/` \u2014 Sphinx `.rst` docs (quickstart, config, lifecycle, blueprints, patterns/, tutorial/, deploying/ \u2026).\n- `tests/` \u2014 pytest suite, plus `tests/type_check`.\n- `examples/` \u2014 `tutorial` (flaskr), `javascript`, `celery`.\n- `CHANGES.rst`, `README.md`, `LICENSE.txt` (BSD-3-Clause), `pyproject.toml`, `uv.lock`. No ADR folder exists.\n\nEntry points: console script `flask = \"flask.cli:main\"` (`pyproject.toml`), and `src/flask/__main__.py`.\n\nRelated: [Overview](../overview.md) \u00b7 [Flask application](../entities/flask-app.md)\nE\n} > sources/codebase-22d9247.md\n\n{ fm overview src/flask pyproject.toml\ncat <<E\n# Overview\n\nFlask 3.1.3 is a WSGI micro web framework (\"A simple framework for building complex web applications\", BSD-3-Clause, Python >=3.9) maintained by Pallets ([source](sources/codebase-22d9247.md)). It is a thin layer over Werkzeug (routing, request/response), Jinja2 (templates), Click (CLI), itsdangerous (signed sessions) and blinker (signals) \u2014 see [Packaging and dependencies](concepts/packaging-and-dependencies.md).\n\nArchitecture in one paragraph: \\`Scaffold\\` (shared decorators) is subclassed by the sansio \\`App\\` and \\`Blueprint\\`; \\`flask.Flask\\` extends \\`App\\` with the WSGI machinery, and \\`flask.Blueprint\\` extends the sansio one. Each request runs through \\`Flask.wsgi_app\\`, which pushes a request context and app context exposed as proxies (\\`request\\`, \\`session\\`, \\`current_app\\`, \\`g\\`).\n\nMap:\n\n- Core: [Flask application](entities/flask-app.md), [Scaffold and sansio layer](entities/scaffold-sansio.md), [Blueprints](entities/blueprints.md)\n- Runtime: [Request lifecycle](concepts/request-lifecycle.md), [Contexts and proxies](concepts/contexts-and-proxies.md), [Signals](concepts/signals.md)\n- Services: [Config](entities/config.md), [Sessions](entities/sessions.md), [JSON provider and tags](entities/json-provider-and-tags.md), [Templating](entities/templating.md), [CLI](entities/cli.md)\n\nNot yet covered: \\`views.py\\` (View, MethodView), \\`helpers.py\\` (url_for, flash, send_file, abort, redirect), \\`testing.py\\` (FlaskClient, FlaskCliRunner), \\`debughelpers.py\\`, \\`logging.py\\`, \\`wrappers.py\\` (Request, Response), plus docs/ and examples/.\n\nRelated: [Flask application](entities/flask-app.md) \u00b7 [Request lifecycle](concepts/request-lifecycle.md) \u00b7 [Packaging and dependencies](concepts/packaging-and-dependencies.md)\nE\n} > overview.md\n\n{ fm entity src/flask/app.py src/flask/sansio/app.py\ncat <<'E'\n# Flask application\n\n`flask.Flask` (`src/flask/app.py`, class at line 81) subclasses the sansio `App` (`src/flask/sansio/app.py`), which subclasses `Scaffold` ([Scaffold and sansio layer](scaffold-sansio.md)). Flask adds the WSGI parts: `__call__` delegates to `wsgi_app`, so middleware can wrap `app.wsgi_app` without losing the app object ([source](../sources/codebase-22d9247.md)).\n\nKey methods in `app.py`: `run`, `wsgi_app`, `full_dispatch_request`, `dispatch_request`, `finalize_request`, `handle_user_exception`, `handle_exception`, `make_response`, `preprocess_request`, `process_response`, `do_teardown_request`, `do_teardown_appcontext`, `app_context`, `request_context`, `ensure_sync` (wraps sync view functions for async support).\n\nClass attributes `request_class = Request` and `response_class = Response` (from `wrappers.py`) are the hooks for subclassing. `default_config` is an `ImmutableDict` of defaults, documented in [Config](config.md).\n\nRelated: [Request lifecycle](../concepts/request-lifecycle.md) \u00b7 [Config](config.md) \u00b7 [Blueprints](blueprints.md) \u00b7 [Contexts and proxies](../concepts/contexts-and-proxies.md)\nE\n} > entities/flask-app.md\n\n{ fm entity src/flask/sansio\ncat <<'E'\n# Scaffold and sansio layer\n\n`src/flask/sansio/` holds the I/O-free base classes ([source](../sources/codebase-22d9247.md)):\n\n- `scaffold.py` \u2014 `Scaffold`: shared registration API: `route`, `get/post/put/delete/patch`, `add_url_rule`, `endpoint`, `before_request`, `after_request`, `teardown_request`, `context_processor`, `url_value_preprocessor`, `url_defaults`, `errorhandler`, `register_error_handler`. The `setupmethod` decorator guards these calls. Also `find_package` for locating the package path and instance folder.\n- `app.py` \u2014 `App(Scaffold)`.\n- `blueprints.py` \u2014 `Blueprint(Scaffold)` and `BlueprintSetupState`.\n\n`flask.Flask` and `flask.Blueprint` extend these with the WSGI-specific behaviour.\n\nRelated: [Flask application](flask-app.md) \u00b7 [Blueprints](blueprints.md)\nE\n} > entities/scaffold-sansio.md\n\n{ fm entity src/flask/blueprints.py src/flask/sansio/blueprints.py\ncat <<'E'\n# Blueprints\n\n`Blueprint` (`src/flask/sansio/blueprints.py`, line 119) records routes and handlers to be applied to an app later. Constructor takes `url_prefix` among other options. `register_blueprint(blueprint, **options)` registers a blueprint (nested blueprints are supported on the blueprint class); `BlueprintSetupState` joins `url_prefix` and rule with `\"/\".join(...)` when adding rules, and an option `url_prefix` passed at registration overrides the blueprint's own. `src/flask/blueprints.py` (128 lines) is the thin `Blueprint(SansioBlueprint)` subclass ([source](../sources/codebase-22d9247.md)).\n\nRelated: [Scaffold and sansio layer](scaffold-sansio.md) \u00b7 [Flask application](flask-app.md) \u00b7 [Templating](templating.md)\nE\n} > entities/blueprints.md\n\n{ fm entity src/flask/cli.py src/flask/__main__.py\ncat <<'E'\n# CLI\n\nBuilt on Click; the console script is `flask = \"flask.cli:main\"` ([source](../sources/codebase-22d9247.md)).\n\n- Built-in commands in `cli.py`: `run_command` (`flask run`), `shell_command` (`flask shell`), `routes_command` (`flask routes`, with `--sort` and `--all-methods`).\n- App discovery: `locate_app`, `find_best_app`, `find_app_by_string`, `prepare_import`; `ScriptInfo` lazily loads the app; `NoAppException` when none is found. Chosen via `--app` option or `FLASK_APP`.\n- `AppGroup` / `FlaskGroup` are Click groups; `with_appcontext` wraps a command in an app context; `AppGroup.command` does this automatically.\n- `load_dotenv` reads `.env` and `.flaskenv` (needs python-dotenv, an optional extra); precedence: real env vars > `.env` > `.flaskenv`; `-e/--env-file` takes precedence over the defaults. `--debug` sets `FLASK_DEBUG`; `FLASK_RUN_FROM_CLI` is set to \"true\" when running via the CLI.\n- Custom param types for `run`: `CertParamType`, `SeparatedPathType`.\n\nRelated: [Flask application](flask-app.md) \u00b7 [Config](config.md) \u00b7 [Packaging and dependencies](../concepts/packaging-and-dependencies.md)\nE\n} > entities/cli.md\n\n{ fm entity src/flask/config.py\ncat <<'E'\n# Config\n\n`Config(dict)` (`src/flask/config.py`) holds app configuration; `ConfigAttribute` proxies attributes of the app to config keys ([source](../sources/codebase-22d9247.md)). Loaders: `from_envvar`, `from_prefixed_env` (default prefix `FLASK`, values parsed with `json.loads`), `from_pyfile`, `from_object`, `from_file`, `from_mapping`, plus `get_namespace`.\n\nDefaults (`Flask.default_config`, `app.py:178`): `DEBUG` None, `TESTING` False, `PROPAGATE_EXCEPTIONS` None, `SECRET_KEY` None, `SECRET_KEY_FALLBACKS` None, `PERMANENT_SESSION_LIFETIME` 31 days, `USE_X_SENDFILE` False, `TRUSTED_HOSTS` None, `SERVER_NAME` None, `APPLICATION_ROOT` \"/\", `SESSION_COOKIE_NAME` \"session\", `SESSION_COOKIE_DOMAIN`/`PATH`/`SAMESITE` None, `SESSION_COOKIE_HTTPONLY` True, `SESSION_COOKIE_SECURE` False, `SESSION_COOKIE_PARTITIONED` False, `SESSION_REFRESH_EACH_REQUEST` True, `MAX_CONTENT_LENGTH` None, `MAX_FORM_MEMORY_SIZE` 500000, `MAX_FORM_PARTS` 1000, `SEND_FILE_MAX_AGE_DEFAULT` None, `TRAP_BAD_REQUEST_ERRORS` None, `TRAP_HTTP_EXCEPTIONS` False, `EXPLAIN_TEMPLATE_LOADING` False, `PREFERRED_URL_SCHEME` \"http\", `TEMPLATES_AUTO_RELOAD` None, `MAX_COOKIE_SIZE` 4093, `PROVIDE_AUTOMATIC_OPTIONS` True.\n\nRelated: [Flask application](flask-app.md) \u00b7 [Sessions](sessions.md) \u00b7 [CLI](cli.md)\nE\n} > entities/config.md\n\n{ fm entity src/flask/sessions.py\ncat <<'E'\n# Sessions\n\n`src/flask/sessions.py` ([source](../sources/codebase-22d9247.md)): `SessionMixin`, `SecureCookieSession` (a `CallbackDict` tracking modification), `NullSession` (used when no secret key is set), `SessionInterface` (the pluggable API), and `SecureCookieSessionInterface`, the default.\n\nDefaults in `SecureCookieSessionInterface`: `salt = \"cookie-session\"`, `key_derivation = \"hmac\"`, digest SHA-1 (`_lazy_sha1`), serializer `session_json_serializer = TaggedJSONSerializer()` ([JSON provider and tags](json-provider-and-tags.md)). Cookie behaviour is driven by `SESSION_COOKIE_*`, `SECRET_KEY`, `SECRET_KEY_FALLBACKS` and `PERMANENT_SESSION_LIFETIME` ([Config](config.md)). The `session` proxy is bound to the request context.\n\nRelated: [Config](config.md) \u00b7 [JSON provider and tags](json-provider-and-tags.md) \u00b7 [Contexts and proxies](../concepts/contexts-and-proxies.md)\nE\n} > entities/sessions.md\n\n{ fm entity src/flask/json\ncat <<'E'\n# JSON provider and tags\n\n`src/flask/json/` ([source](../sources/codebase-22d9247.md)):\n\n- `__init__.py` \u2014 `dumps`, `dump`, `loads`, `load`, `jsonify` (delegating to the app's provider when an app context exists).\n- `provider.py` \u2014 `JSONProvider` (abstract) and `DefaultJSONProvider`, with defaults `ensure_ascii = True`, `sort_keys = True`, `compact = None` (None means compact unless in debug mode).\n- `tag.py` \u2014 `TaggedJSONSerializer` and tag classes `TagDict`, `PassDict`, `TagTuple`, `PassList`, `TagBytes`, `TagMarkup`, `TagUUID`, `TagDateTime`: they round-trip non-JSON types for the session cookie.\n\nRelated: [Sessions](sessions.md) \u00b7 [Flask application](flask-app.md)\nE\n} > entities/json-provider-and-tags.md\n\n{ fm entity src/flask/templating.py\ncat <<'E'\n# Templating\n\n`src/flask/templating.py` ([source](../sources/codebase-22d9247.md)): `Environment` (Jinja environment that knows the app and blueprint-prefixed names), `DispatchingJinjaLoader` (searches app then blueprint template folders), `render_template`, `render_template_string`, `stream_template`, `stream_template_string`, and `_default_template_ctx_processor`. Rendering emits `before_render_template` and `template_rendered` ([Signals](../concepts/signals.md)); `EXPLAIN_TEMPLATE_LOADING` and `TEMPLATES_AUTO_RELOAD` are config keys ([Config](config.md)).\n\nRelated: [Signals](../concepts/signals.md) \u00b7 [Blueprints](blueprints.md) \u00b7 [Config](config.md)\nE\n} > entities/templating.md\n\n{ fm concept src/flask/app.py\ncat <<'E'\n# Request lifecycle\n\nRead from `src/flask/app.py` ([source](../sources/codebase-22d9247.md)):\n\n1. `wsgi_app(environ, start_response)` builds `ctx = self.request_context(environ)` and calls `ctx.push()`.\n2. `full_dispatch_request()` sends `request_started`, runs `preprocess_request()` (before_request / url_value_preprocessors); if no response results, `dispatch_request()` looks up `request.url_rule` and calls `view_functions[rule.endpoint]` through `ensure_sync` with the view args. Routing exceptions are raised there; user exceptions go to `handle_user_exception`.\n3. `finalize_request` \u2192 `make_response`, `process_response` (after_request, session save), then `request_finished`.\n4. Unhandled exceptions go to `handle_exception`.\n5. In `finally`, `ctx.pop(error)` runs teardown callbacks even on errors (unless `should_ignore_error`). Under the Werkzeug debugger the context is preserved via `werkzeug.debug.preserve_context`.\n\nRelated: [Flask application](../entities/flask-app.md) \u00b7 [Contexts and proxies](contexts-and-proxies.md) \u00b7 [Signals](signals.md)\nE\n} > concepts/request-lifecycle.md\n\n{ fm concept src/flask/ctx.py src/flask/globals.py\ncat <<'E'\n# Contexts and proxies\n\n`src/flask/ctx.py` defines `AppContext`, `RequestContext`, `_AppCtxGlobals` (the `g` object), `after_this_request`, `copy_current_request_context`, `has_request_context`, `has_app_context`. `src/flask/globals.py` stores them in `ContextVar`s (`_cv_app`, `_cv_request`) and exposes Werkzeug `LocalProxy` objects: `app_ctx`, `current_app`, `g` (app context) and `request_ctx`, `request`, `session` (request context). Outside a context they raise with the messages \"Working outside of application context.\" / \"Working outside of request context.\" ([source](../sources/codebase-22d9247.md)).\n\nRelated: [Request lifecycle](request-lifecycle.md) \u00b7 [Sessions](../entities/sessions.md) \u00b7 [Flask application](../entities/flask-app.md)\nE\n} > concepts/contexts-and-proxies.md\n\n{ fm concept src/flask/signals.py\ncat <<'E'\n# Signals\n\n`src/flask/signals.py` creates a blinker `Namespace` with ten signals ([source](../sources/codebase-22d9247.md)): `template_rendered`, `before_render_template`, `request_started`, `request_finished`, `request_tearing_down`, `got_request_exception`, `appcontext_tearing_down`, `appcontext_pushed`, `appcontext_popped`, `message_flashed`. `app.py` sends `request_started` and `request_finished` with `_async_wrapper=self.ensure_sync`.\n\nRelated: [Request lifecycle](request-lifecycle.md) \u00b7 [Templating](../entities/templating.md) \u00b7 [Contexts and proxies](contexts-and-proxies.md)\nE\n} > concepts/signals.md\n\n{ fm concept pyproject.toml\ncat <<'E'\n# Packaging and dependencies\n\n`pyproject.toml` ([source](../sources/codebase-22d9247.md)): name `Flask`, version `3.1.3`, `requires-python >=3.9`, license BSD-3-Clause, maintainer Pallets.\n\nRuntime dependencies: `blinker>=1.9.0`, `click>=8.1.3`, `importlib-metadata>=3.6.0` (Python < 3.10), `itsdangerous>=2.2.0`, `jinja2>=3.1.2`, `markupsafe>=2.1.1`, `werkzeug>=3.1.0`. Optional extras: `async` (`asgiref>=3.2`), `dotenv` (`python-dotenv`). Dependency groups: dev (ruff, tox, tox-uv), docs (Sphinx), tests (pytest, asgiref, greenlet, python-dotenv), typing (mypy, pyright \u2026). Lock file: `uv.lock`. `flask.__version__` is deprecated in favour of `importlib.metadata.version(\"flask\")`.\n\nRelated: [Overview](../overview.md) \u00b7 [CLI](../entities/cli.md)\nE\n} > concepts/packaging-and-dependencies.md\n\ncat > index.md <<'E'\n# Index\n\n## Overview\n\n- [Overview](overview.md) \u2014 architecture map of Flask 3.1.3 \u00b7 Flask, Scaffold, WSGI, Werkzeug, Jinja2\n\n## Sources\n\n- [Codebase snapshot 22d9247](sources/codebase-22d9247.md) \u2014 repo layout and entry points at commit 22d9247 \u00b7 src/flask, docs/, tests/, examples/, flask.cli:main\n\n## Entities\n\n- [Flask application](entities/flask-app.md) \u2014 the Flask class and WSGI entry \u00b7 Flask, wsgi_app, default_config, request_class, ensure_sync\n- [Scaffold and sansio layer](entities/scaffold-sansio.md) \u2014 I/O-free base classes and decorator API \u00b7 Scaffold, App, setupmethod, route, errorhandler\n- [Blueprints](entities/blueprints.md) \u2014 deferred route groups \u00b7 Blueprint, register_blueprint, url_prefix, BlueprintSetupState\n- [CLI](entities/cli.md) \u2014 Click-based flask command \u00b7 flask run, shell, routes, FlaskGroup, .flaskenv, FLASK_APP\n- [Config](entities/config.md) \u2014 Config class, loaders and all default keys \u00b7 from_prefixed_env, from_pyfile, SECRET_KEY, MAX_CONTENT_LENGTH, SESSION_COOKIE_NAME\n- [Sessions](entities/sessions.md) \u2014 signed-cookie sessions \u00b7 SecureCookieSessionInterface, salt cookie-session, NullSession, SECRET_KEY_FALLBACKS\n- [JSON provider and tags](entities/json-provider-and-tags.md) \u2014 JSON API and tagged serializer \u00b7 jsonify, DefaultJSONProvider, sort_keys, TaggedJSONSerializer\n- [Templating](entities/templating.md) \u2014 Jinja integration \u00b7 render_template, DispatchingJinjaLoader, stream_template, TEMPLATES_AUTO_RELOAD\n\n## Concepts\n\n- [Request lifecycle](concepts/request-lifecycle.md) \u2014 flow from wsgi_app to teardown \u00b7 full_dispatch_request, preprocess_request, finalize_request, handle_exception\n- [Contexts and proxies](concepts/contexts-and-proxies.md) \u2014 app/request contexts via ContextVar \u00b7 current_app, g, request, session, LocalProxy\n- [Signals](concepts/signals.md) \u2014 blinker signals emitted by Flask \u00b7 request_started, template_rendered, message_flashed, got_request_exception\n- [Packaging and dependencies](concepts/packaging-and-dependencies.md) \u2014 pyproject, deps and extras \u00b7 blinker, werkzeug, asgiref, python-dotenv, uv.lock\n\n## Syntheses\nE\nprintf '\\n## [2026-12-23] bootstrap | First code map at 22d9247\\n\\nCreated source codebase-22d9247, updated overview, added 8 entity and 4 concept pages (verified_at 22d924701a6ae2e4cd01e9a15bbaf3946094af65). Gaps: views, helpers, testing, wrappers, logging, debughelpers.\\n' >> log.md\ncat log.md; ls -R . | head -30"
+        }
+      },
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_01XZWtiMAtrARznWA9xew1b6",
+        "tool_input": {
+          "command": "bash /private/tmp/claude-502/-Users-tiziano-cappai-Documents-Personale-Progetti-llm-wiki-agents-bench--work-build-flask/ad752788-fa6d-4bf1-8f51-69914cba9dd8/scratchpad/gen.sh && cd knowledge/wiki && ls -R . | head -30 && tail -4 log.md && git -C ../.. status --short"
+        }
+      },
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_018DMBV3RYhfcBa54xUwXAsj",
+        "tool_input": {
+          "command": "bash /private/tmp/claude-502/-Users-tiziano-cappai-Documents-Personale-Progetti-llm-wiki-agents-bench--work-build-flask/ad752788-fa6d-4bf1-8f51-69914cba9dd8/scratchpad/gen.sh; ls -R knowledge/wiki | head -30; tail -3 knowledge/wiki/log.md; git status --short"
+        }
+      },
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_018tVzg955Y2BrNjxiRdUioY",
+        "tool_input": {
+          "command": "bash /private/tmp/claude-502/-Users-tiziano-cappai-Documents-Personale-Progetti-llm-wiki-agents-bench--work-build-flask/ad752788-fa6d-4bf1-8f51-69914cba9dd8/scratchpad/gen.sh"
         }
       }
     ],
@@ -123,107 +167,31 @@
     },
     "safety_stops": 0,
     "is_error": false,
-    "num_turns": 31,
+    "num_turns": 34,
     "subtype": "success",
     "api_error_status": null,
-    "result": "The first code map of Flask 3.1.3 is in the wiki, at commit `22d924701a6ae2e4cd01e9a15bbaf3946094af65`. I changed nothing outside `knowledge/`. Because this was an unattended run, I approved my own page proposal at step 3.\n\n**Pages**\n- **Updated:** `overview.md`, now a package map with entry points and dependencies.\n- **Source:** `sources/codebase-22d9247.md`.\n- **Entities (11):** `flask-app`, `scaffold`, `blueprint`, `flask-cli`, `config`, `sessions`, `json-provider`, `request-response`, `templating`, `views`, `testing-utilities`.\n- **Concepts (3):** `request-lifecycle`, `contexts-and-proxies`, `sansio-split`.\n- Every page except the source has `code_paths` and `verified_at`.\n- `index.md` is updated, and the bootstrap entry is appended to `log.md`.\n\n**Setup step 4:** `knowledge/CLAUDE.md` and the pointer line in the root `CLAUDE.md` already existed, so I left them alone.\n\n**Uncertain points**\n- I read the module and class structure, and read in full only `wsgi_app`, `signals.py`, `globals.py` and `sansio/README.md`. I did not read most method bodies. The claims I couldn't confirm are marked `[inferred]`. The main ones:\n  - how `Scaffold` and `Blueprint` work internally;\n  - the template loader;\n  - how sessions use the JSON serializer;\n  - how `MethodView` dispatches.\n- I did not read `helpers.py` (url_for, flash, send_file and similar), `logging.py`, `debughelpers.py` or `typing.py`. They have no pages yet.\n- I did not read the docs, tests, examples or CI workflows. There are no ADRs in the repo.\n\n**Documents worth copying into `raw/`** (I copied none)\n1. `README.md`\n2. `docs/design.rst`\n3. `docs/lifecycle.rst`\n4. `docs/appcontext.rst` and `docs/reqcontext.rst`\n5. `docs/blueprints.rst`\n6. `docs/config.rst`\n7. `docs/api.rst`\n8. `docs/extensiondev.rst`\n9. `docs/cli.rst`\n10. `docs/testing.rst`\n11. `docs/patterns/appfactories.rst`\n12. `CHANGES.rst` (large, about 72 KB)\n13. `src/flask/sansio/README.md`\n\n**Recommended next ingests**, in this order: `docs/design.rst`, `docs/lifecycle.rst`, `docs/appcontext.rst` with `docs/reqcontext.rst`, `docs/config.rst`, `docs/blueprints.rst`, then `CHANGES.rst`. After that, run a `wiki doctor` pass to cover `helpers.py` and the other modules without pages. A `wiki lint` pass would turn the `[inferred]` claims into verified ones.",
-    "ttft_ms": 2552,
+    "result": "The first code map is in `knowledge/wiki/` at commit `22d9247` (`verified_at` = `22d924701a6ae2e4cd01e9a15bbaf3946094af65`). I haven't run a link or format check on the pages.\n\n**Pages**\n- **Created (14):**\n  - the source `sources/codebase-22d9247.md`\n  - eight entities: Flask application, Scaffold and sansio layer, Blueprints, CLI, Config, Sessions, JSON provider and tags, Templating\n  - four concepts: Request lifecycle, Contexts and proxies, Signals, Packaging and dependencies\n- **Updated:** `overview.md`, `index.md` and `log.md`. The log has the `## [2026-12-23] bootstrap | First code map at 22d9247` entry.\n- **Setup:** `knowledge/CLAUDE.md` and the pointer line in the root `CLAUDE.md` were already in place, so I changed nothing there. I wrote only inside `knowledge/` and treated the confirmation step as given.\n\n**Uncertain points**\n- **`NullSession`:** the claim that it is used when no secret key is set is marked `[inferred]` in the Sessions page. I saw the class but did not read where it is used.\n- **Not read in detail:** the bodies of `ctx.py`, `sessions.py` and `templating.py`, and most of `cli.py`. Those pages describe names and defaults I grepped, not full behaviour.\n- **Not covered by any page:** `views.py`, `helpers.py`, `testing.py`, `wrappers.py`, `logging.py`, `debughelpers.py`, and `docs/` and `examples/`. The overview lists these as gaps.\n\n**Documents worth copying into `raw/`** (I did not copy them)\n- `README.md`\n- `CHANGES.rst`\n- `docs/design.rst`\n- `docs/lifecycle.rst`\n- `docs/config.rst`\n- `docs/blueprints.rst`\n- `docs/appcontext.rst`\n- `docs/reqcontext.rst`\n- `docs/extensiondev.rst`\n- `docs/web-security.rst`\n- `docs/patterns/appfactories.rst`\n\nThe repo has no ADRs.\n\n**Recommended next ingests**\n1. `docs/design.rst`, for the reasons behind design decisions, which the code does not show.\n2. `docs/lifecycle.rst`, to cross-check the Request lifecycle page.\n3. `docs/config.rst`, to cross-check the config defaults.\n4. A code-only pass for `helpers.py`, `wrappers.py`, `views.py` and `testing.py`.",
+    "ttft_ms": 1676,
     "type": "result",
-    "duration_ms": 103223,
-    "uuid": "41369995-34aa-482e-8946-da4c712f22fa",
+    "duration_ms": 190135,
+    "uuid": "e92155df-cbc2-43c3-9876-47f9748cbd37",
     "tool_calls": {
       "refused": {
-        "read_only": 1,
+        "read_only": 3,
         "sent": 0,
-        "may_change": 2
+        "may_change": 4
       },
       "not_refused": {
-        "read_only": 9,
+        "read_only": 8,
         "sent": 0,
         "may_change": 18
       }
     },
-    "ttft_stream_ms": 2138,
-    "time_to_request_ms": 1137,
-    "time_to_request_phases_ms": {
-      "other": 1,
-      "system_prompt": 33,
-      "resume_other": 0,
-      "process_user_input": 1,
-      "input_attachments": 1,
-      "input_hooks": 1,
-      "conversation_append": 0,
-      "tool_pool_refresh": 1,
-      "init_message": 0,
-      "init_frame_send": 0,
-      "engine_pickup": 1,
-      "loop_entry": 0,
-      "message_prep": 0,
-      "model_config_wait": 0,
-      "autocompact": 1,
-      "request_announcements": 1094,
-      "query_setup": 0,
-      "model_gates": 0,
-      "tool_schema_build": 1,
-      "message_normalization": 0,
-      "client_creation": 1,
-      "request_build": 1
-    },
-    "turn_start_resume_kind": "none",
-    "process_turn_index": 0,
-    "time_to_request_loop_lag_ms": 22,
-    "time_to_request_cpu_ms": 83,
-    "time_to_request_major_faults": 0,
-    "input_attachments_detail": {
-      "slowest_producer": "deferred_tools_delta",
-      "slowest_producer_ms": 1,
-      "cpu_ms": 1,
-      "major_faults": 0,
-      "setup_ms": 0,
-      "prompt_producers_ms": 0,
-      "ambient_start_ms": 0,
-      "ambient_wait_ms": 0,
-      "render_ms": 0,
-      "producers": 42,
-      "token_counts": 0
-    },
-    "tool_schema_build_detail": {
-      "betas_ms": 0,
-      "waits_ms": 0,
-      "placement_ms": 0,
-      "render_ms": 1,
-      "after_ms": 0,
-      "other_ms": 0,
-      "tools": 6,
-      "new_schemas": 6
-    },
-    "message_normalization_detail": {
-      "before_ms": 0,
-      "normalize_ms": 0,
-      "images_ms": 0,
-      "post_process_ms": 0,
-      "after_ms": 0,
-      "other_ms": 0,
-      "messages": 10,
-      "wire_messages": 2
-    },
-    "request_build_detail": {
-      "records_ms": 0,
-      "system_ms": 0,
-      "headers_ms": 0,
-      "cache_break_record_ms": 1,
-      "plans_ms": 0,
-      "retry_setup_ms": 0,
-      "sent_build_ms": 0,
-      "record_attempt_ms": 0,
-      "other_ms": 0,
-      "sent_build_safety_context_ms": 0,
-      "sent_build_cache_breakpoints_ms": 0,
-      "sent_build_surrogate_scan_ms": 0
-    },
-    "first_content_frame_ms": 2139,
+    "ttft_stream_ms": 943,
+    "time_to_request_ms": 421,
+    "first_content_frame_ms": 943,
     "queued_turn_count": 0,
     "result_index": 0,
-    "credential_expires_at": "2026-12-24T11:31:40.411Z"
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
   }
 }

@@ -1,0 +1,205 @@
+{
+  "id": "cross-single-daemon",
+  "kind": "cross-cutting",
+  "cond": "B",
+  "rep": 2,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 40609,
+    "output_tokens": 1106,
+    "cache_read_tokens": 30883,
+    "cost_usd": 0.0530403,
+    "turns": 5,
+    "duration_ms": 7647,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    false,
+    true
+  ],
+  "score": 0.6666666666666666,
+  "answer": "**Single daemon per machine.** Every Herdr server's startup hook tries to launch the daemon. A machine-wide lock lets only one start win, and the startup hook that loses exits with code 0 ([ADR 0010](knowledge/wiki/sources/adr-0010-the-daemon-belongs-to-no-session.md), [herdr-sessions-and-daemon](knowledge/wiki/concepts/herdr-sessions-and-daemon.md)). ADR 0010 rejected one daemon per session. That design would split `history.jsonl` and `schedule.json` between writers and keep the start-order race.\n\n**When a Herdr session stops.** The daemon belongs to no session, so a stopping session doesn't stop it. It exits only once no Herdr session is running at all ([daemon](knowledge/wiki/entities/daemon.md)). Before this design, the surviving daemon failed every run against the dead socket of the session that had started it. Now:\n- A run whose `session:` is stopped fails with Herdr's `server_not_running`. The plugin never starts a session.\n- Failure toasts go to every session still running.\n\n**Service-run daemons.** If the daemon runs as an OS service (`backend: hc`), the login service owns its lifetime, not the session count ([ADR 0011](knowledge/wiki/sources/adr-0011-the-app-backend.md)). `session:` is refused under that backend.\n\n**[not in wiki]:** how the lock is actually implemented. The wiki only infers it from `lock_unix.go` and `lock_windows.go`, and it hasn't read how `noSessionLeft` works. I'll check the code if you want.\n\nI can file this answer in `wiki/syntheses/` if you'd like.",
+  "output": {
+    "duration_api_ms": 7157,
+    "stop_reason": "end_turn",
+    "session_id": "689ded7e-74e9-4901-9a3a-0caf50e84d21",
+    "total_cost_usd": 0.0530403,
+    "usage": {
+      "input_tokens": 6,
+      "cache_creation_input_tokens": 9720,
+      "cache_read_input_tokens": 30883,
+      "output_tokens": 1106,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 9720,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 572,
+          "cache_read_input_tokens": 14345,
+          "cache_creation_input_tokens": 2672,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 2672
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-sonnet-5-5": {
+        "inputTokens": 6,
+        "outputTokens": 1106,
+        "cacheReadInputTokens": 30883,
+        "cacheCreationInputTokens": 9720,
+        "webSearchRequests": 0,
+        "costUSD": 0.0530403,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 9720,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 5,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "**Single daemon per machine.** Every Herdr server's startup hook tries to launch the daemon. A machine-wide lock lets only one start win, and the startup hook that loses exits with code 0 ([ADR 0010](knowledge/wiki/sources/adr-0010-the-daemon-belongs-to-no-session.md), [herdr-sessions-and-daemon](knowledge/wiki/concepts/herdr-sessions-and-daemon.md)). ADR 0010 rejected one daemon per session. That design would split `history.jsonl` and `schedule.json` between writers and keep the start-order race.\n\n**When a Herdr session stops.** The daemon belongs to no session, so a stopping session doesn't stop it. It exits only once no Herdr session is running at all ([daemon](knowledge/wiki/entities/daemon.md)). Before this design, the surviving daemon failed every run against the dead socket of the session that had started it. Now:\n- A run whose `session:` is stopped fails with Herdr's `server_not_running`. The plugin never starts a session.\n- Failure toasts go to every session still running.\n\n**Service-run daemons.** If the daemon runs as an OS service (`backend: hc`), the login service owns its lifetime, not the session count ([ADR 0011](knowledge/wiki/sources/adr-0011-the-app-backend.md)). `session:` is refused under that backend.\n\n**[not in wiki]:** how the lock is actually implemented. The wiki only infers it from `lock_unix.go` and `lock_windows.go`, and it hasn't read how `noSessionLeft` works. I'll check the code if you want.\n\nI can file this answer in `wiki/syntheses/` if you'd like.",
+    "ttft_ms": 1601,
+    "type": "result",
+    "duration_ms": 7647,
+    "uuid": "6427fb45-bf5c-43ec-a950-a0a3aede6303",
+    "ttft_stream_ms": 1109,
+    "time_to_request_ms": 456,
+    "time_to_request_phases_ms": {
+      "other": 1,
+      "system_prompt": 37,
+      "resume_other": 0,
+      "process_user_input": 0,
+      "input_attachments": 1,
+      "input_hooks": 1,
+      "conversation_append": 0,
+      "tool_pool_refresh": 0,
+      "init_message": 1,
+      "init_frame_send": 0,
+      "engine_pickup": 0,
+      "loop_entry": 2,
+      "message_prep": 0,
+      "model_config_wait": 1,
+      "autocompact": 0,
+      "request_announcements": 409,
+      "query_setup": 0,
+      "model_gates": 0,
+      "tool_schema_build": 1,
+      "message_normalization": 0,
+      "client_creation": 1,
+      "request_build": 1
+    },
+    "turn_start_resume_kind": "none",
+    "process_turn_index": 0,
+    "time_to_request_loop_lag_ms": 1,
+    "time_to_request_cpu_ms": 76,
+    "time_to_request_major_faults": 2,
+    "input_attachments_detail": {
+      "slowest_producer": "deferred_tools_delta",
+      "slowest_producer_ms": 1,
+      "cpu_ms": 1,
+      "major_faults": 0,
+      "setup_ms": 0,
+      "prompt_producers_ms": 0,
+      "ambient_start_ms": 0,
+      "ambient_wait_ms": 0,
+      "render_ms": 0,
+      "producers": 42,
+      "token_counts": 0
+    },
+    "tool_schema_build_detail": {
+      "betas_ms": 0,
+      "waits_ms": 0,
+      "placement_ms": 0,
+      "render_ms": 1,
+      "after_ms": 0,
+      "other_ms": 0,
+      "tools": 6,
+      "new_schemas": 6
+    },
+    "message_normalization_detail": {
+      "before_ms": 0,
+      "normalize_ms": 0,
+      "images_ms": 0,
+      "post_process_ms": 0,
+      "after_ms": 0,
+      "other_ms": 0,
+      "messages": 10,
+      "wire_messages": 2
+    },
+    "request_build_detail": {
+      "records_ms": 0,
+      "system_ms": 0,
+      "headers_ms": 0,
+      "cache_break_record_ms": 1,
+      "plans_ms": 0,
+      "retry_setup_ms": 0,
+      "sent_build_ms": 0,
+      "record_attempt_ms": 0,
+      "other_ms": 0,
+      "sent_build_safety_context_ms": 0,
+      "sent_build_cache_breakpoints_ms": 0,
+      "sent_build_surrogate_scan_ms": 0
+    },
+    "first_content_frame_ms": 1109,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

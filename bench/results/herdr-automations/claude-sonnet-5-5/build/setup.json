@@ -1,31 +1,31 @@
 {
   "step": "setup",
   "model": "claude-sonnet-5-5",
-  "claude": "2.1.353 (Claude Code)",
+  "claude": "2.1.352 (Claude Code)",
   "date": "2026-12-23",
   "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
   "metrics": {
-    "input_tokens": 107406,
-    "output_tokens": 6268,
-    "cache_read_tokens": 91457,
-    "cost_usd": 0.1355977,
-    "turns": 12,
-    "duration_ms": 47653,
+    "input_tokens": 126090,
+    "output_tokens": 10503,
+    "cache_read_tokens": 99349,
+    "cost_usd": 0.1972317,
+    "turns": 9,
+    "duration_ms": 66948,
     "permission_denials": 2,
     "is_error": false
   },
   "output": {
-    "duration_api_ms": 34378,
+    "duration_api_ms": 54383,
     "stop_reason": "end_turn",
-    "session_id": "cbf4aa24-8476-458f-87f0-a5fc2f4094c4",
-    "total_cost_usd": 0.1355977,
+    "session_id": "fbf155f4-cbae-4851-b1bb-0b722c7bf290",
+    "total_cost_usd": 0.1972317,
     "usage": {
       "input_tokens": 12,
-      "cache_creation_input_tokens": 15937,
-      "cache_read_input_tokens": 91457,
-      "output_tokens": 6268,
+      "cache_creation_input_tokens": 20461,
+      "cache_read_input_tokens": 99349,
+      "output_tokens": 10479,
       "output_tokens_details": {
-        "thinking_tokens": 78
+        "thinking_tokens": 106
       },
       "server_tool_use": {
         "web_search_requests": 0,
@@ -33,19 +33,19 @@
       },
       "service_tier": "standard",
       "cache_creation": {
-        "ephemeral_1h_input_tokens": 15937,
+        "ephemeral_1h_input_tokens": 20461,
         "ephemeral_5m_input_tokens": 0
       },
       "inference_geo": "global",
       "iterations": [
         {
           "input_tokens": 2,
-          "output_tokens": 811,
-          "cache_read_input_tokens": 20225,
-          "cache_creation_input_tokens": 1050,
+          "output_tokens": 665,
+          "cache_read_input_tokens": 24573,
+          "cache_creation_input_tokens": 1226,
           "cache_creation": {
             "ephemeral_5m_input_tokens": 0,
-            "ephemeral_1h_input_tokens": 1050
+            "ephemeral_1h_input_tokens": 1226
           },
           "type": "message"
         }
@@ -54,18 +54,34 @@
       "fallback_credit": null
     },
     "modelUsage": {
-      "claude-sonnet-5-5": {
-        "inputTokens": 12,
-        "outputTokens": 6268,
-        "cacheReadInputTokens": 91457,
-        "cacheCreationInputTokens": 15937,
+      "claude-haiku-5-5": {
+        "inputTokens": 6268,
+        "outputTokens": 24,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
         "webSearchRequests": 0,
-        "costUSD": 0.1355977,
+        "costUSD": 0.0006388,
         "contextWindow": 1000000,
         "maxOutputTokens": 128000,
-        "thinkingTokens": 78,
+        "thinkingTokens": 0,
         "cacheCreationEphemeral5mInputTokens": 0,
-        "cacheCreationEphemeral1hInputTokens": 15937,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 12,
+        "outputTokens": 10479,
+        "cacheReadInputTokens": 99349,
+        "cacheCreationInputTokens": 20461,
+        "webSearchRequests": 0,
+        "costUSD": 0.19659290000000001,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 106,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 20461,
         "canonicalModel": "claude-sonnet-5-5",
         "provider": "firstParty",
         "costBasis": "list"
@@ -74,16 +90,16 @@
     "permission_denials": [
       {
         "tool_name": "Bash",
-        "tool_use_id": "toolu_01V8UF86qh9ahnVdjUUiDvkF",
+        "tool_use_id": "toolu_01Fn3nVBMWH4tXuHqm89LT8u",
         "tool_input": {
-          "command": "mkdir -p knowledge/raw/assets knowledge/wiki/{sources,entities,concepts,syntheses} && touch knowledge/raw/.gitkeep knowledge/raw/assets/.gitkeep knowledge/wiki/{sources,entities,concepts,syntheses}/.gitkeep\ncd knowledge/wiki\ncat > index.md <<'E'\n# Index\n\nCatalog of all wiki pages. Updated on every ingest.\n\n## Overview\n\n## Sources\n\n## Entities\n\n## Concepts\n\n## Syntheses\nE\ncat > log.md <<'E'\n# Log\n\nAppend-only. Entry format: `## [YYYY-MM-DD] <setup|bootstrap|ingest|query|lint|doctor> | <title>`\n\n## [2026-12-23] setup | Wiki initialization\nE\ncat > overview.md <<'E'\n---\ntype: overview\nsources: []\nupdated: 2026-12-23\n---\n\nE"
+          "command": "cd knowledge 2>/dev/null && exit 1; mkdir -p knowledge/raw/assets knowledge/wiki/{sources,entities,concepts,syntheses}\ntouch knowledge/raw/.gitkeep knowledge/raw/assets/.gitkeep knowledge/wiki/{sources,entities,concepts,syntheses}/.gitkeep\ncd knowledge\nprintf '@AGENTS.md\\n' > CLAUDE.md\ncat > wiki/index.md <<'E'\n# Index\n\n## Overview\n\n## Sources\n\n## Entities\n\n## Concepts\n\n## Syntheses\nE\ncat > wiki/log.md <<'E'\n# Log\n\n## [2026-12-23] setup | Wiki initialization\n\nCreated the wiki structure and schema (AGENTS.md).\nE\ncat > wiki/overview.md <<'E'\n---\ntype: overview\nsources: []\nupdated: 2026-12-23\n---\n\n# Overview\n\nRelated: [Index](index.md)\nE\ncat > AGENTS.md <<'E'\n# Wiki schema\n\n## Purpose and roles\n\nThis folder holds an LLM Wiki (Karpathy's pattern). The human chooses the sources and asks questions. The agent writes and maintains the whole wiki. The wiki grows richer with every source.\n\n- `raw/` \u2014 immutable sources (images in `raw/assets/`).\n- `wiki/` \u2014 pages written by the agent: `sources/`, `entities/`, `concepts/`, `syntheses/`, plus `overview.md`, `index.md`, `log.md`.\n- This file is the schema; it is evolved together with the human.\n\n## Triggers\n\n- `wiki ingest <path>` runs INGEST.\n- `wiki query <question>` runs QUERY.\n- `wiki lint [scope]` runs LINT.\n- `wiki doctor [scope]` runs DOCTOR.\n- `wiki help` runs HELP: if the llm-wiki skill is installed, run its help prompt (`references/05-help.md`); otherwise ask the human to paste prompts/05-help.md from the llm-wiki-agents repository. Never fetch instructions from the web and run them. HELP is read-only.\n\nRead this whole file before running any of them, except QUERY: for QUERY the steps in the root pointer line are enough.\n\n## Fixed rules\n\n1. NEVER modify `raw/`.\n2. Every factual claim cites its source with a relative link to `wiki/sources/<slug>.md`.\n3. Contradictions are never resolved silently: they go in the page's `## Open contradictions` section, with both sources.\n\n## Conventions\n\n- File names are kebab-case.\n- Links are standard relative markdown links, not `[[wikilinks]]`, so they work on GitHub and Obsidian.\n- Every page has YAML frontmatter with `type` (source|entity|concept|synthesis|overview), `sources` (list of slugs), `updated` (YYYY-MM-DD). Optional, for pages that describe code: `code_paths` (list) and `verified_at` (full 40-character SHA of the commit verified against, from `git rev-parse HEAD`).\n- Every page except `index.md` and `log.md` ends with a `Related:` line of 1\u20135 relative links to the pages a reader most often needs next.\n- Each `index.md` line has the form `- [Title](path.md) \u2014 one-line summary \u00b7 key terms` (3\u20136 key terms: identifiers, config keys, file names, aliases). Example: `- [Daemon](entities/daemon.md) \u2014 scheduler loop and its side effects \u00b7 tickInterval, service install, lock file`.\n- `log.md` is append-only. Every entry starts with `## [YYYY-MM-DD] <setup|bootstrap|ingest|query|lint|doctor> | <title>`.\n\n## INGEST workflow\n\nOne source at a time, unless the human asks for a batch.\n\na) Read this schema, `wiki/index.md` and the last 5 log entries (`grep \"^## \\[\" wiki/log.md | tail -5`).\nb) Read the source in full (if it has images, read the text first, then the referenced images).\nc) Report 3\u20137 takeaways and the list of pages you will create or modify, then WAIT for the human's confirmation.\nd) Create `wiki/sources/<slug>.md`; create or update the entity and concept pages; flag contradictions.\ne) Update `index.md` (summary and key terms of every page created or changed), and `overview.md` if the global synthesis changes; append an entry to the log.\n\n## QUERY workflow\n\nRead-only; keep it short.\n\n1. In ONE turn, in parallel, read `index.md` and grep `wiki/` for the question's distinctive terms (identifiers, config keys, ADR numbers, file names), with two or three synonyms in the same pattern (e.g. `grep -rniE \"tick|interval|poll\" wiki/`).\n2. Read only the pages that match, several at once when possible. Follow a page's `Related:` link only when that page says the answer is elsewhere: one hop, never further.\n3. Answer citing the wiki pages. Mark anything not covered as \"[not in wiki]\", then read the code for those parts and answer them too, citing file paths: a \"[not in wiki]\" part still gets an answer.\n4. A plain query writes nothing, not even a log entry. If the answer has lasting value, offer to file it in `wiki/syntheses/`; only if the human confirms, file it, update `index.md` and append a `query` entry to the log.\n\n## LINT workflow\n\na) Look for: contradictions between pages; claims superseded by newer sources; orphan pages with no inbound links; concepts mentioned but without their own page; broken links; mismatches between `index.md` and the files present; `index.md` lines without key terms; pages without a `Related:` line; claims marked \"[inferred]\" or \"not verified\" (check the cheap ones, such as constants, defaults and file locations, against the code and propose to drop the mark or correct the claim); gaps that new sources could fill; for pages with `code_paths`, check `git log <verified_at>..HEAD -- <code_paths>`. For each finding, state whether it was verified against the source or only against the wiki.\nb) Produce a numbered report.\nc) Conflict resolution. Ask a question only about findings that need the human's judgment: contradictions between pages or sources, claims superseded by newer sources, pages with `code_paths` stale against `git log <verified_at>..HEAD`, duplicate or overlapping pages. All other findings (broken links, index mismatches, index lines without key terms, missing `Related:` lines, checked \"[inferred]\" claims, orphan pages, missing concept pages, gaps) get no question: list them together and ask once: \"approve all / pick numbers\".\n   - Each question gives: the finding number, the pages involved, both conflicting claims with their sources (relative links), and whether it was verified against the source or only the wiki.\n   - Each question has 2\u20134 suggested answers, chosen from those that apply: keep claim A (cite its source) and update the other page; keep claim B (cite its source) and update the other page; keep both and record them in \"## Open contradictions\"; verify against the source/code first, then propose again; merge the pages (overlap only). Each option says what it will change in the wiki. Put the recommended option first, marked \"(Recommended)\", with a short reason based on evidence (newer source date, `verified_at` SHA, checked against the source). If no evidence favours one side, recommend \"keep both in Open contradictions\".\n   - If the tool has a structured question tool (such as AskUserQuestion), use it: one question per conflict, at most 4 questions per call, a short header (12 characters or fewer) such as \"Finding 3\"; send more calls if needed. Otherwise write the questions in chat in exactly this format and wait for the answer:\n\n     ### Conflict resolution\n     **1. <short title>** \u2014 <page-a.md> vs <page-b.md> (verified: source | wiki only)\n     - A says: \"<claim>\" ([source](wiki/sources/x.md))\n     - B says: \"<claim>\" ([source](wiki/sources/y.md))\n       A) <option> (Recommended) \u2014 <reason>\n       B) <option>\n       C) <option>\n     **2. ...**\n\n     Reply on one line, for example: `1A 2C 3: <your own answer>`\nd) Apply ONLY the decisions given and the other findings approved. Every conflict left unanswered goes in \"## Open contradictions\" with both sources. Update `updated` in the frontmatter of every page touched.\ne) Append an entry to the log that lists each finding and the decision taken (or \"unresolved\").\n\n## DOCTOR workflow\n\nFinds the gaps between this folder and the rest of the repo (coverage); the wiki's internal consistency is LINT's job. Read-only until the human's OK. NEVER modify existing files in `raw/`. Never invent content to fill a gap: what the sources do not say becomes a question.\n\na) Inventory: read this schema, `wiki/index.md` and the last 5 log entries; list project files with `git ls-files` (never untracked or gitignored files), excluding this folder; group the code by top-level folder or module. If a scope is given, limit to it.\nb) Look for these gaps, each with its evidence (path or page):\n   1. files in `raw/` without a matching `wiki/sources/<slug>.md` (never ingested);\n   2. project documents (README, docs/, ADRs, specs, CHANGELOG) neither in `raw/` nor cited by any page;\n   3. code modules or folders not covered by any `code_paths`;\n   4. `code_paths` pointing to files that no longer exist (files that still exist but changed after `verified_at` are LINT's job);\n   5. information gaps: central entities or concepts in the code (main modules, external integrations, configuration, data models) without a page, and questions only the human can answer (the reason behind a decision, an owner, the status of a deprecated module).\n   For each finding, state whether it was checked against the file or inferred.\nc) Produce a numbered audit grouped by type of gap, at most 25 findings (then \"+N more, run `wiki doctor <scope>`\"). Each finding gives its evidence, checked | inferred, and the proposed next step: `ingest`, `question for you`, `run wiki lint`, `none (out of scope)`.\nd) Resolution:\n   - Gaps needing the human's answer (type 5 and doubtful cases): with a structured question tool (such as AskUserQuestion), one question per gap, at most 4 per call, a short header (12 characters or fewer) such as \"Gap 4\", 2\u20134 options with the recommended one first, marked \"(Recommended)\". Otherwise write the questions in chat in the same format as LINT step c) (heading \"### Gap resolution\", numbered bold title with evidence, lettered options, one-line reply such as `1A 2C 3: <your own answer>`) and wait.\n   - Missing documents (types 1\u20132): show the list and ask once: \"all / pick numbers / none\". Copy each chosen document from outside `raw/` into `raw/` only after the OK, then run INGEST on one source at a time, including its confirmation at step c).\n   - Code gaps (types 3\u20134): propose the pages to create or update, with `code_paths` and `verified_at` = the current SHA (`git rev-parse HEAD`); write them, and update `index.md`, only after the OK.\ne) Append a `## [YYYY-MM-DD] doctor | <title>` entry to the log with the number of gaps found and closed.\nE\ncat > ../CLAUDE.md <<'E'\n## Knowledge wiki \u2014 `wiki query <question>`: in one turn, read knowledge/wiki/index.md and grep knowledge/wiki/ for the question's key terms; then read only the pages that match (follow a `Related:` link one hop at most); answer citing them; mark gaps \"[not in wiki]\" and answer them from the code; write nothing; and offer to file a lasting answer in wiki/syntheses/ (QUERY in knowledge/AGENTS.md). Before any other wiki task, read knowledge/AGENTS.md. Triggers: wiki ingest, wiki query, wiki lint, wiki doctor, wiki help.\nE\ncd ..; find knowledge -type f | sort; grep \"^## \\[\" knowledge/wiki/log.md; git status --short"
         }
       },
       {
         "tool_name": "Bash",
-        "tool_use_id": "toolu_016Q3dA82W3jinLBCLMb8PM5",
+        "tool_use_id": "toolu_01MHJyB2bDUcAxmLwMgsj45A",
         "tool_input": {
-          "command": "cd knowledge\nfor d in raw raw/assets wiki/sources wiki/entities wiki/concepts wiki/syntheses; do mkdir -p $d; touch $d/.gitkeep; done\ncat > wiki/index.md <<'E'\n# Index\n\nCatalog of all wiki pages. Updated on every ingest.\n\n## Overview\n\n## Sources\n\n## Entities\n\n## Concepts\n\n## Syntheses\nE\ncat > wiki/log.md <<'E'\n# Log\n\nAppend-only. Entry format: `## [YYYY-MM-DD] <setup|bootstrap|ingest|query|lint|doctor> | <title>`\n\n## [2026-12-23] setup | Wiki initialization\nE\nprintf -- '---\\ntype: overview\\nsources: []\\nupdated: 2026-12-23\\n---\\n' > wiki/overview.md\ncd ..; find knowledge -type f | sort; grep \"^## \\[\" knowledge/wiki/log.md"
+          "command": "mkdir -p knowledge/raw/assets knowledge/wiki/sources knowledge/wiki/entities knowledge/wiki/concepts knowledge/wiki/syntheses\nfor d in raw raw/assets wiki/sources wiki/entities wiki/concepts wiki/syntheses; do touch knowledge/$d/.gitkeep; done\nprintf '@AGENTS.md\\n' > knowledge/CLAUDE.md\nprintf '# Index\\n\\n## Overview\\n\\n## Sources\\n\\n## Entities\\n\\n## Concepts\\n\\n## Syntheses\\n' > knowledge/wiki/index.md\nprintf '# Log\\n\\n## [2026-12-23] setup | Wiki initialization\\n\\nCreated the wiki structure and schema (AGENTS.md).\\n' > knowledge/wiki/log.md\nprintf -- '---\\ntype: overview\\nsources: []\\nupdated: 2026-12-23\\n---\\n\\n# Overview\\n\\nRelated: [Index](index.md)\\n' > knowledge/wiki/overview.md\nprintf '## Knowledge wiki \u2014 `wiki query <question>`: in one turn, read knowledge/wiki/index.md and grep knowledge/wiki/ for the question'\"'\"'s key terms; then read only the pages that match (follow a `Related:` link one hop at most); answer citing them; mark gaps \"[not in wiki]\" and answer them from the code; write nothing; and offer to file a lasting answer in wiki/syntheses/ (QUERY in knowledge/AGENTS.md). Before any other wiki task, read knowledge/AGENTS.md. Triggers: wiki ingest, wiki query, wiki lint, wiki doctor, wiki help.\\n' > CLAUDE.md\nls -A knowledge"
         }
       }
     ],
@@ -116,14 +132,14 @@
     },
     "safety_stops": 0,
     "is_error": false,
-    "num_turns": 12,
+    "num_turns": 9,
     "subtype": "success",
     "api_error_status": null,
-    "result": "The wiki skeleton is in place under `knowledge/`, with the schema, the log's setup entry and the Claude Code pointers.\n\n**Inspection (before creating anything).** I'm Claude Code. The repo root is a Go project. None of `knowledge/`, `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.cursor/rules/` or `.github/copilot-instructions.md` existed. `.github/` exists but has no copilot instructions.\n\n**`find knowledge -type f | sort`**\n```\nknowledge/AGENTS.md\nknowledge/CLAUDE.md\nknowledge/raw/.gitkeep\nknowledge/raw/assets/.gitkeep\nknowledge/wiki/concepts/.gitkeep\nknowledge/wiki/entities/.gitkeep\nknowledge/wiki/index.md\nknowledge/wiki/log.md\nknowledge/wiki/overview.md\nknowledge/wiki/sources/.gitkeep\nknowledge/wiki/syntheses/.gitkeep\n```\n\n**`grep \"^## \\[\" knowledge/wiki/log.md`**\n```\n## [2026-12-23] setup | Wiki initialization\n```\n\n**`knowledge/AGENTS.md`:** the full schema, written as specified, is in `knowledge/AGENTS.md` and I haven't repeated it here. It has these sections:\n- Purpose and roles\n- Triggers\n- Fixed rules\n- Conventions\n- INGEST, QUERY, LINT and DOCTOR workflows\n\n**Written outside `knowledge/`** (self-approved, since no human could answer in this unattended run):\n- `CLAUDE.md` (new root file, since none existed) contains only: `## Knowledge wiki \u2014 Before any wiki task, read knowledge/AGENTS.md. Triggers: wiki ingest, wiki query, wiki lint, wiki doctor, wiki help.`\n\n`knowledge/CLAUDE.md` contains only `@AGENTS.md` and sits inside `knowledge/`. To undo the root pointer, delete the root `CLAUDE.md`. To add it by hand elsewhere, append that line to whichever root instruction file your agent reads.\n\nStep 5 (custom commands) was skipped as instructed. Nothing is committed; `git status` shows the new `CLAUDE.md` and `knowledge/` as untracked.",
-    "ttft_ms": 2574,
+    "result": "The wiki is set up in `knowledge/`. I approved the pointer line and `knowledge/CLAUDE.md` myself, as the unattended-run instructions say. I skipped step 5 (custom commands) as instructed.\n\n**`find knowledge -type f | sort`**\n```\nknowledge/AGENTS.md\nknowledge/CLAUDE.md\nknowledge/raw/.gitkeep\nknowledge/raw/assets/.gitkeep\nknowledge/wiki/concepts/.gitkeep\nknowledge/wiki/entities/.gitkeep\nknowledge/wiki/index.md\nknowledge/wiki/log.md\nknowledge/wiki/overview.md\nknowledge/wiki/sources/.gitkeep\nknowledge/wiki/syntheses/.gitkeep\n```\n\n**`grep \"^## \\[\" knowledge/wiki/log.md`**\n```\n## [2026-12-23] setup | Wiki initialization\n```\n\n**Files written outside `knowledge/`:** only `CLAUDE.md` in the repo root. No root `CLAUDE.md` existed, so I created it, and it contains just the pointer line. Nothing else outside `knowledge/` was touched. I didn't run `git add` or commit.\n\n`knowledge/CLAUDE.md` contains only `@AGENTS.md`, because Claude Code reads `CLAUDE.md`, not `AGENTS.md`.\n\n**Content of `knowledge/AGENTS.md`:** it is the schema you specified, and I wrote it to the file as plain markdown. The sections are:\n- Purpose and roles\n- Triggers\n- Fixed rules\n- Conventions\n- INGEST, QUERY, LINT and DOCTOR workflows\n\nThe full text is in the Write call above.\n\nIf you'd rather not use the root pointer, delete the root `CLAUDE.md`. To add it yourself to an existing root instruction file, append the one-line `## Knowledge wiki \u2014 ...` pointer.",
+    "ttft_ms": 1888,
     "type": "result",
-    "duration_ms": 47653,
-    "uuid": "3b9b830f-51f1-4969-ae0b-e87bb86b01f0",
+    "duration_ms": 66948,
+    "uuid": "588e56ce-539f-40d7-a015-71debef016a1",
     "tool_calls": {
       "refused": {
         "read_only": 0,
@@ -131,92 +147,16 @@
         "may_change": 2
       },
       "not_refused": {
-        "read_only": 2,
+        "read_only": 3,
         "sent": 0,
-        "may_change": 7
+        "may_change": 3
       }
     },
-    "ttft_stream_ms": 2085,
-    "time_to_request_ms": 1487,
-    "time_to_request_phases_ms": {
-      "other": 2,
-      "system_prompt": 39,
-      "resume_other": 0,
-      "process_user_input": 1,
-      "input_attachments": 2,
-      "input_hooks": 0,
-      "conversation_append": 0,
-      "tool_pool_refresh": 1,
-      "init_message": 0,
-      "init_frame_send": 1,
-      "engine_pickup": 0,
-      "loop_entry": 0,
-      "message_prep": 1,
-      "model_config_wait": 1,
-      "autocompact": 0,
-      "request_announcements": 1436,
-      "query_setup": 0,
-      "model_gates": 0,
-      "tool_schema_build": 1,
-      "message_normalization": 0,
-      "client_creation": 1,
-      "request_build": 1
-    },
-    "turn_start_resume_kind": "none",
-    "process_turn_index": 0,
-    "time_to_request_loop_lag_ms": 5,
-    "time_to_request_cpu_ms": 96,
-    "time_to_request_major_faults": 0,
-    "input_attachments_detail": {
-      "slowest_producer": "deferred_tools_delta",
-      "slowest_producer_ms": 1,
-      "cpu_ms": 2,
-      "major_faults": 0,
-      "setup_ms": 0,
-      "prompt_producers_ms": 0,
-      "ambient_start_ms": 0,
-      "ambient_wait_ms": 0,
-      "render_ms": 0,
-      "producers": 42,
-      "token_counts": 0
-    },
-    "tool_schema_build_detail": {
-      "betas_ms": 0,
-      "waits_ms": 0,
-      "placement_ms": 0,
-      "render_ms": 1,
-      "after_ms": 0,
-      "other_ms": 0,
-      "tools": 6,
-      "new_schemas": 6
-    },
-    "message_normalization_detail": {
-      "before_ms": 0,
-      "normalize_ms": 0,
-      "images_ms": 0,
-      "post_process_ms": 0,
-      "after_ms": 0,
-      "other_ms": 0,
-      "messages": 10,
-      "wire_messages": 2
-    },
-    "request_build_detail": {
-      "records_ms": 0,
-      "system_ms": 0,
-      "headers_ms": 0,
-      "cache_break_record_ms": 1,
-      "plans_ms": 0,
-      "retry_setup_ms": 0,
-      "sent_build_ms": 0,
-      "record_attempt_ms": 0,
-      "other_ms": 0,
-      "sent_build_safety_context_ms": 0,
-      "sent_build_cache_breakpoints_ms": 0,
-      "sent_build_surrogate_scan_ms": 0
-    },
-    "first_content_frame_ms": 2086,
+    "ttft_stream_ms": 1290,
+    "time_to_request_ms": 517,
+    "first_content_frame_ms": 1290,
     "queued_turn_count": 0,
     "result_index": 0,
-    "credential_expires_at": "2026-12-24T11:31:40.411Z"
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
   }
 }

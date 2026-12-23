@@ -1,0 +1,207 @@
+{
+  "id": "cross-catch-up",
+  "kind": "cross-cutting",
+  "cond": "B",
+  "rep": 1,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 58541,
+    "output_tokens": 1732,
+    "cache_read_tokens": 47541,
+    "cost_usd": 0.0660581,
+    "turns": 6,
+    "duration_ms": 13538,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "score": 1.0,
+  "answer": "A run that was due while the laptop slept starts on wake if it's still inside the catch-up window. If it's older than the window, it is recorded as `missed` and doesn't run.\n\n**What happens**\n- The scheduler doesn't use timers. Every 30 seconds it compares `time.Now()` to the cron occurrences. So when the laptop wakes, a due run starts within one tick ([wall-clock-scheduling](knowledge/wiki/concepts/wall-clock-scheduling.md), [ADR 0002](knowledge/wiki/sources/adr-0002-wall-clock-not-timers.md)).\n- Timers would have been wrong because macOS suspends the monotonic clock during sleep. A timer set for \"in 15 hours\" fires after 15 awake hours, and a 9am Monday run once silently never happened ([ADR 0002](knowledge/wiki/sources/adr-0002-wall-clock-not-timers.md)).\n- `missed` means the machine slept past the catch-up window. The occurrence was never attempted, so it isn't a run ([run-lifecycle](knowledge/wiki/concepts/run-lifecycle.md)).\n- Runs started late this way carry the trigger `catchup` ([run-lifecycle](knowledge/wiki/concepts/run-lifecycle.md)).\n\n**Window and default**\n- The setting is `catch_up_minutes`, which is how late an occurrence may still start. The default is 2 hours ([wall-clock-scheduling](knowledge/wiki/concepts/wall-clock-scheduling.md), [README](knowledge/wiki/sources/readme.md)).\n\n**Turning it off**\n- Set `catch_up_minutes: -1`. This means \"only on time\" ([wall-clock-scheduling](knowledge/wiki/concepts/wall-clock-scheduling.md)).\n- `-1` doesn't mean the automation never runs. It still fires on schedule when the machine is awake. Only late starts are suppressed, and anything late is recorded `missed` (`CONTEXT.md:69`, `internal/schedule/schedule_test.go:154`).\n\n**Not in the wiki, answered from the code**\n- **Per automation:** `catch_up_minutes` is set on each automation entry, not globally (`internal/config/config.go:110`, `README.md:307`).\n- **Default:** a value of `0` or an omitted key becomes 120 minutes (`internal/config/config.go:181-182`). So `0` is not a way to disable it.\n- **Negative values:** any negative value counts as \"only on time\", not just `-1` (`internal/config/config.go:186-191`).\n- **Boundary check:** a run is `missed` when its lateness is greater than the window (`internal/schedule/schedule.go:126`).\n\nI can file this as a synthesis page in `wiki/syntheses/` if you want it kept. I haven't written anything.",
+  "output": {
+    "duration_api_ms": 13177,
+    "stop_reason": "end_turn",
+    "session_id": "5518d5f0-9e96-41d0-8234-d504bb8dc24e",
+    "total_cost_usd": 0.0660581,
+    "usage": {
+      "input_tokens": 8,
+      "cache_creation_input_tokens": 10992,
+      "cache_read_input_tokens": 47541,
+      "output_tokens": 1732,
+      "output_tokens_details": {
+        "thinking_tokens": 99
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 10992,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 962,
+          "cache_read_input_tokens": 16662,
+          "cache_creation_input_tokens": 1626,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 1626
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-sonnet-5-5": {
+        "inputTokens": 8,
+        "outputTokens": 1732,
+        "cacheReadInputTokens": 47541,
+        "cacheCreationInputTokens": 10992,
+        "webSearchRequests": 0,
+        "costUSD": 0.0660581,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 99,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 10992,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 6,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "A run that was due while the laptop slept starts on wake if it's still inside the catch-up window. If it's older than the window, it is recorded as `missed` and doesn't run.\n\n**What happens**\n- The scheduler doesn't use timers. Every 30 seconds it compares `time.Now()` to the cron occurrences. So when the laptop wakes, a due run starts within one tick ([wall-clock-scheduling](knowledge/wiki/concepts/wall-clock-scheduling.md), [ADR 0002](knowledge/wiki/sources/adr-0002-wall-clock-not-timers.md)).\n- Timers would have been wrong because macOS suspends the monotonic clock during sleep. A timer set for \"in 15 hours\" fires after 15 awake hours, and a 9am Monday run once silently never happened ([ADR 0002](knowledge/wiki/sources/adr-0002-wall-clock-not-timers.md)).\n- `missed` means the machine slept past the catch-up window. The occurrence was never attempted, so it isn't a run ([run-lifecycle](knowledge/wiki/concepts/run-lifecycle.md)).\n- Runs started late this way carry the trigger `catchup` ([run-lifecycle](knowledge/wiki/concepts/run-lifecycle.md)).\n\n**Window and default**\n- The setting is `catch_up_minutes`, which is how late an occurrence may still start. The default is 2 hours ([wall-clock-scheduling](knowledge/wiki/concepts/wall-clock-scheduling.md), [README](knowledge/wiki/sources/readme.md)).\n\n**Turning it off**\n- Set `catch_up_minutes: -1`. This means \"only on time\" ([wall-clock-scheduling](knowledge/wiki/concepts/wall-clock-scheduling.md)).\n- `-1` doesn't mean the automation never runs. It still fires on schedule when the machine is awake. Only late starts are suppressed, and anything late is recorded `missed` (`CONTEXT.md:69`, `internal/schedule/schedule_test.go:154`).\n\n**Not in the wiki, answered from the code**\n- **Per automation:** `catch_up_minutes` is set on each automation entry, not globally (`internal/config/config.go:110`, `README.md:307`).\n- **Default:** a value of `0` or an omitted key becomes 120 minutes (`internal/config/config.go:181-182`). So `0` is not a way to disable it.\n- **Negative values:** any negative value counts as \"only on time\", not just `-1` (`internal/config/config.go:186-191`).\n- **Boundary check:** a run is `missed` when its lateness is greater than the window (`internal/schedule/schedule.go:126`).\n\nI can file this as a synthesis page in `wiki/syntheses/` if you want it kept. I haven't written anything.",
+    "ttft_ms": 1532,
+    "type": "result",
+    "duration_ms": 13538,
+    "uuid": "50e141a8-f913-44f1-bf0d-ef9ac4f033d6",
+    "ttft_stream_ms": 1045,
+    "time_to_request_ms": 250,
+    "time_to_request_phases_ms": {
+      "other": 1,
+      "system_prompt": 31,
+      "resume_other": 0,
+      "process_user_input": 1,
+      "input_attachments": 1,
+      "input_hooks": 0,
+      "conversation_append": 0,
+      "tool_pool_refresh": 1,
+      "init_message": 0,
+      "init_frame_send": 0,
+      "engine_pickup": 0,
+      "loop_entry": 3,
+      "message_prep": 1,
+      "model_config_wait": 0,
+      "autocompact": 0,
+      "request_announcements": 207,
+      "query_setup": 0,
+      "model_gates": 1,
+      "tool_schema_build": 1,
+      "message_normalization": 0,
+      "client_creation": 0,
+      "request_build": 2
+    },
+    "turn_start_resume_kind": "none",
+    "process_turn_index": 0,
+    "time_to_request_loop_lag_ms": 1,
+    "time_to_request_cpu_ms": 70,
+    "time_to_request_major_faults": 2,
+    "input_attachments_detail": {
+      "slowest_producer": "deferred_tools_delta",
+      "slowest_producer_ms": 1,
+      "cpu_ms": 1,
+      "major_faults": 0,
+      "setup_ms": 0,
+      "prompt_producers_ms": 0,
+      "ambient_start_ms": 0,
+      "ambient_wait_ms": 0,
+      "render_ms": 0,
+      "producers": 42,
+      "token_counts": 0
+    },
+    "tool_schema_build_detail": {
+      "betas_ms": 0,
+      "waits_ms": 0,
+      "placement_ms": 0,
+      "render_ms": 1,
+      "after_ms": 0,
+      "other_ms": 0,
+      "tools": 6,
+      "new_schemas": 6
+    },
+    "message_normalization_detail": {
+      "before_ms": 0,
+      "normalize_ms": 0,
+      "images_ms": 0,
+      "post_process_ms": 0,
+      "after_ms": 0,
+      "other_ms": 0,
+      "messages": 10,
+      "wire_messages": 2
+    },
+    "request_build_detail": {
+      "records_ms": 0,
+      "system_ms": 0,
+      "headers_ms": 0,
+      "cache_break_record_ms": 1,
+      "plans_ms": 0,
+      "retry_setup_ms": 0,
+      "sent_build_ms": 0,
+      "record_attempt_ms": 0,
+      "other_ms": 1,
+      "sent_build_safety_context_ms": 0,
+      "sent_build_cache_breakpoints_ms": 0,
+      "sent_build_surrogate_scan_ms": 0
+    },
+    "first_content_frame_ms": 1045,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

@@ -1,0 +1,208 @@
+{
+  "id": "cross-run-flow",
+  "kind": "cross-cutting",
+  "cond": "B",
+  "rep": 2,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 121790,
+    "output_tokens": 4413,
+    "cache_read_tokens": 98203,
+    "cost_usd": 0.14827430000000003,
+    "turns": 15,
+    "duration_ms": 44662,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "score": 1.0,
+  "answer": "This is the path for an agent automation on the default `herdr` backend. The wiki gives the outline. It doesn't name the functions, so I filled those in from the code and marked them below.\n\n## 1. Daemon tick: `internal/daemon/daemon.go`\n\nThe scheduler arms no per-occurrence timer. It reads the wall clock every 30 seconds ([wall-clock-scheduling](knowledge/wiki/concepts/wall-clock-scheduling.md), [ADR 0002](knowledge/wiki/sources/adr-0002-wall-clock-not-timers.md)).\n\n1. `daemon.Run(standby)` holds the machine-wide lock (`acquireLock`). It picks the backend with `host.Resolve` and builds the runner with `runner.NewWith(host.For(resolved), n)`. It calls `evaluate` once at startup, then again on each `time.Ticker` tick (`daemon.go:81`, `:112`).\n2. Before `evaluate`, each tick checks whether to exit or restart: `noSessionLeft`, `shouldRelaunch`, `restart`. These are guarded by `runs.Busy()`. [Wiki: [daemon](knowledge/wiki/entities/daemon.md), partly; the order in the loop is from the code.]\n3. `evaluate(state, runs, n)` calls `config.Load()` to re-read `automations.yaml`. On error it leaves the schedule untouched. It then calls `reportInvalid`.\n\n## 2. Deciding what is due: `internal/schedule/schedule.go`\n\n4. `schedule.Plan(cfg, State, time.Now())` is a pure function ([schedule](knowledge/wiki/entities/schedule.md)). For each enabled automation, it does the following:\n   - If the automation has no `LastOccurrence`, it emits a `Register` decision. Nothing fires on the first sight.\n   - Otherwise it calls `due(sched, last, now)`. That finds the latest occurrence at or before `now` and counts the earlier ones it passed over.\n   - If `cfg.Paused` is set, it emits `Paused`.\n   - Occurrences passed over while the machine was unavailable produce a `Missed` decision.\n   - If the lateness is greater than `a.CatchUp()`, it emits `Missed`.\n   - Otherwise it emits `Fire`. The trigger is `cron`, or `catchup` if more than a minute late (`schedule.go:138-144`).\n\n   [Wiki: the catch-up window is in [wall-clock-scheduling](knowledge/wiki/concepts/wall-clock-scheduling.md). The 1-minute cron/catchup split is [not in wiki]; it is from the code.]\n\n## 3. Dispatch\n\n5. Back in `evaluate`, `state.LastOccurrence` is updated. For a `Fire` decision it starts `go runs.Run(a, trigger)`, so each run gets its own goroutine. For `Missed` or `Paused` it calls `recordMissed` or `recordPassedOver`. It then calls `n.Tick(...)` and `state.save()` if the state changed (`daemon.go:153-187`).\n\n## 4. One run: `internal/runner/runner.go`\n\n6. `Runner.Run(a, trigger)` ([runner](knowledge/wiki/entities/runner.md), [run-lifecycle](knowledge/wiki/concepts/run-lifecycle.md)) works through these steps:\n   1. `inFlight.LoadOrStore(a.Name)`. If the previous run is still going, it calls `record(... StatusSkipped)` and returns. The occurrence is dropped, not queued ([ADR 0006](knowledge/wiki/sources/adr-0006-occurrences-are-dropped-not-queued.md)).\n   2. If `a.Gate` is set, it calls `runGate`. Exit 75 records `skipped`. Any other failure records `failed` ([run-gate](knowledge/wiki/concepts/run-gate.md)).\n   3. `record(... StatusScheduled)`.\n   4. `host.Provision(a)`.\n   5. `record(... StatusRunning)`.\n   6. `host.Do(session, a, timeout)`.\n   7. `record(... StatusDone)`, or `statusFor(err)` if `Do` returned an error.\n   8. If `close_workspace: on-success`, `host.Close`.\n\n## 5. Getting the agent working: `internal/host`\n\n[Wiki: [host](knowledge/wiki/entities/host.md) and [workspace-modes](knowledge/wiki/concepts/workspace-modes.md) cover the seam and modes. The call-by-call detail below is from the code.]\n\n7. `live.Provision` (`host.go:102`) switches on the workspace mode:\n   - `worktree` calls `ops.WorktreeCreate`.\n   - `existing` calls `ops.TabCreate`.\n   - `root` calls `ops.WorkspaceCreate`.\n\n   It returns a `Session` holding the workspace ID, pane ID and herdr session.\n8. `live.Do` calls `workFor(a).do(...)`. That is `agentWork.do`, or the workflow adapter if `a.Workflow` is set. `agentWork.do` runs three steps (`agent.go:22`):\n   1. `start` calls `ops.AgentStart` with the agent kind and `agentArgs` (model and MCP config go in front). It retries while herdr reports `CodePaneBusy`, because the pane has no shell yet. If the agent name is taken, it switches to the pane-marked name.\n   2. `submit` calls `ops.AgentSubmit(pane, prompt)`. If herdr reports a stalled prompt, it uses `working`, which polls `AgentStatus`. It then falls back to `AgentSubmitPending` and finally to retyping the prompt.\n   3. `await` waits in slices until the agent settles, the run is cancelled or the timeout runs out.\n\nThe agent is working once `submit` sees a status other than `idle` or `unknown` (`working`, `agent.go:124`). From there `await` blocks until the run ends.\n\n## Gaps in the wiki\n\n- The wiki doesn't name `evaluate`, `Plan`'s decision kinds, `Provision`, or `agentWork`'s `start`, `submit` and `await`. [not in wiki]\n- The daemon page doesn't verify the 30-second interval in `daemon.go`. The `tickInterval` constant isn't in the lines I read, and I didn't open its definition.\n- Under `backend: hc`, `host.For(resolved)` returns a different host. I didn't read `hc.go`, so the Provision/Do details above are herdr-only.\n\nDo you want me to file this as a synthesis in `wiki/syntheses/`? I'd also update `index.md` and add a `query` entry to the log. I haven't written anything.",
+  "output": {
+    "duration_api_ms": 29359,
+    "stop_reason": "end_turn",
+    "session_id": "cdf0a1cd-a6e2-4d2c-a865-d9aebb0029aa",
+    "total_cost_usd": 0.14827430000000003,
+    "usage": {
+      "input_tokens": 12,
+      "cache_creation_input_tokens": 23575,
+      "cache_read_input_tokens": 98203,
+      "output_tokens": 4413,
+      "output_tokens_details": {
+        "thinking_tokens": 40
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 23575,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 2308,
+          "cache_read_input_tokens": 27463,
+          "cache_creation_input_tokens": 3408,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 3408
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-sonnet-5-5": {
+        "inputTokens": 12,
+        "outputTokens": 4413,
+        "cacheReadInputTokens": 98203,
+        "cacheCreationInputTokens": 23575,
+        "webSearchRequests": 0,
+        "costUSD": 0.14827430000000003,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 40,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 23575,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 15,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "This is the path for an agent automation on the default `herdr` backend. The wiki gives the outline. It doesn't name the functions, so I filled those in from the code and marked them below.\n\n## 1. Daemon tick: `internal/daemon/daemon.go`\n\nThe scheduler arms no per-occurrence timer. It reads the wall clock every 30 seconds ([wall-clock-scheduling](knowledge/wiki/concepts/wall-clock-scheduling.md), [ADR 0002](knowledge/wiki/sources/adr-0002-wall-clock-not-timers.md)).\n\n1. `daemon.Run(standby)` holds the machine-wide lock (`acquireLock`). It picks the backend with `host.Resolve` and builds the runner with `runner.NewWith(host.For(resolved), n)`. It calls `evaluate` once at startup, then again on each `time.Ticker` tick (`daemon.go:81`, `:112`).\n2. Before `evaluate`, each tick checks whether to exit or restart: `noSessionLeft`, `shouldRelaunch`, `restart`. These are guarded by `runs.Busy()`. [Wiki: [daemon](knowledge/wiki/entities/daemon.md), partly; the order in the loop is from the code.]\n3. `evaluate(state, runs, n)` calls `config.Load()` to re-read `automations.yaml`. On error it leaves the schedule untouched. It then calls `reportInvalid`.\n\n## 2. Deciding what is due: `internal/schedule/schedule.go`\n\n4. `schedule.Plan(cfg, State, time.Now())` is a pure function ([schedule](knowledge/wiki/entities/schedule.md)). For each enabled automation, it does the following:\n   - If the automation has no `LastOccurrence`, it emits a `Register` decision. Nothing fires on the first sight.\n   - Otherwise it calls `due(sched, last, now)`. That finds the latest occurrence at or before `now` and counts the earlier ones it passed over.\n   - If `cfg.Paused` is set, it emits `Paused`.\n   - Occurrences passed over while the machine was unavailable produce a `Missed` decision.\n   - If the lateness is greater than `a.CatchUp()`, it emits `Missed`.\n   - Otherwise it emits `Fire`. The trigger is `cron`, or `catchup` if more than a minute late (`schedule.go:138-144`).\n\n   [Wiki: the catch-up window is in [wall-clock-scheduling](knowledge/wiki/concepts/wall-clock-scheduling.md). The 1-minute cron/catchup split is [not in wiki]; it is from the code.]\n\n## 3. Dispatch\n\n5. Back in `evaluate`, `state.LastOccurrence` is updated. For a `Fire` decision it starts `go runs.Run(a, trigger)`, so each run gets its own goroutine. For `Missed` or `Paused` it calls `recordMissed` or `recordPassedOver`. It then calls `n.Tick(...)` and `state.save()` if the state changed (`daemon.go:153-187`).\n\n## 4. One run: `internal/runner/runner.go`\n\n6. `Runner.Run(a, trigger)` ([runner](knowledge/wiki/entities/runner.md), [run-lifecycle](knowledge/wiki/concepts/run-lifecycle.md)) works through these steps:\n   1. `inFlight.LoadOrStore(a.Name)`. If the previous run is still going, it calls `record(... StatusSkipped)` and returns. The occurrence is dropped, not queued ([ADR 0006](knowledge/wiki/sources/adr-0006-occurrences-are-dropped-not-queued.md)).\n   2. If `a.Gate` is set, it calls `runGate`. Exit 75 records `skipped`. Any other failure records `failed` ([run-gate](knowledge/wiki/concepts/run-gate.md)).\n   3. `record(... StatusScheduled)`.\n   4. `host.Provision(a)`.\n   5. `record(... StatusRunning)`.\n   6. `host.Do(session, a, timeout)`.\n   7. `record(... StatusDone)`, or `statusFor(err)` if `Do` returned an error.\n   8. If `close_workspace: on-success`, `host.Close`.\n\n## 5. Getting the agent working: `internal/host`\n\n[Wiki: [host](knowledge/wiki/entities/host.md) and [workspace-modes](knowledge/wiki/concepts/workspace-modes.md) cover the seam and modes. The call-by-call detail below is from the code.]\n\n7. `live.Provision` (`host.go:102`) switches on the workspace mode:\n   - `worktree` calls `ops.WorktreeCreate`.\n   - `existing` calls `ops.TabCreate`.\n   - `root` calls `ops.WorkspaceCreate`.\n\n   It returns a `Session` holding the workspace ID, pane ID and herdr session.\n8. `live.Do` calls `workFor(a).do(...)`. That is `agentWork.do`, or the workflow adapter if `a.Workflow` is set. `agentWork.do` runs three steps (`agent.go:22`):\n   1. `start` calls `ops.AgentStart` with the agent kind and `agentArgs` (model and MCP config go in front). It retries while herdr reports `CodePaneBusy`, because the pane has no shell yet. If the agent name is taken, it switches to the pane-marked name.\n   2. `submit` calls `ops.AgentSubmit(pane, prompt)`. If herdr reports a stalled prompt, it uses `working`, which polls `AgentStatus`. It then falls back to `AgentSubmitPending` and finally to retyping the prompt.\n   3. `await` waits in slices until the agent settles, the run is cancelled or the timeout runs out.\n\nThe agent is working once `submit` sees a status other than `idle` or `unknown` (`working`, `agent.go:124`). From there `await` blocks until the run ends.\n\n## Gaps in the wiki\n\n- The wiki doesn't name `evaluate`, `Plan`'s decision kinds, `Provision`, or `agentWork`'s `start`, `submit` and `await`. [not in wiki]\n- The daemon page doesn't verify the 30-second interval in `daemon.go`. The `tickInterval` constant isn't in the lines I read, and I didn't open its definition.\n- Under `backend: hc`, `host.For(resolved)` returns a different host. I didn't read `hc.go`, so the Provision/Do details above are herdr-only.\n\nDo you want me to file this as a synthesis in `wiki/syntheses/`? I'd also update `index.md` and add a `query` entry to the log. I haven't written anything.",
+    "ttft_ms": 1786,
+    "type": "result",
+    "duration_ms": 44662,
+    "uuid": "24e92aaa-fae7-4052-9818-db1190efd0e9",
+    "ttft_stream_ms": 1264,
+    "time_to_request_ms": 293,
+    "time_to_request_phases_ms": {
+      "other": 2,
+      "system_prompt": 31,
+      "resume_other": 0,
+      "process_user_input": 0,
+      "input_attachments": 1,
+      "input_hooks": 1,
+      "conversation_append": 0,
+      "tool_pool_refresh": 0,
+      "init_message": 2,
+      "init_frame_send": 0,
+      "engine_pickup": 0,
+      "loop_entry": 2,
+      "message_prep": 1,
+      "model_config_wait": 0,
+      "autocompact": 0,
+      "request_announcements": 250,
+      "query_setup": 0,
+      "model_gates": 0,
+      "tool_schema_build": 1,
+      "message_normalization": 1,
+      "client_creation": 0,
+      "request_build": 1
+    },
+    "turn_start_resume_kind": "none",
+    "process_turn_index": 0,
+    "time_to_request_loop_lag_ms": 1,
+    "time_to_request_cpu_ms": 69,
+    "time_to_request_major_faults": 2,
+    "input_attachments_detail": {
+      "slowest_producer": "deferred_tools_delta",
+      "slowest_producer_ms": 1,
+      "cpu_ms": 1,
+      "major_faults": 0,
+      "setup_ms": 0,
+      "prompt_producers_ms": 0,
+      "ambient_start_ms": 0,
+      "ambient_wait_ms": 0,
+      "render_ms": 0,
+      "producers": 42,
+      "token_counts": 0
+    },
+    "tool_schema_build_detail": {
+      "betas_ms": 0,
+      "waits_ms": 0,
+      "placement_ms": 0,
+      "render_ms": 1,
+      "after_ms": 0,
+      "other_ms": 0,
+      "tools": 6,
+      "new_schemas": 6
+    },
+    "message_normalization_detail": {
+      "before_ms": 0,
+      "normalize_ms": 0,
+      "images_ms": 0,
+      "post_process_ms": 0,
+      "after_ms": 0,
+      "other_ms": 1,
+      "messages": 10,
+      "wire_messages": 2
+    },
+    "request_build_detail": {
+      "records_ms": 0,
+      "system_ms": 0,
+      "headers_ms": 0,
+      "cache_break_record_ms": 1,
+      "plans_ms": 0,
+      "retry_setup_ms": 0,
+      "sent_build_ms": 0,
+      "record_attempt_ms": 0,
+      "other_ms": 0,
+      "sent_build_safety_context_ms": 0,
+      "sent_build_cache_breakpoints_ms": 0,
+      "sent_build_surrogate_scan_ms": 0
+    },
+    "first_content_frame_ms": 1264,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

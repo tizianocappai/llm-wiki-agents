@@ -4,17 +4,17 @@
   "cond": "B",
   "rep": 3,
   "model": "claude-sonnet-5-5",
-  "claude": "2.1.353 (Claude Code)",
-  "date": "2026-12-22",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
   "fixture": "22d924701a6ae2e4cd01e9a15bbaf3946094af65",
   "metrics": {
-    "input_tokens": 115247,
-    "output_tokens": 2576,
-    "cache_read_tokens": 103597,
-    "cost_usd": 0.0826877,
-    "turns": 10,
-    "duration_ms": 24846,
-    "permission_denials": 2,
+    "input_tokens": 81061,
+    "output_tokens": 3357,
+    "cache_read_tokens": 62939,
+    "cost_usd": 0.1072924,
+    "turns": 12,
+    "duration_ms": 25602,
+    "permission_denials": 0,
     "is_error": false
   },
   "facts_hit": [
@@ -26,19 +26,19 @@
     true
   ],
   "score": 1.0,
-  "answer": "The wiki covers the outer layer of the request flow well and the inner dispatch only by inference. This is the flow from the wiki, in order.\n\n## From the WSGI call to the response\nThe entry point is `Flask.wsgi_app(environ, start_response)` in `src/flask/app.py` ([Request lifecycle](knowledge/wiki/concepts/request-lifecycle.md)).\n\n1. **`self.request_context(environ)`** creates a `RequestContext` (`ctx`). The class is defined in `ctx.py` ([Contexts and proxies](knowledge/wiki/concepts/contexts-and-proxies.md)).\n2. **`ctx.push()`** binds the context. After this, the `request`, `session`, `current_app` and `g` proxies work, because they read the `_cv_request` and `_cv_app` context variables.\n   - The wiki says that pushing a request context probably also pushes an app context if none is active. That is inferred and not verified.\n3. **`self.full_dispatch_request()`** produces the response. Per the wiki it is built from these methods, but that is inferred from the method names and the body was not read:\n   - `preprocess_request`\n   - `dispatch_request`\n   - `handle_user_exception`\n   - `make_response`\n   - `process_response`\n4. **Error paths:**\n   - On an `Exception`, `self.handle_exception(e)` produces the response.\n   - On any other `BaseException`, the error is recorded and re-raised.\n5. **`response(environ, start_response)`** runs the response as a WSGI app and returns the body.\n6. **The `finally` block** does three things in order:\n   - If `werkzeug.debug.preserve_context` is in `environ`, it hands the current app and request contexts to that callable.\n   - If `should_ignore_error(error)` is true, it clears the error.\n   - It calls **`ctx.pop(error)`**. The docstring says teardown functions run here, even after an unhandled error.\n\nThe signals in `signals.py` are `request_started`, `request_finished`, `request_tearing_down` and `got_request_exception`, plus the appcontext signals. The wiki doesn't say where in the flow each one is sent.\n\n## Not in the wiki\n- **The order inside `full_dispatch_request`:** I'm not sure of the order, and the wiki only lists the methods. The wiki doesn't mention `finalize_request`, `url_adapter` matching, or `before_request` and `after_request` hooks by name.\n- **URL matching:** where it happens is not covered.\n- **Where each signal is sent:** not covered.\n- **Teardown handlers:** which methods run them is not covered.\n\nI can read the `full_dispatch_request` body and fill these gaps, then file the result in `wiki/syntheses/`. I haven't filed anything. I appended a log entry for this query.",
+  "answer": "Here is the sequence for one request, in order. Steps tagged **[not in wiki]** come from the code. The rest come from the wiki, with extra detail from the code where noted.\n\n## 1. WSGI entry\n1. **`Flask.__call__(environ, start_response)`** delegates straight to `wsgi_app`. This lets middleware wrap `app.wsgi_app` ([Flask application](knowledge/wiki/entities/flask-app.md)).\n2. **`Flask.wsgi_app`** builds the context with `self.request_context(environ)` and then calls `ctx.push()` ([Request lifecycle](knowledge/wiki/concepts/request-lifecycle.md)).\n\n## 2. `RequestContext.push()` [not in wiki] (`src/flask/ctx.py:377`)\n3. If no app context is active for this app, it creates one with `app.app_context()` and pushes it. This is what makes `current_app` and `g` work ([Contexts and proxies](knowledge/wiki/concepts/contexts-and-proxies.md) lists the proxies).\n4. It sets `_cv_request`, which makes `request` and `session` work.\n5. It opens the session with `session_interface.open_session`. If that returns `None`, it uses `make_null_session`.\n6. It calls `match_request()`, which runs `url_adapter.match` and sets `request.url_rule` and `request.view_args`. A routing `HTTPException` is stored in `request.routing_exception` and not raised yet. Matching happens after the session opens so custom URL converters can read the session.\n\n## 3. `full_dispatch_request()` (`app.py:904`)\n7. It sets `_got_first_request` and sends the `request_started` signal.\n8. **`preprocess_request()`** runs the `url_value_preprocessors` first, then the `before_request` functions, for blueprints (innermost first) and then the app. If any `before_request` function returns a non-`None` value, that value becomes the response and the view is skipped. The wiki only mentions that a response can short-circuit; the exact order is **[not in wiki]**.\n9. **`dispatch_request()`** does the following:\n   - It raises the stored routing exception, if there is one.\n   - It answers automatic `OPTIONS` requests with `make_default_options_response()`.\n   - Otherwise it calls `view_functions[rule.endpoint]` through `ensure_sync`, passing `**view_args`.\n10. Any exception raised in steps 7\u20139 goes to **`handle_user_exception(e)`**, which runs the registered error handlers.\n\n## 4. `finalize_request(rv)` (`app.py:922`)\n11. **`make_response(rv)`** converts the return value into a `Response`.\n12. **`process_response(response)`** does the following:\n    - It runs the functions registered with `after_this_request`.\n    - It runs the `after_request` functions in reverse registration order, for blueprints and then the app.\n    - It calls `session_interface.save_session` unless the session is a null session.\n13. It sends the `request_finished` signal.\n\nIf an exception escapes `full_dispatch_request`, `wsgi_app` calls **`handle_exception(e)`**, which produces the 500 response.\n\n## 5. Response and cleanup\n14. Back in `wsgi_app`, **`response(environ, start_response)`** sends the status and headers and returns the body iterable to the server.\n15. In `finally`, the Werkzeug debugger may preserve the contexts via `werkzeug.debug.preserve_context`. The error is dropped if `should_ignore_error` says so. Then **`ctx.pop(error)`** runs.\n16. **`RequestContext.pop`** **[not in wiki]** (`ctx.py:406`):\n    - It calls `app.do_teardown_request(exc)`, which runs the `teardown_request` functions.\n    - It calls `request.close()`.\n    - It resets `_cv_request`.\n    - If `push` created the app context, it pops it, which runs `do_teardown_appcontext`.\n\nTeardown runs even when the request fails.\n\nThe wiki leaves out the `push()` and `pop()` internals and the `preprocess_request` and `process_response` ordering (steps 3\u20136, 8, 12 and 16). If you'd like this filed as a page in `wiki/syntheses/`, tell me and I'll write it and update the index and log.",
   "output": {
-    "duration_api_ms": 19833,
+    "duration_api_ms": 22432,
     "stop_reason": "end_turn",
-    "session_id": "fe1916d2-6536-43d2-8953-3c25bed57838",
-    "total_cost_usd": 0.0826877,
+    "session_id": "50371739-d428-4219-ac69-c1ba6a694f20",
+    "total_cost_usd": 0.1072924,
     "usage": {
-      "input_tokens": 16,
-      "cache_creation_input_tokens": 11634,
-      "cache_read_input_tokens": 103597,
-      "output_tokens": 2576,
+      "input_tokens": 12,
+      "cache_creation_input_tokens": 16870,
+      "cache_read_input_tokens": 62939,
+      "output_tokens": 3336,
       "output_tokens_details": {
-        "thinking_tokens": 78
+        "thinking_tokens": 57
       },
       "server_tool_use": {
         "web_search_requests": 0,
@@ -46,19 +46,19 @@
       },
       "service_tier": "standard",
       "cache_creation": {
-        "ephemeral_1h_input_tokens": 11634,
+        "ephemeral_1h_input_tokens": 16870,
         "ephemeral_5m_input_tokens": 0
       },
       "inference_geo": "global",
       "iterations": [
         {
           "input_tokens": 2,
-          "output_tokens": 933,
-          "cache_read_input_tokens": 16484,
-          "cache_creation_input_tokens": 488,
+          "output_tokens": 1450,
+          "cache_read_input_tokens": 17400,
+          "cache_creation_input_tokens": 4808,
           "cache_creation": {
             "ephemeral_5m_input_tokens": 0,
-            "ephemeral_1h_input_tokens": 488
+            "ephemeral_1h_input_tokens": 4808
           },
           "type": "message"
         }
@@ -67,39 +67,40 @@
       "fallback_credit": null
     },
     "modelUsage": {
-      "claude-sonnet-5-5": {
-        "inputTokens": 16,
-        "outputTokens": 2576,
-        "cacheReadInputTokens": 103597,
-        "cacheCreationInputTokens": 11634,
+      "claude-haiku-5-5": {
+        "inputTokens": 1240,
+        "outputTokens": 21,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
         "webSearchRequests": 0,
-        "costUSD": 0.0826877,
+        "costUSD": 0.00013450000000000002,
         "contextWindow": 1000000,
         "maxOutputTokens": 128000,
-        "thinkingTokens": 78,
+        "thinkingTokens": 0,
         "cacheCreationEphemeral5mInputTokens": 0,
-        "cacheCreationEphemeral1hInputTokens": 11634,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 12,
+        "outputTokens": 3336,
+        "cacheReadInputTokens": 62939,
+        "cacheCreationInputTokens": 16870,
+        "webSearchRequests": 0,
+        "costUSD": 0.10715789999999999,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 57,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 16870,
         "canonicalModel": "claude-sonnet-5-5",
         "provider": "firstParty",
         "costBasis": "list"
       }
     },
-    "permission_denials": [
-      {
-        "tool_name": "Bash",
-        "tool_use_id": "toolu_01DMSckbXxfGRpcJvT8hbEQN",
-        "tool_input": {
-          "command": "cd <work>/runs/B/cross-request-lifecycle-3/knowledge/wiki && tail -15 log.md; git rev-parse HEAD"
-        }
-      },
-      {
-        "tool_name": "Bash",
-        "tool_use_id": "toolu_01TocVygDSmnY3bH6hjTrszp",
-        "tool_input": {
-          "command": "printf '\\n## [2026-12-22] query | Flask request flow from WSGI call to response\\n\\nAnswered from [Request lifecycle](concepts/request-lifecycle.md) and [Contexts and proxies](concepts/contexts-and-proxies.md). Not covered: the body of `full_dispatch_request` (step order, URL matching, signals sent, `finalize_request`). Nothing filed in syntheses.\\n' >> <work>/runs/B/cross-request-lifecycle-3/knowledge/wiki/log.md"
-        }
-      }
-    ],
+    "permission_denials": [],
     "terminal_reason": "completed",
     "fast_mode_state": "off",
     "fast_mode_disabled_reason": "sdk_opt_in_required",
@@ -129,107 +130,19 @@
     },
     "safety_stops": 0,
     "is_error": false,
-    "num_turns": 10,
+    "num_turns": 12,
     "subtype": "success",
     "api_error_status": null,
-    "result": "The wiki covers the outer layer of the request flow well and the inner dispatch only by inference. This is the flow from the wiki, in order.\n\n## From the WSGI call to the response\nThe entry point is `Flask.wsgi_app(environ, start_response)` in `src/flask/app.py` ([Request lifecycle](knowledge/wiki/concepts/request-lifecycle.md)).\n\n1. **`self.request_context(environ)`** creates a `RequestContext` (`ctx`). The class is defined in `ctx.py` ([Contexts and proxies](knowledge/wiki/concepts/contexts-and-proxies.md)).\n2. **`ctx.push()`** binds the context. After this, the `request`, `session`, `current_app` and `g` proxies work, because they read the `_cv_request` and `_cv_app` context variables.\n   - The wiki says that pushing a request context probably also pushes an app context if none is active. That is inferred and not verified.\n3. **`self.full_dispatch_request()`** produces the response. Per the wiki it is built from these methods, but that is inferred from the method names and the body was not read:\n   - `preprocess_request`\n   - `dispatch_request`\n   - `handle_user_exception`\n   - `make_response`\n   - `process_response`\n4. **Error paths:**\n   - On an `Exception`, `self.handle_exception(e)` produces the response.\n   - On any other `BaseException`, the error is recorded and re-raised.\n5. **`response(environ, start_response)`** runs the response as a WSGI app and returns the body.\n6. **The `finally` block** does three things in order:\n   - If `werkzeug.debug.preserve_context` is in `environ`, it hands the current app and request contexts to that callable.\n   - If `should_ignore_error(error)` is true, it clears the error.\n   - It calls **`ctx.pop(error)`**. The docstring says teardown functions run here, even after an unhandled error.\n\nThe signals in `signals.py` are `request_started`, `request_finished`, `request_tearing_down` and `got_request_exception`, plus the appcontext signals. The wiki doesn't say where in the flow each one is sent.\n\n## Not in the wiki\n- **The order inside `full_dispatch_request`:** I'm not sure of the order, and the wiki only lists the methods. The wiki doesn't mention `finalize_request`, `url_adapter` matching, or `before_request` and `after_request` hooks by name.\n- **URL matching:** where it happens is not covered.\n- **Where each signal is sent:** not covered.\n- **Teardown handlers:** which methods run them is not covered.\n\nI can read the `full_dispatch_request` body and fill these gaps, then file the result in `wiki/syntheses/`. I haven't filed anything. I appended a log entry for this query.",
-    "ttft_ms": 5720,
+    "result": "Here is the sequence for one request, in order. Steps tagged **[not in wiki]** come from the code. The rest come from the wiki, with extra detail from the code where noted.\n\n## 1. WSGI entry\n1. **`Flask.__call__(environ, start_response)`** delegates straight to `wsgi_app`. This lets middleware wrap `app.wsgi_app` ([Flask application](knowledge/wiki/entities/flask-app.md)).\n2. **`Flask.wsgi_app`** builds the context with `self.request_context(environ)` and then calls `ctx.push()` ([Request lifecycle](knowledge/wiki/concepts/request-lifecycle.md)).\n\n## 2. `RequestContext.push()` [not in wiki] (`src/flask/ctx.py:377`)\n3. If no app context is active for this app, it creates one with `app.app_context()` and pushes it. This is what makes `current_app` and `g` work ([Contexts and proxies](knowledge/wiki/concepts/contexts-and-proxies.md) lists the proxies).\n4. It sets `_cv_request`, which makes `request` and `session` work.\n5. It opens the session with `session_interface.open_session`. If that returns `None`, it uses `make_null_session`.\n6. It calls `match_request()`, which runs `url_adapter.match` and sets `request.url_rule` and `request.view_args`. A routing `HTTPException` is stored in `request.routing_exception` and not raised yet. Matching happens after the session opens so custom URL converters can read the session.\n\n## 3. `full_dispatch_request()` (`app.py:904`)\n7. It sets `_got_first_request` and sends the `request_started` signal.\n8. **`preprocess_request()`** runs the `url_value_preprocessors` first, then the `before_request` functions, for blueprints (innermost first) and then the app. If any `before_request` function returns a non-`None` value, that value becomes the response and the view is skipped. The wiki only mentions that a response can short-circuit; the exact order is **[not in wiki]**.\n9. **`dispatch_request()`** does the following:\n   - It raises the stored routing exception, if there is one.\n   - It answers automatic `OPTIONS` requests with `make_default_options_response()`.\n   - Otherwise it calls `view_functions[rule.endpoint]` through `ensure_sync`, passing `**view_args`.\n10. Any exception raised in steps 7\u20139 goes to **`handle_user_exception(e)`**, which runs the registered error handlers.\n\n## 4. `finalize_request(rv)` (`app.py:922`)\n11. **`make_response(rv)`** converts the return value into a `Response`.\n12. **`process_response(response)`** does the following:\n    - It runs the functions registered with `after_this_request`.\n    - It runs the `after_request` functions in reverse registration order, for blueprints and then the app.\n    - It calls `session_interface.save_session` unless the session is a null session.\n13. It sends the `request_finished` signal.\n\nIf an exception escapes `full_dispatch_request`, `wsgi_app` calls **`handle_exception(e)`**, which produces the 500 response.\n\n## 5. Response and cleanup\n14. Back in `wsgi_app`, **`response(environ, start_response)`** sends the status and headers and returns the body iterable to the server.\n15. In `finally`, the Werkzeug debugger may preserve the contexts via `werkzeug.debug.preserve_context`. The error is dropped if `should_ignore_error` says so. Then **`ctx.pop(error)`** runs.\n16. **`RequestContext.pop`** **[not in wiki]** (`ctx.py:406`):\n    - It calls `app.do_teardown_request(exc)`, which runs the `teardown_request` functions.\n    - It calls `request.close()`.\n    - It resets `_cv_request`.\n    - If `push` created the app context, it pops it, which runs `do_teardown_appcontext`.\n\nTeardown runs even when the request fails.\n\nThe wiki leaves out the `push()` and `pop()` internals and the `preprocess_request` and `process_response` ordering (steps 3\u20136, 8, 12 and 16). If you'd like this filed as a page in `wiki/syntheses/`, tell me and I'll write it and update the index and log.",
+    "ttft_ms": 5544,
     "type": "result",
-    "duration_ms": 24846,
-    "uuid": "88dbb04d-cd17-4695-895a-f9ca8b6d9679",
-    "tool_calls": {
-      "refused": {
-        "read_only": 0,
-        "sent": 0,
-        "may_change": 2
-      },
-      "not_refused": {
-        "read_only": 6,
-        "sent": 0,
-        "may_change": 1
-      }
-    },
-    "ttft_stream_ms": 5259,
-    "time_to_request_ms": 4346,
-    "time_to_request_phases_ms": {
-      "other": 1,
-      "system_prompt": 29,
-      "resume_other": 0,
-      "process_user_input": 1,
-      "input_attachments": 1,
-      "input_hooks": 0,
-      "conversation_append": 0,
-      "tool_pool_refresh": 0,
-      "init_message": 1,
-      "init_frame_send": 0,
-      "engine_pickup": 0,
-      "loop_entry": 1,
-      "message_prep": 0,
-      "model_config_wait": 0,
-      "autocompact": 0,
-      "request_announcements": 4309,
-      "query_setup": 0,
-      "model_gates": 1,
-      "tool_schema_build": 1,
-      "message_normalization": 0,
-      "client_creation": 0,
-      "request_build": 1
-    },
-    "turn_start_resume_kind": "none",
-    "process_turn_index": 0,
-    "time_to_request_loop_lag_ms": 4,
-    "time_to_request_cpu_ms": 103,
-    "time_to_request_major_faults": 0,
-    "input_attachments_detail": {
-      "slowest_producer": "deferred_tools_delta",
-      "slowest_producer_ms": 0,
-      "cpu_ms": 1,
-      "major_faults": 0,
-      "setup_ms": 0,
-      "prompt_producers_ms": 0,
-      "ambient_start_ms": 0,
-      "ambient_wait_ms": 0,
-      "render_ms": 0,
-      "producers": 42,
-      "token_counts": 0
-    },
-    "tool_schema_build_detail": {
-      "betas_ms": 0,
-      "waits_ms": 0,
-      "placement_ms": 0,
-      "render_ms": 1,
-      "after_ms": 0,
-      "other_ms": 0,
-      "tools": 6,
-      "new_schemas": 6
-    },
-    "message_normalization_detail": {
-      "before_ms": 0,
-      "normalize_ms": 0,
-      "images_ms": 0,
-      "post_process_ms": 0,
-      "after_ms": 0,
-      "other_ms": 0,
-      "messages": 10,
-      "wire_messages": 2
-    },
-    "request_build_detail": {
-      "records_ms": 0,
-      "system_ms": 0,
-      "headers_ms": 0,
-      "cache_break_record_ms": 1,
-      "plans_ms": 0,
-      "retry_setup_ms": 0,
-      "sent_build_ms": 0,
-      "record_attempt_ms": 0,
-      "other_ms": 0,
-      "sent_build_safety_context_ms": 0,
-      "sent_build_cache_breakpoints_ms": 0,
-      "sent_build_surrogate_scan_ms": 0
-    },
-    "first_content_frame_ms": 5259,
+    "duration_ms": 25602,
+    "uuid": "720098f4-f1a9-4823-a5bb-c9e756843151",
+    "ttft_stream_ms": 5014,
+    "time_to_request_ms": 3727,
+    "first_content_frame_ms": 5014,
     "queued_turn_count": 0,
     "result_index": 0,
-    "credential_expires_at": "2026-12-24T11:31:40.411Z"
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
   }
 }

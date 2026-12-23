@@ -1,25 +1,20 @@
 ---
 type: concept
 sources: [codebase-22d9247]
-updated: 2026-12-22
+updated: 2026-12-23
 code_paths:
   - src/flask/app.py
-  - src/flask/signals.py
 verified_at: 22d924701a6ae2e4cd01e9a15bbaf3946094af65
 ---
 
 # Request lifecycle
 
-`Flask.wsgi_app(environ, start_response)` in `src/flask/app.py` ([source](../sources/codebase-22d9247.md)):
+Read from `src/flask/app.py` ([source](../sources/codebase-22d9247.md)):
 
-1. `ctx = self.request_context(environ)`.
-2. `ctx.push()`, then `response = self.full_dispatch_request()`.
-3. On `Exception`, `response = self.handle_exception(e)`; on other `BaseException`, the error is recorded and re-raised.
-4. `return response(environ, start_response)`.
-5. In `finally`: if `werkzeug.debug.preserve_context` is in `environ`, the current app and request contexts are handed to it; if `should_ignore_error(error)`, the error is cleared; then `ctx.pop(error)`.
+1. `wsgi_app(environ, start_response)` builds `ctx = self.request_context(environ)` and calls `ctx.push()`.
+2. `full_dispatch_request()` sends `request_started`, runs `preprocess_request()`; if that returns no response, `dispatch_request()` looks up `request.url_rule` and calls `view_functions[rule.endpoint]` through `ensure_sync` with the view args. Routing exceptions are raised there.
+3. `finalize_request` → `make_response`, `process_response`, then `request_finished`.
+4. Unhandled exceptions go to `handle_exception`.
+5. In `finally`, `ctx.pop(error)` runs teardown even on errors (the error is dropped if `should_ignore_error`). With the Werkzeug debugger the contexts are preserved via `werkzeug.debug.preserve_context`.
 
-Per the docstring, teardown functions run even when an unhandled error occurs. `full_dispatch_request` (line 904) is built on `preprocess_request`, `dispatch_request`, `handle_user_exception`, `make_response` and `process_response` [inferred from the method names; the body was not read].
-
-Lifecycle signals are in `signals.py`: request_started, request_finished, request_tearing_down, got_request_exception, plus the appcontext signals.
-
-See [Contexts and proxies](contexts-and-proxies.md), [Flask application](../entities/flask-app.md).
+Related: [Flask application](../entities/flask-app.md) · [Contexts and proxies](contexts-and-proxies.md) · [Signals](signals.md)

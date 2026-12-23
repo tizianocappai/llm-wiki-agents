@@ -1,0 +1,229 @@
+{
+  "step": "bootstrap",
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.353 (Claude Code)",
+  "date": "2026-12-22",
+  "fixture": "22d924701a6ae2e4cd01e9a15bbaf3946094af65",
+  "metrics": {
+    "input_tokens": 270070,
+    "output_tokens": 14734,
+    "cache_read_tokens": 233149,
+    "cost_usd": 0.3182949,
+    "turns": 31,
+    "duration_ms": 103223,
+    "permission_denials": 3,
+    "is_error": false
+  },
+  "output": {
+    "duration_api_ms": 93060,
+    "stop_reason": "end_turn",
+    "session_id": "6ab0b793-67dc-4565-be25-56d7fa044628",
+    "total_cost_usd": 0.3182949,
+    "usage": {
+      "input_tokens": 22,
+      "cache_creation_input_tokens": 36899,
+      "cache_read_input_tokens": 233149,
+      "output_tokens": 14734,
+      "output_tokens_details": {
+        "thinking_tokens": 1138
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 36899,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 1027,
+          "cache_read_input_tokens": 42758,
+          "cache_creation_input_tokens": 1417,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 1417
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-sonnet-5-5": {
+        "inputTokens": 22,
+        "outputTokens": 14734,
+        "cacheReadInputTokens": 233149,
+        "cacheCreationInputTokens": 36899,
+        "webSearchRequests": 0,
+        "costUSD": 0.3182949,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 1138,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 36899,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_01JdrtenmsZ4CWrtANYtZRyR",
+        "tool_input": {
+          "command": "cat CLAUDE.md knowledge/CLAUDE.md; for f in knowledge/wiki/*.md; do echo \"--- $f\"; cat $f; done; ls -R knowledge/wiki | head -30; git ls-files src tests examples | head -80; wc -l src/flask/*.py src/flask/*/*.py; cat README.md; sed -n 1,80p pyproject.toml"
+        }
+      },
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_014N36oC1CfnRWE1ZpxVFPW6",
+        "tool_input": {
+          "command": "cd src/flask; sed -n 1,61p __init__.py | grep -n import | head -40; grep -n \"scripts\" -A3 ../../pyproject.toml; cat sansio/README.md; grep -n \"^class \\|^    def wsgi_app\\|^    def full_dispatch\\|^    def __call__\" app.py ctx.py sessions.py blueprints.py sansio/scaffold.py sansio/app.py sansio/blueprints.py config.py views.py globals.py signals.py | head -80; cat globals.py | tail -30; cat signals.py; ls ../../docs/*.rst | head -0; git -C ../.. ls-files tests | grep -v static | grep -v templates"
+        }
+      },
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_01SzCcFYJEmrUcXeMPJSigmL",
+        "tool_input": {
+          "command": "grep -n \"scripts\" -A3 pyproject.toml; cat src/flask/sansio/README.md; cd src/flask; grep -n \"^class \\|    def wsgi_app\\|    def full_dispatch_request\\|    def __call__\" app.py ctx.py sessions.py blueprints.py sansio/scaffold.py sansio/app.py sansio/blueprints.py config.py views.py | head -60; tail -30 globals.py; cat signals.py; ls ../../tests | head -40"
+        }
+      }
+    ],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 31,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "The first code map of Flask 3.1.3 is in the wiki, at commit `22d924701a6ae2e4cd01e9a15bbaf3946094af65`. I changed nothing outside `knowledge/`. Because this was an unattended run, I approved my own page proposal at step 3.\n\n**Pages**\n- **Updated:** `overview.md`, now a package map with entry points and dependencies.\n- **Source:** `sources/codebase-22d9247.md`.\n- **Entities (11):** `flask-app`, `scaffold`, `blueprint`, `flask-cli`, `config`, `sessions`, `json-provider`, `request-response`, `templating`, `views`, `testing-utilities`.\n- **Concepts (3):** `request-lifecycle`, `contexts-and-proxies`, `sansio-split`.\n- Every page except the source has `code_paths` and `verified_at`.\n- `index.md` is updated, and the bootstrap entry is appended to `log.md`.\n\n**Setup step 4:** `knowledge/CLAUDE.md` and the pointer line in the root `CLAUDE.md` already existed, so I left them alone.\n\n**Uncertain points**\n- I read the module and class structure, and read in full only `wsgi_app`, `signals.py`, `globals.py` and `sansio/README.md`. I did not read most method bodies. The claims I couldn't confirm are marked `[inferred]`. The main ones:\n  - how `Scaffold` and `Blueprint` work internally;\n  - the template loader;\n  - how sessions use the JSON serializer;\n  - how `MethodView` dispatches.\n- I did not read `helpers.py` (url_for, flash, send_file and similar), `logging.py`, `debughelpers.py` or `typing.py`. They have no pages yet.\n- I did not read the docs, tests, examples or CI workflows. There are no ADRs in the repo.\n\n**Documents worth copying into `raw/`** (I copied none)\n1. `README.md`\n2. `docs/design.rst`\n3. `docs/lifecycle.rst`\n4. `docs/appcontext.rst` and `docs/reqcontext.rst`\n5. `docs/blueprints.rst`\n6. `docs/config.rst`\n7. `docs/api.rst`\n8. `docs/extensiondev.rst`\n9. `docs/cli.rst`\n10. `docs/testing.rst`\n11. `docs/patterns/appfactories.rst`\n12. `CHANGES.rst` (large, about 72 KB)\n13. `src/flask/sansio/README.md`\n\n**Recommended next ingests**, in this order: `docs/design.rst`, `docs/lifecycle.rst`, `docs/appcontext.rst` with `docs/reqcontext.rst`, `docs/config.rst`, `docs/blueprints.rst`, then `CHANGES.rst`. After that, run a `wiki doctor` pass to cover `helpers.py` and the other modules without pages. A `wiki lint` pass would turn the `[inferred]` claims into verified ones.",
+    "ttft_ms": 2552,
+    "type": "result",
+    "duration_ms": 103223,
+    "uuid": "41369995-34aa-482e-8946-da4c712f22fa",
+    "tool_calls": {
+      "refused": {
+        "read_only": 1,
+        "sent": 0,
+        "may_change": 2
+      },
+      "not_refused": {
+        "read_only": 9,
+        "sent": 0,
+        "may_change": 18
+      }
+    },
+    "ttft_stream_ms": 2138,
+    "time_to_request_ms": 1137,
+    "time_to_request_phases_ms": {
+      "other": 1,
+      "system_prompt": 33,
+      "resume_other": 0,
+      "process_user_input": 1,
+      "input_attachments": 1,
+      "input_hooks": 1,
+      "conversation_append": 0,
+      "tool_pool_refresh": 1,
+      "init_message": 0,
+      "init_frame_send": 0,
+      "engine_pickup": 1,
+      "loop_entry": 0,
+      "message_prep": 0,
+      "model_config_wait": 0,
+      "autocompact": 1,
+      "request_announcements": 1094,
+      "query_setup": 0,
+      "model_gates": 0,
+      "tool_schema_build": 1,
+      "message_normalization": 0,
+      "client_creation": 1,
+      "request_build": 1
+    },
+    "turn_start_resume_kind": "none",
+    "process_turn_index": 0,
+    "time_to_request_loop_lag_ms": 22,
+    "time_to_request_cpu_ms": 83,
+    "time_to_request_major_faults": 0,
+    "input_attachments_detail": {
+      "slowest_producer": "deferred_tools_delta",
+      "slowest_producer_ms": 1,
+      "cpu_ms": 1,
+      "major_faults": 0,
+      "setup_ms": 0,
+      "prompt_producers_ms": 0,
+      "ambient_start_ms": 0,
+      "ambient_wait_ms": 0,
+      "render_ms": 0,
+      "producers": 42,
+      "token_counts": 0
+    },
+    "tool_schema_build_detail": {
+      "betas_ms": 0,
+      "waits_ms": 0,
+      "placement_ms": 0,
+      "render_ms": 1,
+      "after_ms": 0,
+      "other_ms": 0,
+      "tools": 6,
+      "new_schemas": 6
+    },
+    "message_normalization_detail": {
+      "before_ms": 0,
+      "normalize_ms": 0,
+      "images_ms": 0,
+      "post_process_ms": 0,
+      "after_ms": 0,
+      "other_ms": 0,
+      "messages": 10,
+      "wire_messages": 2
+    },
+    "request_build_detail": {
+      "records_ms": 0,
+      "system_ms": 0,
+      "headers_ms": 0,
+      "cache_break_record_ms": 1,
+      "plans_ms": 0,
+      "retry_setup_ms": 0,
+      "sent_build_ms": 0,
+      "record_attempt_ms": 0,
+      "other_ms": 0,
+      "sent_build_safety_context_ms": 0,
+      "sent_build_cache_breakpoints_ms": 0,
+      "sent_build_surrogate_scan_ms": 0
+    },
+    "first_content_frame_ms": 2139,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2026-12-24T11:31:40.411Z"
+  }
+}

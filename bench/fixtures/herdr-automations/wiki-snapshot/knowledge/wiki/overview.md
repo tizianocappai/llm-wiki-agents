@@ -1,36 +1,27 @@
 ---
 type: overview
-sources:
-  - codebase-dbb3e7d
-  - readme
-  - context
-  - adr-0008-no-event-triggers
-  - adr-0011-the-app-backend
+sources: [codebase-dbb3e7d, readme, context-glossary]
 updated: 2026-12-23
-code_paths:
-  - main.go
-  - internal/
-  - herdr-plugin.toml
-  - go.mod
+code_paths: [".", "internal/", "app/", "docs/adr/"]
 verified_at: dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977
 ---
+
 # Overview
 
-herdr-automations (Go module `github.com/DnzzL/herdr-automations`, Go 1.26) is a plugin for [Herdr](https://herdr.dev) that runs cron-scheduled agent prompts: a prompt (or a delegated herdr-workflows workflow), a cron line and a repo; each run starts an agent in a fresh git worktree or in the repo root ([source](sources/codebase-dbb3e7d.md): `README.md`, `herdr-plugin.toml`).
+**herdr-automations** is a Go program (module `github.com/DnzzL/herdr-automations`, v0.15.0) that schedules coding-agent prompts for [Herdr](https://herdr.dev): a prompt, a cron line and, by default, a fresh git worktree per run ([source](sources/codebase-dbb3e7d.md)). It is a Herdr plugin (`id = "dnzzl.automations"`, `min_herdr_version = "0.8.0"`, platforms linux and macos in `herdr-plugin.toml`) and also the backend of the Herdr desktop-app panel.
 
-## How it fits together
+## The shape of it
 
-- One binary, many subcommands ([cli-main](entities/cli-main.md)): `daemon`, `service`, `add`, `list`, `run`, `pause`, `resume`, `history`, `cleanup`, `put`, `rm`, `seen`, `pane`, `install-cli`, `version`.
-- [config](entities/config.md) loads `automations.yaml`, the single source of truth, partially (bad entries become diagnostics).
-- [daemon](entities/daemon.md) ticks, asks [schedule](entities/schedule.md) what is due, and hands it to [runner](entities/runner.md).
-- [runner](entities/runner.md) owns the run lifecycle and writes [history](entities/history.md); machine-touching work goes through the [host](entities/host.md) seam, which has two backends (herdr TUI server, herdr-core "hc").
-- [pane](entities/pane.md) is the TUI board; `app/` is the desktop-app panel, which reads only the CLI's `--json` output.
-- [cleanup](entities/cleanup.md) removes finished worktrees, only on explicit request.
+- **One config file, one log.** `automations.yaml` is the source of truth ([config](entities/config.md)); runs are appended to `history.jsonl` ([history](entities/history.md)); the scheduler's own memory is `schedule.json` in the state dir ([daemon](entities/daemon.md)). No database.
+- **Decide, then act.** [schedule](entities/schedule.md) is pure: it returns decisions (`fire`, `missed`, `register`, `paused`) from the wall clock. The [daemon](entities/daemon.md) ticks every 30 s, calls it, and starts runs through the [runner](entities/runner.md).
+- **The runner owns the lifecycle** (gate, overlap skip, recording states); everything about driving Herdr sits behind the [host](entities/host.md) seam. Two hosts exist: the Herdr TUI server and herdr-core (`hc`), chosen by the [backend](concepts/backends-herdr-and-hc.md).
+- **Front ends over the same files:** the [CLI](entities/cli-entrypoint.md), the [TUI board, wizard and toasts](entities/tui-surfaces.md), and the [desktop-app panel](entities/app-panel.md), which only talks to the CLI's `--json` output.
+- **Cleanup is manual** ([cleanup](entities/cleanup.md)): an open workspace is the signal that nobody has read a run.
 
-Concepts: [run lifecycle](concepts/run-lifecycle.md), [wall-clock scheduling and catch-up](concepts/wall-clock-scheduling.md), [the host seam and backends](concepts/host-seam-and-backends.md), [workspace modes](concepts/workspace-modes.md), [run gate](concepts/run-gate.md), [failure notifications](concepts/failure-notifications.md), [Herdr sessions and the daemon](concepts/herdr-sessions-and-daemon.md), [scope boundaries](concepts/scope-boundaries.md).
+Vocabulary and run states: [domain language](concepts/domain-language-and-run-states.md) ([CONTEXT.md](sources/context-glossary.md)). Rationale: [ADRs 0001–0015](concepts/design-decisions-adrs.md), all ingested; user-facing behaviour and known gaps: [README](sources/readme.md). Open contradictions are listed on the design-decisions and domain-language pages.
 
-## Design stance
+## Scope
 
-The product boundary is "one prompt on a clock": two files (`automations.yaml`, `history.jsonl`), no queue, no event triggers, and no cleanup or reaping behind the user's back; surprises are reported, not resolved ([source](sources/readme.md), [source](sources/adr-0008-no-event-triggers.md)). Fifteen ADRs record the decisions ([sources](sources/adr-0001-cleanup-is-never-scheduled.md) through [0015](sources/adr-0015-env-key-and-env-prefix-for-hc.md)). Two surfaces: the Herdr TUI plugin (backend `herdr`) and the desktop app (backend `hc`, panel mod plus OS login service); Windows is hc-only and community-supported ([source](sources/adr-0011-the-app-backend.md), [source](sources/adr-0013-windows-is-community-supported-and-hc-only.md)).
+An automation is "one prompt on a clock": no sequencing, no event triggers, no queueing (README, CONTRIBUTING, ADR 0008 title). Windows is supported only as the app's backend and by the community (ADR 0013 title).
 
-Domain vocabulary is defined in `CONTEXT.md` ([summary](sources/context.md)) (automation, occurrence, run, trigger, session vs Herdr session, work, diagnostic, decision, candidate, verdict).
+Related: [Index](index.md), [Domain language](concepts/domain-language-and-run-states.md), [Runner](entities/runner.md), [Host](entities/host.md), [Design decisions](concepts/design-decisions-adrs.md)

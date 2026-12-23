@@ -1,24 +1,25 @@
 ---
 type: entity
-sources:
-  - codebase-dbb3e7d
-  - readme
-  - context
-  - adr-0001-cleanup-is-never-scheduled
-  - adr-0011-the-app-backend
-  - adr-0012-a-successful-run-may-close-its-workspace
+sources: [codebase-dbb3e7d, readme, adr-0001-cleanup-never-scheduled, adr-0009-run-may-share-workspace, adr-0011-the-app-backend, adr-0012-successful-run-may-close-workspace]
 updated: 2026-12-23
-code_paths:
-  - internal/cleanup
+code_paths: [internal/cleanup/]
 verified_at: dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977
 ---
-# cleanup
 
-Removes run worktrees whose work has demonstrably landed. It is never scheduled (ADR 0001): an open workspace is the signal that a run is unread, so the default is to keep. It builds Candidates with a Verdict (merged / workspace still open / commits not in the default branch) ([source](../sources/codebase-dbb3e7d.md): package comment, `CONTEXT.md`). `hc.go` is the herdr-core variant [inferred from name]. CLI: `cleanup --dry-run`, `--yes`.
+# Cleanup (`internal/cleanup`)
 
-Documented rules:
+Removes run worktrees whose work has demonstrably landed; **never runs on a schedule** (ADR 0001), because an open workspace is the signal that nobody has read a run ([source](../sources/codebase-dbb3e7d.md)). `close_workspace: on-success` (ADR 0012) is the author's opt-out of that reading.
 
-- Triggered only by `herdr-automations cleanup` or `c` on the board; `Plan` reports counts so accumulation stays visible; nothing may be wired into the daemon tick ([source](../sources/adr-0001-cleanup-is-never-scheduled.md)).
-- Removes only worktrees whose branch is an ancestor of the default branch (merged, or the agent made no commit); anything with an open workspace or unique commits is kept and the reason printed. It asks once, never forces removal (git refuses a dirty checkout), and deletes the branch only when its commits are held elsewhere (`git branch -d` under herdr; under hc a check of all other branches and remotes, then `-D`) ([source](../sources/readme.md)).
-- Under hc it reads `git worktree list` and treats a worktree as open when a live `hc` terminal has its folder inside; dirty worktrees are kept; a branch's own pushed copy does not count as landed; if `hc` cannot answer it fails and removes nothing ([source](../sources/adr-0011-the-app-backend.md), [source](../sources/readme.md)).
-- `existing`-mode runs leave nothing for it to remove ([workspace-modes](../concepts/workspace-modes.md)). `close_workspace: on-success` closes the workspace but leaves the worktree for cleanup ([source](../sources/adr-0012-a-successful-run-may-close-its-workspace.md)).
+- Only branches with prefix `auto/` (`BranchPrefix`) are candidates.
+- `Scan` returns a `Plan` (`Removable`, `Kept`); each `Candidate` has a `Verdict`: `merged` (removable: ancestor of the default branch), `workspace still open`, `commits not in the default branch` (squash-merged branches land here, the safe direction), `commits on no other branch or remote`, `uncommitted changes` (the last two come from the hc adapter).
+- Two adapters: herdr (asks the Herdr server) and hc (git for worktrees, `hc ls` for "open"; dirty worktrees kept; CHANGELOG v0.15.0).
+- Frontends: `cleanup` CLI (`--dry-run`, `--yes`) and the board's `c` key.
+
+## Rationale from the docs
+
+- Default is keep; `Plan` reports counts so accumulation stays visible; nothing here may ever be wired into the daemon's tick ([ADR 0001](../sources/adr-0001-cleanup-never-scheduled.md)).
+- Runs with `workspace: existing` leave no worktree or branch, so cleanup has nothing for them ([ADR 0009](../sources/adr-0009-run-may-share-workspace.md)); their tabs accumulate and nothing reaps them ([README](../sources/readme.md)).
+- `close_workspace: on-success` closes the workspace but leaves the worktree on disk for cleanup ([ADR 0012](../sources/adr-0012-successful-run-may-close-workspace.md)).
+- Removal: the worktree is never removed by force; the branch goes with `git branch -d` under herdr, and under hc after a check of every other branch and remote, then `-D`. If `hc` cannot answer, cleanup fails and removes nothing ([README](../sources/readme.md), [ADR 0011](../sources/adr-0011-the-app-backend.md)).
+
+Related: [Host](host.md), [TUI surfaces](tui-surfaces.md), [Design decisions](../concepts/design-decisions-adrs.md)

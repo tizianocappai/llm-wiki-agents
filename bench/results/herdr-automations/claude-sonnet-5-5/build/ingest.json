@@ -1,31 +1,31 @@
 {
   "step": "ingest",
   "model": "claude-sonnet-5-5",
-  "claude": "2.1.353 (Claude Code)",
+  "claude": "2.1.352 (Claude Code)",
   "date": "2026-12-23",
   "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
   "metrics": {
-    "input_tokens": 1248080,
-    "output_tokens": 36274,
-    "cache_read_tokens": 1165226,
-    "cost_usd": 0.8105865999999999,
-    "turns": 81,
-    "duration_ms": 230788,
-    "permission_denials": 6,
+    "input_tokens": 941458,
+    "output_tokens": 29409,
+    "cache_read_tokens": 858374,
+    "cost_usd": 0.7063240000000001,
+    "turns": 80,
+    "duration_ms": 167933,
+    "permission_denials": 5,
     "is_error": false
   },
   "output": {
-    "duration_api_ms": 218221,
+    "duration_api_ms": 168125,
     "stop_reason": "end_turn",
-    "session_id": "a8ed23c7-3395-45a8-9262-16476f96b44c",
-    "total_cost_usd": 0.8105865999999999,
+    "session_id": "6bca8fac-3737-47be-bfc0-426c166f06cf",
+    "total_cost_usd": 0.7063240000000001,
     "usage": {
-      "input_tokens": 46,
-      "cache_creation_input_tokens": 82808,
-      "cache_read_input_tokens": 1165226,
-      "output_tokens": 36274,
+      "input_tokens": 36,
+      "cache_creation_input_tokens": 81602,
+      "cache_read_input_tokens": 858374,
+      "output_tokens": 29385,
       "output_tokens_details": {
-        "thinking_tokens": 1641
+        "thinking_tokens": 974
       },
       "server_tool_use": {
         "web_search_requests": 0,
@@ -33,19 +33,19 @@
       },
       "service_tier": "standard",
       "cache_creation": {
-        "ephemeral_1h_input_tokens": 82808,
+        "ephemeral_1h_input_tokens": 81602,
         "ephemeral_5m_input_tokens": 0
       },
       "inference_geo": "global",
       "iterations": [
         {
           "input_tokens": 2,
-          "output_tokens": 741,
-          "cache_read_input_tokens": 89315,
-          "cache_creation_input_tokens": 776,
+          "output_tokens": 593,
+          "cache_read_input_tokens": 88284,
+          "cache_creation_input_tokens": 561,
           "cache_creation": {
             "ephemeral_5m_input_tokens": 0,
-            "ephemeral_1h_input_tokens": 776
+            "ephemeral_1h_input_tokens": 561
           },
           "type": "message"
         }
@@ -54,18 +54,34 @@
       "fallback_credit": null
     },
     "modelUsage": {
-      "claude-sonnet-5-5": {
-        "inputTokens": 46,
-        "outputTokens": 36274,
-        "cacheReadInputTokens": 1165226,
-        "cacheCreationInputTokens": 82808,
+      "claude-haiku-5-5": {
+        "inputTokens": 1446,
+        "outputTokens": 24,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
         "webSearchRequests": 0,
-        "costUSD": 0.8105865999999999,
+        "costUSD": 0.0001566,
         "contextWindow": 1000000,
         "maxOutputTokens": 128000,
-        "thinkingTokens": 1641,
+        "thinkingTokens": 0,
         "cacheCreationEphemeral5mInputTokens": 0,
-        "cacheCreationEphemeral1hInputTokens": 82808,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 36,
+        "outputTokens": 29385,
+        "cacheReadInputTokens": 858374,
+        "cacheCreationInputTokens": 81602,
+        "webSearchRequests": 0,
+        "costUSD": 0.7061674,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 974,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 81602,
         "canonicalModel": "claude-sonnet-5-5",
         "provider": "firstParty",
         "costBasis": "list"
@@ -74,44 +90,37 @@
     "permission_denials": [
       {
         "tool_name": "Bash",
-        "tool_use_id": "toolu_01E7wNdoCcVz26kXz7eSfAXc",
+        "tool_use_id": "toolu_014zkVBt4CFU8ET9q5RfxLNR",
         "tool_input": {
-          "command": "cd <work>/build-herdr-automations/knowledge; cat wiki/index.md wiki/overview.md; grep \"^## \\[\" wiki/log.md | tail -5; cat wiki/sources/codebase-dbb3e7d.md; wc -c raw/CONTEXT.md raw/README.md raw/docs/adr/*; git rev-parse HEAD"
+          "command": "cd knowledge && cat AGENTS.md; find . -type f | grep -v '^./raw/' | head -50; find raw -type f"
         }
       },
       {
         "tool_name": "Bash",
-        "tool_use_id": "toolu_012bWJpX8EN4Mdag3oPgid9c",
+        "tool_use_id": "toolu_01RZDiS8P8iLqw1qiCbm4owP",
         "tool_input": {
-          "command": "cd <work>/build-herdr-automations/knowledge && cat wiki/index.md wiki/overview.md; grep \"^## \\[\" wiki/log.md | tail -5; cat wiki/sources/codebase-dbb3e7d.md; wc -c raw/CONTEXT.md raw/README.md raw/docs/adr/*"
+          "command": "cd knowledge/raw/docs/adr && for f in *.md; do echo \"=== $f\"; cat $f; done"
         }
       },
       {
         "tool_name": "Bash",
-        "tool_use_id": "toolu_01UcQQZDrFGF91u2RZ31wv6R",
+        "tool_use_id": "toolu_017aoYgd6TXWAuWzEyNCHGT1",
         "tool_input": {
-          "command": "cd <work>/build-herdr-automations/knowledge/raw/docs/adr && for f in 000[1-9]*.md 001*.md; do echo \"=== $f\"; cat \"$f\"; done"
+          "command": "cd knowledge/raw/docs/adr; cat 0001*.md 0002*.md 0003*.md 0004*.md 0005*.md 0006*.md 0007*.md 0008*.md"
         }
       },
       {
         "tool_name": "Bash",
-        "tool_use_id": "toolu_01HwUKWKYSV1dJmQBusevTCf",
+        "tool_use_id": "toolu_014uneq4TBroczFGsRqxYNXG",
         "tool_input": {
-          "command": "add(){ f=$1; shift; for s in \"$@\"; do perl -0pi -e \"s/(sources:\\n(?:  - .*\\n)+)/\\$1  - $s\\n/\" $f; done; }\nadd entities/config.md readme adr-0003-model-names-are-not-validated adr-0005-partial-config-load adr-0014-a-gate-can-skip-a-run adr-0015-env-key-and-env-prefix-for-hc adr-0012-a-successful-run-may-close-its-workspace adr-0009-a-run-may-share-a-workspace\nadd entities/cleanup.md readme adr-0001-cleanup-is-never-scheduled adr-0011-the-app-backend adr-0012-a-successful-run-may-close-its-workspace context\nadd concepts/run-lifecycle.md context adr-0006-occurrences-are-dropped-not-queued adr-0007-failures-are-announced adr-0012-a-successful-run-may-close-its-workspace adr-0014-a-gate-can-skip-a-run\nadd concepts/host-seam-and-backends.md readme adr-0004-the-host-seam adr-0011-the-app-backend adr-0013-windows-is-community-supported-and-hc-only adr-0015-env-key-and-env-prefix-for-hc\nadd concepts/wall-clock-scheduling.md readme adr-0002-wall-clock-not-timers\nadd entities/daemon.md readme adr-0002-wall-clock-not-timers adr-0010-the-daemon-belongs-to-no-session adr-0011-the-app-backend adr-0007-failures-are-announced\nhead -12 concepts/wall-clock-scheduling.md entities/daemon.md; tail -4 concepts/wall-clock-scheduling.md entities/daemon.md"
+          "command": "cd knowledge/raw/docs/adr; cat 0009*.md 0010*.md 0011*.md 0012*.md 0013*.md 0014*.md 0015*.md"
         }
       },
       {
         "tool_name": "Bash",
-        "tool_use_id": "toolu_01HaoMroQnNuYbsSbhfeTchw",
+        "tool_use_id": "toolu_01P4eaiEBcXBcY3w5feetD3F",
         "tool_input": {
-          "command": "perl /private/tmp/claude-502/s/334032034320/scratchpad/addsrc.pl && cat <work>/build-herdr-automations/knowledge/wiki/concepts/wall-clock-scheduling.md <work>/build-herdr-automations/knowledge/wiki/entities/daemon.md"
-        }
-      },
-      {
-        "tool_name": "Bash",
-        "tool_use_id": "toolu_01LRy2tQmmLZnx3YdH5Y8LAF",
-        "tool_input": {
-          "command": "cat >> <work>/build-herdr-automations/knowledge/wiki/log.md <<'EOF'\n\n## [2026-12-23] ingest | Batch of raw/ (README, CONTEXT, ADRs 0001-0015)\n\nIngested 17 sources one after another: readme, context, adr-0001 \u2026 adr-0015 (each with a page in `wiki/sources/`). Confirmation step treated as given (unattended run). Created concepts workspace-modes, run-gate, failure-notifications, herdr-sessions-and-daemon, scope-boundaries. Updated entities config, daemon, runner, host, cleanup, concepts run-lifecycle, wall-clock-scheduling, host-seam-and-backends, overview and index. Not touched: entities cli-main, schedule, history, pane (no new facts needed beyond the sources already cited; README board keys and `--json` details could still be added). The gate field claim in config is now sourced (was [inferred]). Contradictions recorded: (1) CONTEXT lists workspace modes `worktree`|`root`, README/ADR 0009 add `existing` (workspace-modes, config); (2) ADR 0008 puts `env:` out of scope, ADR 0015 adds it for hc (scope-boundaries); (3) README \"no daemon to install\" vs `service install` in README/ADR 0011 (scope-boundaries). Claims still marked [inferred] in older pages were not re-verified against code.\nEOF\ncd <work>/build-herdr-automations/knowledge && git status --short . | head; ls wiki/sources | wc -l"
+          "command": "printf '\\n## [2026-12-23] ingest | raw/ batch: README, CONTEXT, ADR 0001-0015\\n\\nIngested 17 sources one after another (unattended run, takeaways self-approved): created 17 pages in `sources/` (readme, context-glossary, adr-0001 \u2026 adr-0015). Updated concepts design-decisions-adrs, domain-language-and-run-states, backends-herdr-and-hc and entities config, runner, cleanup, daemon, tui-surfaces, host, plus overview and index. Contradictions recorded: `env:` out of scope in ADR 0008 vs added in ADR 0015; CONTEXT.md workspace modes omit `existing`; `skipped` also covers gate skips; `catch_up_minutes: -1` wording. `raw/` untouched.\\n' >> knowledge/wiki/log.md"
         }
       }
     ],
@@ -144,107 +153,31 @@
     },
     "safety_stops": 0,
     "is_error": false,
-    "num_turns": 81,
+    "num_turns": 80,
     "subtype": "success",
     "api_error_status": null,
-    "result": "I ingested all 17 files under `knowledge/raw/`: `README.md`, `CONTEXT.md` and ADRs 0001\u20130015. I treated the confirmation step as given, as instructed. I didn't re-check any claim against the code. The `[inferred]` claims on older pages are still unverified.\n\n**What changed in `knowledge/wiki/`:**\n- **Sources:** 17 new pages in `sources/`, one per raw file.\n- **New concept pages:**\n  - `workspace-modes`\n  - `run-gate`\n  - `failure-notifications`\n  - `herdr-sessions-and-daemon`\n  - `scope-boundaries`\n- **Updated pages:** `config`, `daemon`, `runner`, `host` and `cleanup` under `entities/`. Under `concepts/`: `run-lifecycle`, `wall-clock-scheduling` and `host-seam-and-backends`. The gate field claim in `config`, previously `[inferred]`, is now sourced.\n- **Overview, index and log:** `overview.md` has a new design-stance section. `index.md` lists every page. `log.md` has one batch `ingest` entry.\n- **Not touched:** `cli-main`, `schedule`, `history` and `pane`. The README's board keys and `--json` details could still go into `pane` and `history`.\n- **Setup:** `knowledge/CLAUDE.md` and the root `CLAUDE.md` pointer line already existed, so I made no setup changes.\n\n**Contradictions recorded under `## Open contradictions` (none resolved):**\n1. `CONTEXT.md` lists the workspace modes as `worktree` and `root`. The README and ADR 0009 add `existing`. This is on the `workspace-modes` and `config` pages.\n2. ADR 0008 puts per-automation `env:` out of scope. ADR 0015 adds it for the hc backend. This is on `scope-boundaries`.\n3. The README says \"no daemon to install\", but the README and ADR 0011 describe `service install` for app users. This is also on `scope-boundaries`.\n\nI couldn't run the perl script that would have added source slugs to page frontmatter in bulk (it needed approval). I made those edits by hand instead.",
-    "ttft_ms": 2523,
+    "result": "I ingested all 17 files under `knowledge/raw/` (`README.md`, `CONTEXT.md` and ADRs 0001\u20130015) into the wiki. I did not run a link check or lint over the new pages.\n\n- **Source pages:** I created 17 pages in `wiki/sources/`, one per file.\n- **Updated pages:**\n  - Concepts: design-decisions-adrs, domain-language-and-run-states, backends-herdr-and-hc.\n  - Entities: config, runner, cleanup, daemon, tui-surfaces, host.\n  - Overview and index, with a log entry for the batch.\n- **Takeaway approval:** I approved my own takeaways rather than waiting, as instructed for this run.\n- **Contradictions:** I recorded these in each page's \"Open contradictions\" section and did not resolve them.\n  - ADR 0008 lists per-automation `env:` as out of scope, but ADR 0015 adds it for `backend: hc` only.\n  - `CONTEXT.md` lists workspace modes `worktree` and `root`, while the README and ADR 0009 add `existing`.\n  - `CONTEXT.md` defines `skipped` as an overlap drop only, but ADR 0014 also records gate skips as `skipped`.\n  - `catch_up_minutes: -1` is worded differently in `CONTEXT.md` (\"only on time\") and the README (\"never\").\n- **Not done:** I did not check any of this against the code.\n- **Left untouched:** `knowledge/raw/` is unchanged, and `knowledge/CLAUDE.md` and the root pointer were already in place, so I didn't touch them.\n- **Shell refusals:** two shell commands were refused, so I read the ADRs with the Read tool and appended the log entry with Edit.",
+    "ttft_ms": 1607,
     "type": "result",
-    "duration_ms": 230788,
-    "uuid": "5ffbab69-81a8-4bf3-8233-0602f03a2a5a",
+    "duration_ms": 167933,
+    "uuid": "108c6e5c-e74e-472e-82c3-094c0dbcac36",
     "tool_calls": {
       "refused": {
-        "read_only": 1,
+        "read_only": 3,
         "sent": 0,
-        "may_change": 5
+        "may_change": 2
       },
       "not_refused": {
-        "read_only": 29,
+        "read_only": 34,
         "sent": 0,
-        "may_change": 45
+        "may_change": 40
       }
     },
-    "ttft_stream_ms": 1930,
-    "time_to_request_ms": 1203,
-    "time_to_request_phases_ms": {
-      "other": 1,
-      "system_prompt": 29,
-      "resume_other": 0,
-      "process_user_input": 1,
-      "input_attachments": 1,
-      "input_hooks": 0,
-      "conversation_append": 0,
-      "tool_pool_refresh": 1,
-      "init_message": 1,
-      "init_frame_send": 0,
-      "engine_pickup": 0,
-      "loop_entry": 1,
-      "message_prep": 0,
-      "model_config_wait": 0,
-      "autocompact": 1,
-      "request_announcements": 1163,
-      "query_setup": 0,
-      "model_gates": 0,
-      "tool_schema_build": 1,
-      "message_normalization": 0,
-      "client_creation": 1,
-      "request_build": 2
-    },
-    "turn_start_resume_kind": "none",
-    "process_turn_index": 0,
-    "time_to_request_loop_lag_ms": 2,
-    "time_to_request_cpu_ms": 95,
-    "time_to_request_major_faults": 0,
-    "input_attachments_detail": {
-      "slowest_producer": "deferred_tools_delta",
-      "slowest_producer_ms": 1,
-      "cpu_ms": 1,
-      "major_faults": 0,
-      "setup_ms": 0,
-      "prompt_producers_ms": 0,
-      "ambient_start_ms": 0,
-      "ambient_wait_ms": 0,
-      "render_ms": 0,
-      "producers": 42,
-      "token_counts": 0
-    },
-    "tool_schema_build_detail": {
-      "betas_ms": 0,
-      "waits_ms": 0,
-      "placement_ms": 0,
-      "render_ms": 1,
-      "after_ms": 0,
-      "other_ms": 0,
-      "tools": 6,
-      "new_schemas": 6
-    },
-    "message_normalization_detail": {
-      "before_ms": 0,
-      "normalize_ms": 0,
-      "images_ms": 0,
-      "post_process_ms": 0,
-      "after_ms": 0,
-      "other_ms": 0,
-      "messages": 10,
-      "wire_messages": 2
-    },
-    "request_build_detail": {
-      "records_ms": 0,
-      "system_ms": 0,
-      "headers_ms": 0,
-      "cache_break_record_ms": 1,
-      "plans_ms": 0,
-      "retry_setup_ms": 0,
-      "sent_build_ms": 0,
-      "record_attempt_ms": 1,
-      "other_ms": 0,
-      "sent_build_safety_context_ms": 0,
-      "sent_build_cache_breakpoints_ms": 0,
-      "sent_build_surrogate_scan_ms": 0
-    },
-    "first_content_frame_ms": 1930,
+    "ttft_stream_ms": 1121,
+    "time_to_request_ms": 176,
+    "first_content_frame_ms": 1122,
     "queued_turn_count": 0,
     "result_index": 0,
-    "credential_expires_at": "2026-12-24T11:31:40.411Z"
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
   }
 }

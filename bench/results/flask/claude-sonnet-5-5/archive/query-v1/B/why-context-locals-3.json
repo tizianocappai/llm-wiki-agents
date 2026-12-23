@@ -1,0 +1,206 @@
+{
+  "id": "why-context-locals",
+  "kind": "decision",
+  "cond": "B",
+  "rep": 3,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.353 (Claude Code)",
+  "date": "2026-12-22",
+  "fixture": "22d924701a6ae2e4cd01e9a15bbaf3946094af65",
+  "metrics": {
+    "input_tokens": 64905,
+    "output_tokens": 1561,
+    "cache_read_tokens": 55203,
+    "cost_usd": 0.05991830000000001,
+    "turns": 6,
+    "duration_ms": 27002,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    false,
+    false,
+    false,
+    false
+  ],
+  "score": 0.0,
+  "answer": "**The wiki does not answer the \"why\" or the trade-offs.** It only describes the mechanism.\n\n## What the wiki covers\nFrom [Contexts and proxies](concepts/contexts-and-proxies.md), citing [Codebase at 22d9247](sources/codebase-22d9247.md):\n- `src/flask/globals.py` holds two `ContextVar`s, `_cv_app` and `_cv_request`. Werkzeug `LocalProxy` objects wrap them.\n- `current_app`, `g` and `app_ctx` are bound to the app context. `request`, `session` and `request_ctx` are bound to the request context.\n- Using a proxy with no active context raises \"Working outside of application context\" or \"Working outside of request context\".\n- The request context is pushed and popped in `wsgi_app` ([Request lifecycle](concepts/request-lifecycle.md)).\n\n## Not in the wiki\n- **[not in wiki]** The design rationale for using proxies instead of explicit arguments.\n- **[not in wiki]** The trade-offs.\n- The wiki also has no source that discusses design decisions. The only source is the code map.\n\n## Background from general knowledge (not from the wiki, unverified against this repo)\n**Why**\n- Passing `request` to every view, helper and template function makes signatures noisy. Code deep in the call stack would need the object threaded through it.\n- A `ContextVar` gives each thread or async task its own value, so concurrent requests don't see each other's data.\n\n**Trade-offs**\n- Hidden dependencies: functions read `request` without declaring it, which makes them harder to reason about and reuse.\n- Testing needs an active context, for example `test_request_context`. Otherwise you get the \"Working outside of\u2026\" errors above.\n- Code that runs outside a request, such as background threads, CLI commands and tasks, must push a context itself.\n- Proxies add some indirection and can confuse type checkers and `isinstance` checks.\n\nI logged this query in `wiki/log.md`. If you want, I can file a synthesis page after you point me to a source with the design rationale. One candidate is the Flask docs on the app and request context, which `wiki ingest` could add to `raw/`. I have not filed anything.",
+  "output": {
+    "duration_api_ms": 11836,
+    "stop_reason": "end_turn",
+    "session_id": "4f91e025-ecbf-4405-aa3d-f2ff5126d2df",
+    "total_cost_usd": 0.05991830000000001,
+    "usage": {
+      "input_tokens": 10,
+      "cache_creation_input_tokens": 9692,
+      "cache_read_input_tokens": 55203,
+      "output_tokens": 1561,
+      "output_tokens_details": {
+        "thinking_tokens": 100
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 9692,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 729,
+          "cache_read_input_tokens": 14657,
+          "cache_creation_input_tokens": 373,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 373
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-sonnet-5-5": {
+        "inputTokens": 10,
+        "outputTokens": 1561,
+        "cacheReadInputTokens": 55203,
+        "cacheCreationInputTokens": 9692,
+        "webSearchRequests": 0,
+        "costUSD": 0.05991830000000001,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 100,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 9692,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 6,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "**The wiki does not answer the \"why\" or the trade-offs.** It only describes the mechanism.\n\n## What the wiki covers\nFrom [Contexts and proxies](concepts/contexts-and-proxies.md), citing [Codebase at 22d9247](sources/codebase-22d9247.md):\n- `src/flask/globals.py` holds two `ContextVar`s, `_cv_app` and `_cv_request`. Werkzeug `LocalProxy` objects wrap them.\n- `current_app`, `g` and `app_ctx` are bound to the app context. `request`, `session` and `request_ctx` are bound to the request context.\n- Using a proxy with no active context raises \"Working outside of application context\" or \"Working outside of request context\".\n- The request context is pushed and popped in `wsgi_app` ([Request lifecycle](concepts/request-lifecycle.md)).\n\n## Not in the wiki\n- **[not in wiki]** The design rationale for using proxies instead of explicit arguments.\n- **[not in wiki]** The trade-offs.\n- The wiki also has no source that discusses design decisions. The only source is the code map.\n\n## Background from general knowledge (not from the wiki, unverified against this repo)\n**Why**\n- Passing `request` to every view, helper and template function makes signatures noisy. Code deep in the call stack would need the object threaded through it.\n- A `ContextVar` gives each thread or async task its own value, so concurrent requests don't see each other's data.\n\n**Trade-offs**\n- Hidden dependencies: functions read `request` without declaring it, which makes them harder to reason about and reuse.\n- Testing needs an active context, for example `test_request_context`. Otherwise you get the \"Working outside of\u2026\" errors above.\n- Code that runs outside a request, such as background threads, CLI commands and tasks, must push a context itself.\n- Proxies add some indirection and can confuse type checkers and `isinstance` checks.\n\nI logged this query in `wiki/log.md`. If you want, I can file a synthesis page after you point me to a source with the design rationale. One candidate is the Flask docs on the app and request context, which `wiki ingest` could add to `raw/`. I have not filed anything.",
+    "ttft_ms": 7238,
+    "type": "result",
+    "duration_ms": 27002,
+    "uuid": "d364696e-2765-4b6d-8854-3fb1d92ba069",
+    "ttft_stream_ms": 6781,
+    "time_to_request_ms": 6221,
+    "time_to_request_phases_ms": {
+      "other": 1,
+      "system_prompt": 37,
+      "resume_other": 0,
+      "process_user_input": 0,
+      "input_attachments": 1,
+      "input_hooks": 1,
+      "conversation_append": 0,
+      "tool_pool_refresh": 0,
+      "init_message": 0,
+      "init_frame_send": 1,
+      "engine_pickup": 0,
+      "loop_entry": 0,
+      "message_prep": 1,
+      "model_config_wait": 0,
+      "autocompact": 0,
+      "request_announcements": 6175,
+      "query_setup": 0,
+      "model_gates": 0,
+      "tool_schema_build": 1,
+      "message_normalization": 1,
+      "client_creation": 0,
+      "request_build": 2
+    },
+    "turn_start_resume_kind": "none",
+    "process_turn_index": 0,
+    "time_to_request_loop_lag_ms": 9,
+    "time_to_request_cpu_ms": 132,
+    "time_to_request_major_faults": 1,
+    "input_attachments_detail": {
+      "slowest_producer": "deferred_tools_delta",
+      "slowest_producer_ms": 0,
+      "cpu_ms": 1,
+      "major_faults": 0,
+      "setup_ms": 0,
+      "prompt_producers_ms": 0,
+      "ambient_start_ms": 0,
+      "ambient_wait_ms": 0,
+      "render_ms": 0,
+      "producers": 42,
+      "token_counts": 0
+    },
+    "tool_schema_build_detail": {
+      "betas_ms": 0,
+      "waits_ms": 0,
+      "placement_ms": 0,
+      "render_ms": 1,
+      "after_ms": 0,
+      "other_ms": 0,
+      "tools": 6,
+      "new_schemas": 6
+    },
+    "message_normalization_detail": {
+      "before_ms": 0,
+      "normalize_ms": 0,
+      "images_ms": 0,
+      "post_process_ms": 0,
+      "after_ms": 0,
+      "other_ms": 1,
+      "messages": 10,
+      "wire_messages": 2
+    },
+    "request_build_detail": {
+      "records_ms": 0,
+      "system_ms": 0,
+      "headers_ms": 0,
+      "cache_break_record_ms": 1,
+      "plans_ms": 0,
+      "retry_setup_ms": 0,
+      "sent_build_ms": 0,
+      "record_attempt_ms": 0,
+      "other_ms": 1,
+      "sent_build_safety_context_ms": 0,
+      "sent_build_cache_breakpoints_ms": 0,
+      "sent_build_surrogate_scan_ms": 0
+    },
+    "first_content_frame_ms": 6782,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2026-12-24T11:31:40.411Z"
+  }
+}

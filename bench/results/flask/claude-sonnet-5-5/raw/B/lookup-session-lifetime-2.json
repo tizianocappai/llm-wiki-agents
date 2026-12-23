@@ -4,17 +4,17 @@
   "cond": "B",
   "rep": 2,
   "model": "claude-sonnet-5-5",
-  "claude": "2.1.353 (Claude Code)",
-  "date": "2026-12-22",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
   "fixture": "22d924701a6ae2e4cd01e9a15bbaf3946094af65",
   "metrics": {
-    "input_tokens": 131781,
-    "output_tokens": 2159,
-    "cache_read_tokens": 119873,
-    "cost_usd": 0.08117330000000002,
-    "turns": 11,
-    "duration_ms": 28883,
-    "permission_denials": 2,
+    "input_tokens": 40608,
+    "output_tokens": 1204,
+    "cache_read_tokens": 28977,
+    "cost_usd": 0.054476100000000006,
+    "turns": 5,
+    "duration_ms": 11137,
+    "permission_denials": 0,
     "is_error": false
   },
   "facts_hit": [
@@ -22,19 +22,19 @@
     true
   ],
   "score": 1.0,
-  "answer": "**Short answer:** the default is `timedelta(days=31)`, set in `src/flask/app.py` at line 185. This comes from the code, not the wiki.\n\n**[not in wiki]:** the wiki doesn't cover this key. The [Config](wiki/entities/config.md) and [Sessions](wiki/entities/sessions.md) pages never mention `PERMANENT_SESSION_LIFETIME` or the default config values.\n\n**From the code (grep, not the wiki):**\n- `src/flask/app.py:185` has `\"PERMANENT_SESSION_LIFETIME\": timedelta(days=31)` in the `Flask` default config.\n- `src/flask/sansio/app.py:223-226` has a `ConfigAttribute` for the key. Its comment says it defaults to the same 31 days. I haven't read that code in full.\n\nI added a log entry for this query. I haven't filed a synthesis page. If you'd like one, say so. It would add the default config values to the Config page, with the code citation and `verified_at`.",
+  "answer": "**Default:** `PERMANENT_SESSION_LIFETIME` is **31 days**. It is set in `Flask.default_config` at `src/flask/app.py:178`. The wiki's [Config page](knowledge/wiki/entities/config.md) says so, citing the [codebase snapshot](knowledge/wiki/sources/codebase-22d9247.md). That page was verified against commit 22d9247, which is the current HEAD.\n\nI didn't open `app.py` to check the line. The wiki covers the whole question, so there is nothing marked \"[not in wiki]\". The [Sessions page](knowledge/wiki/entities/sessions.md) also mentions the key. I didn't read it, because the Config page already answers the question.\n\nThis was a read-only query, so I wrote nothing. I can file the answer as a synthesis in `wiki/syntheses/` if you want. I think it's too small to be worth keeping.",
   "output": {
-    "duration_api_ms": 16306,
+    "duration_api_ms": 9085,
     "stop_reason": "end_turn",
-    "session_id": "12266ab2-d082-4263-90e2-ba3df6093ae7",
-    "total_cost_usd": 0.08117330000000002,
+    "session_id": "9cceb541-82cb-426e-8bd9-b0d60f8fcc98",
+    "total_cost_usd": 0.054476100000000006,
     "usage": {
-      "input_tokens": 18,
-      "cache_creation_input_tokens": 11890,
-      "cache_read_input_tokens": 119873,
-      "output_tokens": 2159,
+      "input_tokens": 8,
+      "cache_creation_input_tokens": 10384,
+      "cache_read_input_tokens": 28977,
+      "output_tokens": 979,
       "output_tokens_details": {
-        "thinking_tokens": 201
+        "thinking_tokens": 0
       },
       "server_tool_use": {
         "web_search_requests": 0,
@@ -42,19 +42,19 @@
       },
       "service_tier": "standard",
       "cache_creation": {
-        "ephemeral_1h_input_tokens": 11890,
+        "ephemeral_1h_input_tokens": 10384,
         "ephemeral_5m_input_tokens": 0
       },
       "inference_geo": "global",
       "iterations": [
         {
           "input_tokens": 2,
-          "output_tokens": 340,
-          "cache_read_input_tokens": 16745,
-          "cache_creation_input_tokens": 483,
+          "output_tokens": 303,
+          "cache_read_input_tokens": 14339,
+          "cache_creation_input_tokens": 1383,
           "cache_creation": {
             "ephemeral_5m_input_tokens": 0,
-            "ephemeral_1h_input_tokens": 483
+            "ephemeral_1h_input_tokens": 1383
           },
           "type": "message"
         }
@@ -63,39 +63,40 @@
       "fallback_credit": null
     },
     "modelUsage": {
-      "claude-sonnet-5-5": {
-        "inputTokens": 18,
-        "outputTokens": 2159,
-        "cacheReadInputTokens": 119873,
-        "cacheCreationInputTokens": 11890,
+      "claude-haiku-5-5": {
+        "inputTokens": 1239,
+        "outputTokens": 225,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
         "webSearchRequests": 0,
-        "costUSD": 0.08117330000000002,
+        "costUSD": 0.0002364,
         "contextWindow": 1000000,
         "maxOutputTokens": 128000,
-        "thinkingTokens": 201,
+        "thinkingTokens": 194,
         "cacheCreationEphemeral5mInputTokens": 0,
-        "cacheCreationEphemeral1hInputTokens": 11890,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 8,
+        "outputTokens": 979,
+        "cacheReadInputTokens": 28977,
+        "cacheCreationInputTokens": 10384,
+        "webSearchRequests": 0,
+        "costUSD": 0.0542397,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 10384,
         "canonicalModel": "claude-sonnet-5-5",
         "provider": "firstParty",
         "costBasis": "list"
       }
     },
-    "permission_denials": [
-      {
-        "tool_name": "Bash",
-        "tool_use_id": "toolu_01MYZeFRpD7J17NTuwVZK1Qa",
-        "tool_input": {
-          "command": "cd .. && grep -rn \"PERMANENT_SESSION_LIFETIME\" src | head"
-        }
-      },
-      {
-        "tool_name": "Bash",
-        "tool_use_id": "toolu_01NYah6pZxC1JBZue4yqKUCH",
-        "tool_input": {
-          "command": "printf '\\n## [2026-12-22] query | Default of PERMANENT_SESSION_LIFETIME\\n\\nWiki does not cover the key (config.md and sessions.md do not mention it). Answered from code: default `timedelta(days=31)` in `src/flask/app.py:185`. No page filed.\\n' >> <work>/runs/B/lookup-session-lifetime-2/knowledge/wiki/log.md"
-        }
-      }
-    ],
+    "permission_denials": [],
     "terminal_reason": "completed",
     "fast_mode_state": "off",
     "fast_mode_disabled_reason": "sdk_opt_in_required",
@@ -125,107 +126,19 @@
     },
     "safety_stops": 0,
     "is_error": false,
-    "num_turns": 11,
+    "num_turns": 5,
     "subtype": "success",
     "api_error_status": null,
-    "result": "**Short answer:** the default is `timedelta(days=31)`, set in `src/flask/app.py` at line 185. This comes from the code, not the wiki.\n\n**[not in wiki]:** the wiki doesn't cover this key. The [Config](wiki/entities/config.md) and [Sessions](wiki/entities/sessions.md) pages never mention `PERMANENT_SESSION_LIFETIME` or the default config values.\n\n**From the code (grep, not the wiki):**\n- `src/flask/app.py:185` has `\"PERMANENT_SESSION_LIFETIME\": timedelta(days=31)` in the `Flask` default config.\n- `src/flask/sansio/app.py:223-226` has a `ConfigAttribute` for the key. Its comment says it defaults to the same 31 days. I haven't read that code in full.\n\nI added a log entry for this query. I haven't filed a synthesis page. If you'd like one, say so. It would add the default config values to the Config page, with the code citation and `verified_at`.",
-    "ttft_ms": 5355,
+    "result": "**Default:** `PERMANENT_SESSION_LIFETIME` is **31 days**. It is set in `Flask.default_config` at `src/flask/app.py:178`. The wiki's [Config page](knowledge/wiki/entities/config.md) says so, citing the [codebase snapshot](knowledge/wiki/sources/codebase-22d9247.md). That page was verified against commit 22d9247, which is the current HEAD.\n\nI didn't open `app.py` to check the line. The wiki covers the whole question, so there is nothing marked \"[not in wiki]\". The [Sessions page](knowledge/wiki/entities/sessions.md) also mentions the key. I didn't read it, because the Config page already answers the question.\n\nThis was a read-only query, so I wrote nothing. I can file the answer as a synthesis in `wiki/syntheses/` if you want. I think it's too small to be worth keeping.",
+    "ttft_ms": 4895,
     "type": "result",
-    "duration_ms": 28883,
-    "uuid": "48102c2b-545c-4a2e-89c5-e11cb41db5e4",
-    "tool_calls": {
-      "refused": {
-        "read_only": 1,
-        "sent": 0,
-        "may_change": 1
-      },
-      "not_refused": {
-        "read_only": 7,
-        "sent": 0,
-        "may_change": 1
-      }
-    },
-    "ttft_stream_ms": 4900,
-    "time_to_request_ms": 4373,
-    "time_to_request_phases_ms": {
-      "other": 1,
-      "system_prompt": 32,
-      "resume_other": 0,
-      "process_user_input": 0,
-      "input_attachments": 2,
-      "input_hooks": 0,
-      "conversation_append": 0,
-      "tool_pool_refresh": 0,
-      "init_message": 1,
-      "init_frame_send": 0,
-      "engine_pickup": 0,
-      "loop_entry": 1,
-      "message_prep": 0,
-      "model_config_wait": 0,
-      "autocompact": 0,
-      "request_announcements": 4333,
-      "query_setup": 0,
-      "model_gates": 0,
-      "tool_schema_build": 1,
-      "message_normalization": 0,
-      "client_creation": 1,
-      "request_build": 1
-    },
-    "turn_start_resume_kind": "none",
-    "process_turn_index": 0,
-    "time_to_request_loop_lag_ms": 3,
-    "time_to_request_cpu_ms": 105,
-    "time_to_request_major_faults": 0,
-    "input_attachments_detail": {
-      "slowest_producer": "deferred_tools_delta",
-      "slowest_producer_ms": 0,
-      "cpu_ms": 1,
-      "major_faults": 0,
-      "setup_ms": 0,
-      "prompt_producers_ms": 0,
-      "ambient_start_ms": 0,
-      "ambient_wait_ms": 0,
-      "render_ms": 0,
-      "producers": 42,
-      "token_counts": 0
-    },
-    "tool_schema_build_detail": {
-      "betas_ms": 0,
-      "waits_ms": 0,
-      "placement_ms": 0,
-      "render_ms": 1,
-      "after_ms": 0,
-      "other_ms": 0,
-      "tools": 6,
-      "new_schemas": 6
-    },
-    "message_normalization_detail": {
-      "before_ms": 0,
-      "normalize_ms": 0,
-      "images_ms": 0,
-      "post_process_ms": 0,
-      "after_ms": 0,
-      "other_ms": 0,
-      "messages": 10,
-      "wire_messages": 2
-    },
-    "request_build_detail": {
-      "records_ms": 0,
-      "system_ms": 0,
-      "headers_ms": 0,
-      "cache_break_record_ms": 1,
-      "plans_ms": 0,
-      "retry_setup_ms": 0,
-      "sent_build_ms": 0,
-      "record_attempt_ms": 0,
-      "other_ms": 0,
-      "sent_build_safety_context_ms": 0,
-      "sent_build_cache_breakpoints_ms": 0,
-      "sent_build_surrogate_scan_ms": 0
-    },
-    "first_content_frame_ms": 4900,
+    "duration_ms": 11137,
+    "uuid": "066f8ea9-5152-4086-b22a-8744fb080052",
+    "ttft_stream_ms": 4345,
+    "time_to_request_ms": 3473,
+    "first_content_frame_ms": 4345,
     "queued_turn_count": 0,
     "result_index": 0,
-    "credential_expires_at": "2026-12-24T11:31:40.411Z"
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
   }
 }

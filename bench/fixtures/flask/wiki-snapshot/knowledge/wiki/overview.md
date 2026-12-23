@@ -1,7 +1,7 @@
 ---
 type: overview
 sources: [codebase-22d9247]
-updated: 2026-12-22
+updated: 2026-12-23
 code_paths:
   - src/flask
   - pyproject.toml
@@ -10,33 +10,16 @@ verified_at: 22d924701a6ae2e4cd01e9a15bbaf3946094af65
 
 # Overview
 
-Flask 3.1.3 is a lightweight WSGI web application framework from Pallets, built on Werkzeug and Jinja. Its README says it "doesn't enforce any dependencies or project layout" ([source](sources/codebase-22d9247.md)).
+Flask 3.1.3 is a WSGI micro web framework ("A simple framework for building complex web applications", BSD-3-Clause, Python >=3.9) maintained by Pallets ([source](sources/codebase-22d9247.md)). It is a thin layer over Werkzeug (routing, request/response), Jinja2 (templates), Click (CLI), itsdangerous (signed sessions) and blinker (signals) — see [Packaging and dependencies](concepts/packaging-and-dependencies.md).
 
-## Map of the package (`src/flask/`)
+Architecture in one paragraph: `Scaffold` (shared decorators) is subclassed by the sansio `App` and `Blueprint`; `flask.Flask` extends `App` with the WSGI machinery, and `flask.Blueprint` extends the sansio one. Each request runs through `Flask.wsgi_app`, which pushes a request context and app context exposed as proxies (`request`, `session`, `current_app`, `g`).
 
-| Area | Page |
-|---|---|
-| Application object, WSGI entry | [Flask application](entities/flask-app.md) |
-| Shared base of app and blueprint | [Scaffold](entities/scaffold.md) |
-| Modular route groups | [Blueprint](entities/blueprint.md) |
-| `flask` command | [CLI](entities/flask-cli.md) |
-| Configuration | [Config](entities/config.md) |
-| Cookie sessions | [Sessions](entities/sessions.md) |
-| JSON | [JSON provider](entities/json-provider.md) |
-| Request/Response classes | [Request and Response](entities/request-response.md) |
-| Jinja integration | [Templating](entities/templating.md) |
-| Class-based views | [Views](entities/views.md) |
-| Test client and CLI runner | [Testing utilities](entities/testing-utilities.md) |
+Map:
 
-Cross-cutting concepts: [Request lifecycle](concepts/request-lifecycle.md), [Contexts and proxies](concepts/contexts-and-proxies.md), [Sansio split](concepts/sansio-split.md).
+- Core: [Flask application](entities/flask-app.md), [Scaffold and sansio layer](entities/scaffold-sansio.md), [Blueprints](entities/blueprints.md)
+- Runtime: [Request lifecycle](concepts/request-lifecycle.md), [Contexts and proxies](concepts/contexts-and-proxies.md), [Signals](concepts/signals.md)
+- Services: [Config](entities/config.md), [Sessions](entities/sessions.md), [JSON provider and tags](entities/json-provider-and-tags.md), [Templating](entities/templating.md), [CLI](entities/cli.md)
 
-## Repository facts
+Not yet covered: `views.py` (View, MethodView), `helpers.py` (url_for, flash, send_file, abort, redirect), `testing.py` (FlaskClient, FlaskCliRunner), `debughelpers.py`, `logging.py`, `wrappers.py` (Request, Response), plus docs/ and examples/.
 
-- Python >=3.9; runtime dependencies: blinker, click, itsdangerous, jinja2, markupsafe, werkzeug ([source](sources/codebase-22d9247.md)).
-- Entry points: the `flask` console script (`flask.cli:main`) and the WSGI callable `Flask.__call__` ([source](sources/codebase-22d9247.md)).
-- Signals (blinker) are defined in `src/flask/signals.py`: template_rendered, before_render_template, request_started, request_finished, request_tearing_down, got_request_exception, appcontext_tearing_down, appcontext_pushed, appcontext_popped, message_flashed ([source](sources/codebase-22d9247.md)).
-- Surrounding material: Sphinx docs in `docs/`, example apps in `examples/` (tutorial, javascript, celery), pytest suite in `tests/`, CI in `.github/workflows/`. No ADRs exist.
-
-## Not yet covered
-
-`helpers.py` (url_for, redirect, abort, flash, send_file, ...), `logging.py`, `debughelpers.py`, `typing.py`, docs content, tests, examples, CI.
+Related: [Flask application](entities/flask-app.md) · [Request lifecycle](concepts/request-lifecycle.md) · [Packaging and dependencies](concepts/packaging-and-dependencies.md)

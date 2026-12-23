@@ -1,0 +1,226 @@
+{
+  "id": "why-context-locals",
+  "kind": "decision",
+  "cond": "B",
+  "rep": 1,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.353 (Claude Code)",
+  "date": "2026-12-22",
+  "fixture": "22d924701a6ae2e4cd01e9a15bbaf3946094af65",
+  "metrics": {
+    "input_tokens": 82119,
+    "output_tokens": 1817,
+    "cache_read_tokens": 71391,
+    "cost_usd": 0.0681971,
+    "turns": 8,
+    "duration_ms": 31053,
+    "permission_denials": 1,
+    "is_error": false
+  },
+  "facts_hit": [
+    false,
+    false,
+    false,
+    false
+  ],
+  "score": 0.0,
+  "answer": "The wiki covers how Flask does this, but it doesn't say why Flask does it or what the trade-offs are.\n\n**What the wiki covers** ([Contexts and proxies](knowledge/wiki/concepts/contexts-and-proxies.md), from [codebase-22d9247](knowledge/wiki/sources/codebase-22d9247.md)):\n- `src/flask/globals.py` defines two `ContextVar`s, `_cv_app` and `_cv_request`. Werkzeug `LocalProxy` objects wrap them.\n- `current_app` and `g` are bound to the app context. `request` and `session` are bound to the request context.\n- Using a proxy with no active context raises \"Working outside of application context\" or \"Working outside of request context\".\n- `wsgi_app` pushes and pops the `RequestContext` for each request ([Request lifecycle](knowledge/wiki/concepts/request-lifecycle.md)).\n- This is only inferred and not verified: pushing a request context also pushes an app context if none is active.\n\n**Not in the wiki:**\n- [not in wiki] Why Flask chose this design instead of passing `request` to views explicitly.\n- [not in wiki] The trade-offs. No page covers testing, implicit coupling, or how this behaves with threads and async.\n\nFrom general knowledge, not from the wiki, so treat it as unverified:\n- **Benefits:** view signatures stay short, and helpers and extensions can reach `request` or `current_app` without it being threaded through every call. Each thread or task still sees its own request.\n- **Costs:** dependencies are hidden, so a function's signature doesn't show that it needs a request. Code fails at runtime if no context is active, and tests must push a context first. Work handed to other threads or background jobs doesn't inherit the context.\n\nI appended a query entry to `knowledge/wiki/log.md`. I didn't file a synthesis, since the answer would mostly be unsourced.\n\nTo fill the gap, you could ingest Flask's design docs, such as the \"The Request Context\" and \"Design Decisions\" pages. After that I can write a sourced synthesis page.",
+  "output": {
+    "duration_api_ms": 14283,
+    "stop_reason": "end_turn",
+    "session_id": "12511cc5-bb9e-4e27-9da2-ae04dca4478c",
+    "total_cost_usd": 0.0681971,
+    "usage": {
+      "input_tokens": 12,
+      "cache_creation_input_tokens": 10716,
+      "cache_read_input_tokens": 71391,
+      "output_tokens": 1817,
+      "output_tokens_details": {
+        "thinking_tokens": 80
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 10716,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 698,
+          "cache_read_input_tokens": 15750,
+          "cache_creation_input_tokens": 304,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 304
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-sonnet-5-5": {
+        "inputTokens": 12,
+        "outputTokens": 1817,
+        "cacheReadInputTokens": 71391,
+        "cacheCreationInputTokens": 10716,
+        "webSearchRequests": 0,
+        "costUSD": 0.0681971,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 80,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 10716,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_01Nvcg3Yi5HFiMausNCtYZkJ",
+        "tool_input": {
+          "command": "cd <work>/runs/B/why-context-locals-1/knowledge && grep \"^## \\[\" wiki/log.md | tail -5; ls wiki/*"
+        }
+      }
+    ],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 8,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "The wiki covers how Flask does this, but it doesn't say why Flask does it or what the trade-offs are.\n\n**What the wiki covers** ([Contexts and proxies](knowledge/wiki/concepts/contexts-and-proxies.md), from [codebase-22d9247](knowledge/wiki/sources/codebase-22d9247.md)):\n- `src/flask/globals.py` defines two `ContextVar`s, `_cv_app` and `_cv_request`. Werkzeug `LocalProxy` objects wrap them.\n- `current_app` and `g` are bound to the app context. `request` and `session` are bound to the request context.\n- Using a proxy with no active context raises \"Working outside of application context\" or \"Working outside of request context\".\n- `wsgi_app` pushes and pops the `RequestContext` for each request ([Request lifecycle](knowledge/wiki/concepts/request-lifecycle.md)).\n- This is only inferred and not verified: pushing a request context also pushes an app context if none is active.\n\n**Not in the wiki:**\n- [not in wiki] Why Flask chose this design instead of passing `request` to views explicitly.\n- [not in wiki] The trade-offs. No page covers testing, implicit coupling, or how this behaves with threads and async.\n\nFrom general knowledge, not from the wiki, so treat it as unverified:\n- **Benefits:** view signatures stay short, and helpers and extensions can reach `request` or `current_app` without it being threaded through every call. Each thread or task still sees its own request.\n- **Costs:** dependencies are hidden, so a function's signature doesn't show that it needs a request. Code fails at runtime if no context is active, and tests must push a context first. Work handed to other threads or background jobs doesn't inherit the context.\n\nI appended a query entry to `knowledge/wiki/log.md`. I didn't file a synthesis, since the answer would mostly be unsourced.\n\nTo fill the gap, you could ingest Flask's design docs, such as the \"The Request Context\" and \"Design Decisions\" pages. After that I can write a sourced synthesis page.",
+    "ttft_ms": 6789,
+    "type": "result",
+    "duration_ms": 31053,
+    "uuid": "c8fd41b0-4705-41f2-870d-c5e5baf1f1ae",
+    "tool_calls": {
+      "refused": {
+        "read_only": 1,
+        "sent": 0,
+        "may_change": 0
+      },
+      "not_refused": {
+        "read_only": 5,
+        "sent": 0,
+        "may_change": 1
+      }
+    },
+    "ttft_stream_ms": 6322,
+    "time_to_request_ms": 5598,
+    "time_to_request_phases_ms": {
+      "other": 1,
+      "system_prompt": 61,
+      "resume_other": 0,
+      "process_user_input": 1,
+      "input_attachments": 1,
+      "input_hooks": 0,
+      "conversation_append": 0,
+      "tool_pool_refresh": 1,
+      "init_message": 0,
+      "init_frame_send": 1,
+      "engine_pickup": 0,
+      "loop_entry": 0,
+      "message_prep": 0,
+      "model_config_wait": 1,
+      "autocompact": 0,
+      "request_announcements": 5527,
+      "query_setup": 1,
+      "model_gates": 0,
+      "tool_schema_build": 1,
+      "message_normalization": 0,
+      "client_creation": 1,
+      "request_build": 1
+    },
+    "turn_start_resume_kind": "none",
+    "process_turn_index": 0,
+    "time_to_request_loop_lag_ms": 4,
+    "time_to_request_cpu_ms": 107,
+    "time_to_request_major_faults": 1,
+    "input_attachments_detail": {
+      "slowest_producer": "deferred_tools_delta",
+      "slowest_producer_ms": 0,
+      "cpu_ms": 1,
+      "major_faults": 0,
+      "setup_ms": 0,
+      "prompt_producers_ms": 0,
+      "ambient_start_ms": 0,
+      "ambient_wait_ms": 0,
+      "render_ms": 0,
+      "producers": 42,
+      "token_counts": 0
+    },
+    "tool_schema_build_detail": {
+      "betas_ms": 0,
+      "waits_ms": 0,
+      "placement_ms": 0,
+      "render_ms": 1,
+      "after_ms": 0,
+      "other_ms": 0,
+      "tools": 6,
+      "new_schemas": 6
+    },
+    "message_normalization_detail": {
+      "before_ms": 0,
+      "normalize_ms": 0,
+      "images_ms": 0,
+      "post_process_ms": 0,
+      "after_ms": 0,
+      "other_ms": 0,
+      "messages": 10,
+      "wire_messages": 2
+    },
+    "request_build_detail": {
+      "records_ms": 0,
+      "system_ms": 0,
+      "headers_ms": 0,
+      "cache_break_record_ms": 1,
+      "plans_ms": 0,
+      "retry_setup_ms": 0,
+      "sent_build_ms": 0,
+      "record_attempt_ms": 0,
+      "other_ms": 0,
+      "sent_build_safety_context_ms": 0,
+      "sent_build_cache_breakpoints_ms": 0,
+      "sent_build_surrogate_scan_ms": 0
+    },
+    "first_content_frame_ms": 6322,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2026-12-24T11:31:40.411Z"
+  }
+}

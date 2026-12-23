@@ -1,30 +1,35 @@
 ---
 type: entity
-sources:
-  - codebase-dbb3e7d
-  - adr-0004-the-host-seam
-  - adr-0009-a-run-may-share-a-workspace
-  - adr-0011-the-app-backend
-  - adr-0015-env-key-and-env-prefix-for-hc
+sources: [codebase-dbb3e7d, adr-0004-the-host-seam, adr-0009-run-may-share-workspace, adr-0010-daemon-belongs-to-no-session, adr-0012-successful-run-may-close-workspace, adr-0015-env-for-hc]
 updated: 2026-12-23
-code_paths:
-  - internal/host
-  - internal/herdr
-  - internal/hc
-  - internal/hostpath
+code_paths: [internal/host/, internal/herdr/, internal/hc/, internal/hostpath/]
 verified_at: dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977
 ---
-# host (and the Herdr clients)
 
-`internal/host` is the two-method seam between a run and the machine: provision a place, then do the work (ADR 0004). Files: `host.go`, `agent.go` (agent work), `workflow.go` (hwf delegation), `hc.go` (herdr-core implementation), `select.go`, `ops.go` ([source](../sources/codebase-dbb3e7d.md)). In `select.go`, `Resolve` settles `auto` to hc when `hc.Available()`, else the herdr TUI server; `For` returns the matching Host.
+# Host seam and its clients
 
-Clients: `internal/herdr` (thin client over the `herdr` CLI), `internal/hc` (thin client over herdr-core's CLI, the desktop app's backend). `internal/hostpath` finds the herdr binary, config dir, state dir and plugin checkout: Herdr env var first, then asking the herdr CLI, then Herdr's default layout.
+## `internal/host`
 
-Documented rules:
+The seam between a run and the machine it happens on (ADR 0004). `Host` has `Provision(a) Session`, `Do(session, a, timeout)` and `Close(session, a)`; `Session` = `WorkspaceID`, `PaneID`, `HerdrSession` ([source](../sources/codebase-dbb3e7d.md)). `ErrCancelled` marks a workspace closed mid-run.
 
-- The production adapter embeds `herdr.Client`; what remains is `LookPath` (is `hwf` installed) and `HasCode`. `herdr.Focus` and `herdr.ErrGone` are outside the seam ([source](../sources/adr-0004-the-host-seam.md)).
-- The hc host provisions like the app's "New worktree…": `git worktree add` into `~/.herdr/worktrees/<repo>/<slug(branch)>`, then `hc run --bg --keep --no-parent` with `herdr.space`, `herdr.tab` and `automation` labels; the label is the overlap guard ([source](../sources/adr-0011-the-app-backend.md)).
-- In `existing` mode agent names carry the pane ID, case-marked because pane IDs are case-sensitive and agent names are not ([source](../sources/adr-0009-a-run-may-share-a-workspace.md)).
-- With `env:` the hc host runs `env -- K=V … agent …`, keys sorted, `$PATH` replaced once by the scheduler's PATH ([source](../sources/adr-0015-env-key-and-env-prefix-for-hc.md)).
+- **herdr host** (`New()`, `host.go`): `worktree` mode creates branch `auto/<slug(name)>-<YYYYMMDD-HHMM>`; `root` creates a workspace on the repo; `existing` adds a tab to `workspace_id`. Workspace label `auto: <name>`. Agent names are slugged to at most 32 chars; in `existing` mode the pane ID prefixes the name so open tabs do not collide. Default timings: pane ready 2 min, wait slice 30 s, status poll 2 s, prompt settle 20 s (last attempt 30 s), workflow poll 5 s. `Close` leaves a workspace whose agent is `blocked`.
+- **Work adapters:** `agentWork` (an agent takes the prompt) and `hwfWork` (`hwf run <name>`, from `workflow:`); both answer "did it work?".
+- **hc host** (`hc.go`, ADR 0011): mirrors the app's "New worktree…": `git worktree add` into `~/.herdr/worktrees/<repo folder>/<branch with slashes as dashes>`, same `auto/…` branch naming; `env:` becomes an `env -- K=V … agent` prefix with `$PATH` replaced by the scheduler's PATH.
+- **Selection** (`select.go`): `Resolve(backend)` and `For(backend)`; see [backends](../concepts/backends-herdr-and-hc.md).
 
-See [host seam and backends](../concepts/host-seam-and-backends.md).
+## `internal/herdr`, `internal/hc`
+
+Thin clients over the `herdr` CLI (`Client` methods: WorktreeCreate, WorkspaceCreate, TabCreate, AgentStart/Submit/Status/Wait, WorkspaceClose, Focus, NotificationShow, RunningSessions…) and over herdr-core's `hc` CLI. Everything goes through the CLI; no private hooks (README).
+
+## `internal/hostpath`
+
+"Where is it": `Bin()` (HERDR_BIN_PATH if the file is usable, else `herdr`), `HCBin()` (HC_BIN, PATH, `~/.local/bin/hc`, on Windows also `herdr-core`), `ConfigDir()` (HERDR_PLUGIN_CONFIG_DIR, else `herdr plugin config-dir dnzzl.automations`, else `~/.config/herdr/plugins/config/dnzzl.automations`), `StateDir()` (HERDR_PLUGIN_STATE_DIR, else `~/.local/state/herdr/plugins/dnzzl.automations`), `Root()`, `InstalledBinary()`.
+
+## Rationale from the docs
+
+- Why the seam exists: sequencing bugs in the old `runner.Run` could not be pinned by tests; adding a herdr call means touching `ops`, the production adapter and the fake (deliberate friction); `herdr.Focus` and `herdr.ErrGone` stay outside it ([ADR 0004](../sources/adr-0004-the-host-seam.md)).
+- `existing` mode: fresh tab per run, agent name carries the case-marked pane ID (pane IDs are case-sensitive, agent names are not); no create-if-missing ([ADR 0009](../sources/adr-0009-run-may-share-workspace.md)).
+- Close: herdr `workspace close <id>`; hc `hc kill` then `hc rm`; a killed hc terminal reads as cancelled ([ADR 0012](../sources/adr-0012-successful-run-may-close-workspace.md)).
+- `env:` under hc is `env -- K=V … agent …`, keys sorted ([ADR 0015](../sources/adr-0015-env-for-hc.md)). `session:` is passed as `--session <name>` on herdr ([ADR 0010](../sources/adr-0010-daemon-belongs-to-no-session.md)).
+
+Related: [Runner](runner.md), [Backends](../concepts/backends-herdr-and-hc.md), [Cleanup](cleanup.md), [Config](config.md)

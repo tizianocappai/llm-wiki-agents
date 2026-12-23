@@ -1,0 +1,206 @@
+{
+  "id": "why-explicit-app",
+  "kind": "decision",
+  "cond": "B",
+  "rep": 3,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.353 (Claude Code)",
+  "date": "2026-12-22",
+  "fixture": "22d924701a6ae2e4cd01e9a15bbaf3946094af65",
+  "metrics": {
+    "input_tokens": 87367,
+    "output_tokens": 1911,
+    "cache_read_tokens": 74851,
+    "cost_usd": 0.07663510000000001,
+    "turns": 9,
+    "duration_ms": 28645,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    false,
+    true,
+    true,
+    true
+  ],
+  "score": 0.75,
+  "answer": "The wiki doesn't record why Flask requires an explicit application object. It has no design-rationale page, and a grep for \"explicit\", \"implicit\" and \"design\" found nothing relevant.\n\n**What the wiki does cover**\n- `Flask` is an ordinary class, the central object and the WSGI application. It is the callable that servers invoke, via `__call__` delegating to `wsgi_app` ([Flask application](wiki/entities/flask-app.md)).\n- Because the app is an instance, middleware can wrap it: `app.wsgi_app = MyMiddleware(app.wsgi_app)` ([Flask application](wiki/entities/flask-app.md)).\n- Flask does provide global-looking names, but they are not a global app. `current_app`, `g`, `request` and `session` are `LocalProxy` objects over `ContextVar`s. They resolve to the real app only while an app or request context is active, and otherwise raise \"Working outside of application context\" ([Contexts and proxies](wiki/concepts/contexts-and-proxies.md)).\n- Flask's README says it \"doesn't enforce any dependencies or project layout\" ([Overview](wiki/overview.md)).\n- The IO-free `sansio/` code \"cannot use the Flask globals\" ([Sansio split](wiki/concepts/sansio-split.md)).\n\n**Not in the wiki**\n- The reason for the explicit object: why `Flask(__name__)` is required, and what `__name__` is used for (locating resources and templates).\n- The trade-offs against an implicit global, such as multiple apps in one process, testing, and app factories.\n\nThe project's own `docs/` folder probably covers this, but it hasn't been ingested. The [Overview](wiki/overview.md) lists docs content as not yet covered. If you want it answered from the source, run `wiki ingest` on the relevant docs page and I can re-answer with citations. I haven't filed a synthesis, since there is nothing sourced to file.\n\nI logged the query in `wiki/log.md`.",
+  "output": {
+    "duration_api_ms": 13822,
+    "stop_reason": "end_turn",
+    "session_id": "e08174cb-c654-4f1f-be16-607e17e6c91f",
+    "total_cost_usd": 0.07663510000000001,
+    "usage": {
+      "input_tokens": 12,
+      "cache_creation_input_tokens": 12504,
+      "cache_read_input_tokens": 74851,
+      "output_tokens": 1911,
+      "output_tokens_details": {
+        "thinking_tokens": 109
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 12504,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 664,
+          "cache_read_input_tokens": 17506,
+          "cache_creation_input_tokens": 336,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 336
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-sonnet-5-5": {
+        "inputTokens": 12,
+        "outputTokens": 1911,
+        "cacheReadInputTokens": 74851,
+        "cacheCreationInputTokens": 12504,
+        "webSearchRequests": 0,
+        "costUSD": 0.07663510000000001,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 109,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 12504,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 9,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "The wiki doesn't record why Flask requires an explicit application object. It has no design-rationale page, and a grep for \"explicit\", \"implicit\" and \"design\" found nothing relevant.\n\n**What the wiki does cover**\n- `Flask` is an ordinary class, the central object and the WSGI application. It is the callable that servers invoke, via `__call__` delegating to `wsgi_app` ([Flask application](wiki/entities/flask-app.md)).\n- Because the app is an instance, middleware can wrap it: `app.wsgi_app = MyMiddleware(app.wsgi_app)` ([Flask application](wiki/entities/flask-app.md)).\n- Flask does provide global-looking names, but they are not a global app. `current_app`, `g`, `request` and `session` are `LocalProxy` objects over `ContextVar`s. They resolve to the real app only while an app or request context is active, and otherwise raise \"Working outside of application context\" ([Contexts and proxies](wiki/concepts/contexts-and-proxies.md)).\n- Flask's README says it \"doesn't enforce any dependencies or project layout\" ([Overview](wiki/overview.md)).\n- The IO-free `sansio/` code \"cannot use the Flask globals\" ([Sansio split](wiki/concepts/sansio-split.md)).\n\n**Not in the wiki**\n- The reason for the explicit object: why `Flask(__name__)` is required, and what `__name__` is used for (locating resources and templates).\n- The trade-offs against an implicit global, such as multiple apps in one process, testing, and app factories.\n\nThe project's own `docs/` folder probably covers this, but it hasn't been ingested. The [Overview](wiki/overview.md) lists docs content as not yet covered. If you want it answered from the source, run `wiki ingest` on the relevant docs page and I can re-answer with citations. I haven't filed a synthesis, since there is nothing sourced to file.\n\nI logged the query in `wiki/log.md`.",
+    "ttft_ms": 8783,
+    "type": "result",
+    "duration_ms": 28645,
+    "uuid": "a5b33679-b64b-4a9d-bf9f-2af0cdb4e390",
+    "ttft_stream_ms": 8324,
+    "time_to_request_ms": 7766,
+    "time_to_request_phases_ms": {
+      "other": 1,
+      "system_prompt": 37,
+      "resume_other": 0,
+      "process_user_input": 0,
+      "input_attachments": 1,
+      "input_hooks": 0,
+      "conversation_append": 0,
+      "tool_pool_refresh": 1,
+      "init_message": 0,
+      "init_frame_send": 0,
+      "engine_pickup": 1,
+      "loop_entry": 0,
+      "message_prep": 0,
+      "model_config_wait": 0,
+      "autocompact": 1,
+      "request_announcements": 7721,
+      "query_setup": 0,
+      "model_gates": 0,
+      "tool_schema_build": 1,
+      "message_normalization": 0,
+      "client_creation": 1,
+      "request_build": 1
+    },
+    "turn_start_resume_kind": "none",
+    "process_turn_index": 0,
+    "time_to_request_loop_lag_ms": 19,
+    "time_to_request_cpu_ms": 117,
+    "time_to_request_major_faults": 1,
+    "input_attachments_detail": {
+      "slowest_producer": "deferred_tools_delta",
+      "slowest_producer_ms": 0,
+      "cpu_ms": 1,
+      "major_faults": 0,
+      "setup_ms": 0,
+      "prompt_producers_ms": 0,
+      "ambient_start_ms": 0,
+      "ambient_wait_ms": 0,
+      "render_ms": 0,
+      "producers": 42,
+      "token_counts": 0
+    },
+    "tool_schema_build_detail": {
+      "betas_ms": 0,
+      "waits_ms": 0,
+      "placement_ms": 0,
+      "render_ms": 1,
+      "after_ms": 0,
+      "other_ms": 0,
+      "tools": 6,
+      "new_schemas": 6
+    },
+    "message_normalization_detail": {
+      "before_ms": 0,
+      "normalize_ms": 0,
+      "images_ms": 0,
+      "post_process_ms": 0,
+      "after_ms": 0,
+      "other_ms": 0,
+      "messages": 10,
+      "wire_messages": 2
+    },
+    "request_build_detail": {
+      "records_ms": 0,
+      "system_ms": 0,
+      "headers_ms": 0,
+      "cache_break_record_ms": 1,
+      "plans_ms": 0,
+      "retry_setup_ms": 0,
+      "sent_build_ms": 0,
+      "record_attempt_ms": 0,
+      "other_ms": 0,
+      "sent_build_safety_context_ms": 0,
+      "sent_build_cache_breakpoints_ms": 0,
+      "sent_build_surrogate_scan_ms": 0
+    },
+    "first_content_frame_ms": 8324,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2026-12-24T11:31:40.411Z"
+  }
+}

@@ -1,0 +1,205 @@
+{
+  "id": "cross-single-daemon",
+  "kind": "cross-cutting",
+  "cond": "B",
+  "rep": 1,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 40609,
+    "output_tokens": 1370,
+    "cache_read_tokens": 30883,
+    "cost_usd": 0.0556803,
+    "turns": 5,
+    "duration_ms": 9975,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    false,
+    true
+  ],
+  "score": 0.6666666666666666,
+  "answer": "**One daemon per machine**\n\n- Every Herdr server's startup hook tries to launch the daemon. A machine-wide lock lets only one start win ([herdr-sessions-and-daemon](knowledge/wiki/concepts/herdr-sessions-and-daemon.md), [ADR 0010](knowledge/wiki/sources/adr-0010-the-daemon-belongs-to-no-session.md)).\n- The losing startup hook exits 0, so it doesn't count as an error ([ADR 0010](knowledge/wiki/sources/adr-0010-the-daemon-belongs-to-no-session.md)).\n- The per-OS lock files `lock_unix.go` and `lock_windows.go` are the likely implementation. The wiki marks that as inferred and didn't read the code ([daemon](knowledge/wiki/entities/daemon.md)).\n\n**When a Herdr session stops**\n\n- The daemon belongs to no session, so it keeps running when the session that started it stops.\n- It exits only once no Herdr session is running at all ([ADR 0010](knowledge/wiki/sources/adr-0010-the-daemon-belongs-to-no-session.md)).\n- Before ADR 0010, the surviving daemon failed every run against the dead socket of the stopped session.\n- Now an automation can name `session: <name>`, and a run against a stopped session fails with `server_not_running`. The plugin never starts a session.\n- Failure toasts go to every running session.\n- Without `session:`, a cron run goes to the session of the process running it. That is the session that started the daemon.\n\n**Exceptions**\n\n- With `backend: hc`, the login service (launchd, systemd user unit, or a Windows `Run` registry value) owns the daemon's lifetime, not the sessions. `session:` is refused there ([ADR 0011](knowledge/wiki/sources/adr-0011-the-app-backend.md)).\n- The \"exits when no session is running\" rule is documented for the TUI-started daemon under `backend: herdr` ([daemon](knowledge/wiki/entities/daemon.md)).\n\n**[not in wiki]:** the lock implementation and the exit check. The wiki only infers that `lock_unix.go`, `lock_windows.go`, the `standby` parameter and `noSessionLeft` are involved. I'll read `internal/daemon` to confirm if you want.\n\nI can also file this answer as a synthesis in `wiki/syntheses/`. It would update `index.md` and add a log entry. Say if you want it.",
+  "output": {
+    "duration_api_ms": 9404,
+    "stop_reason": "end_turn",
+    "session_id": "db2c318d-08bb-4a96-a5b3-937a74e48c70",
+    "total_cost_usd": 0.0556803,
+    "usage": {
+      "input_tokens": 6,
+      "cache_creation_input_tokens": 9720,
+      "cache_read_input_tokens": 30883,
+      "output_tokens": 1370,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 9720,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 836,
+          "cache_read_input_tokens": 14345,
+          "cache_creation_input_tokens": 2672,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 2672
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-sonnet-5-5": {
+        "inputTokens": 6,
+        "outputTokens": 1370,
+        "cacheReadInputTokens": 30883,
+        "cacheCreationInputTokens": 9720,
+        "webSearchRequests": 0,
+        "costUSD": 0.0556803,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 9720,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 5,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "**One daemon per machine**\n\n- Every Herdr server's startup hook tries to launch the daemon. A machine-wide lock lets only one start win ([herdr-sessions-and-daemon](knowledge/wiki/concepts/herdr-sessions-and-daemon.md), [ADR 0010](knowledge/wiki/sources/adr-0010-the-daemon-belongs-to-no-session.md)).\n- The losing startup hook exits 0, so it doesn't count as an error ([ADR 0010](knowledge/wiki/sources/adr-0010-the-daemon-belongs-to-no-session.md)).\n- The per-OS lock files `lock_unix.go` and `lock_windows.go` are the likely implementation. The wiki marks that as inferred and didn't read the code ([daemon](knowledge/wiki/entities/daemon.md)).\n\n**When a Herdr session stops**\n\n- The daemon belongs to no session, so it keeps running when the session that started it stops.\n- It exits only once no Herdr session is running at all ([ADR 0010](knowledge/wiki/sources/adr-0010-the-daemon-belongs-to-no-session.md)).\n- Before ADR 0010, the surviving daemon failed every run against the dead socket of the stopped session.\n- Now an automation can name `session: <name>`, and a run against a stopped session fails with `server_not_running`. The plugin never starts a session.\n- Failure toasts go to every running session.\n- Without `session:`, a cron run goes to the session of the process running it. That is the session that started the daemon.\n\n**Exceptions**\n\n- With `backend: hc`, the login service (launchd, systemd user unit, or a Windows `Run` registry value) owns the daemon's lifetime, not the sessions. `session:` is refused there ([ADR 0011](knowledge/wiki/sources/adr-0011-the-app-backend.md)).\n- The \"exits when no session is running\" rule is documented for the TUI-started daemon under `backend: herdr` ([daemon](knowledge/wiki/entities/daemon.md)).\n\n**[not in wiki]:** the lock implementation and the exit check. The wiki only infers that `lock_unix.go`, `lock_windows.go`, the `standby` parameter and `noSessionLeft` are involved. I'll read `internal/daemon` to confirm if you want.\n\nI can also file this answer as a synthesis in `wiki/syntheses/`. It would update `index.md` and add a log entry. Say if you want it.",
+    "ttft_ms": 1531,
+    "type": "result",
+    "duration_ms": 9975,
+    "uuid": "5af33f91-3532-4226-a91e-588cf97ecef6",
+    "ttft_stream_ms": 1092,
+    "time_to_request_ms": 534,
+    "time_to_request_phases_ms": {
+      "other": 1,
+      "system_prompt": 45,
+      "resume_other": 0,
+      "process_user_input": 0,
+      "input_attachments": 2,
+      "input_hooks": 0,
+      "conversation_append": 0,
+      "tool_pool_refresh": 0,
+      "init_message": 1,
+      "init_frame_send": 0,
+      "engine_pickup": 0,
+      "loop_entry": 2,
+      "message_prep": 1,
+      "model_config_wait": 0,
+      "autocompact": 0,
+      "request_announcements": 478,
+      "query_setup": 0,
+      "model_gates": 0,
+      "tool_schema_build": 1,
+      "message_normalization": 0,
+      "client_creation": 2,
+      "request_build": 1
+    },
+    "turn_start_resume_kind": "none",
+    "process_turn_index": 0,
+    "time_to_request_loop_lag_ms": 2,
+    "time_to_request_cpu_ms": 82,
+    "time_to_request_major_faults": 2,
+    "input_attachments_detail": {
+      "slowest_producer": "deferred_tools_delta",
+      "slowest_producer_ms": 1,
+      "cpu_ms": 1,
+      "major_faults": 0,
+      "setup_ms": 0,
+      "prompt_producers_ms": 0,
+      "ambient_start_ms": 0,
+      "ambient_wait_ms": 0,
+      "render_ms": 0,
+      "producers": 42,
+      "token_counts": 0
+    },
+    "tool_schema_build_detail": {
+      "betas_ms": 0,
+      "waits_ms": 0,
+      "placement_ms": 0,
+      "render_ms": 1,
+      "after_ms": 0,
+      "other_ms": 0,
+      "tools": 6,
+      "new_schemas": 6
+    },
+    "message_normalization_detail": {
+      "before_ms": 0,
+      "normalize_ms": 0,
+      "images_ms": 0,
+      "post_process_ms": 0,
+      "after_ms": 0,
+      "other_ms": 0,
+      "messages": 10,
+      "wire_messages": 2
+    },
+    "request_build_detail": {
+      "records_ms": 0,
+      "system_ms": 0,
+      "headers_ms": 0,
+      "cache_break_record_ms": 1,
+      "plans_ms": 0,
+      "retry_setup_ms": 0,
+      "sent_build_ms": 0,
+      "record_attempt_ms": 0,
+      "other_ms": 0,
+      "sent_build_safety_context_ms": 0,
+      "sent_build_cache_breakpoints_ms": 0,
+      "sent_build_surrogate_scan_ms": 0
+    },
+    "first_content_frame_ms": 1092,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

@@ -1,0 +1,206 @@
+{
+  "id": "why-no-auto-cleanup",
+  "kind": "decision",
+  "cond": "B",
+  "rep": 3,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 41234,
+    "output_tokens": 1365,
+    "cache_read_tokens": 31178,
+    "cost_usd": 0.0569798,
+    "turns": 6,
+    "duration_ms": 9610,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    true,
+    true,
+    true
+  ],
+  "score": 1.0,
+  "answer": "**Short answer:** Because an open workspace is how you tell that a run is unread. A timer-based reaper would delete that signal.\n\n**The reasoning ([ADR 0001](knowledge/wiki/sources/adr-0001-cleanup-is-never-scheduled.md))**\n- Runs do leave worktrees behind, and reaping them on a timer was the obvious fix. The ADR considered it and rejected it.\n- Herdr's sidebar acts as the inbox for unattended work. A workspace that is still open means nobody has read that run yet. Deleting worktrees automatically would remove that signal.\n- The decision: nothing in `internal/cleanup` runs on a schedule, and nothing may be wired into the daemon's tick. Removal is an explicit act, either `herdr-automations cleanup` or `c` on the board. The default is to keep.\n- Accumulation is made visible rather than hidden: `Plan` reports counts.\n- The ADR accepts one cost: worktrees will pile up for owners who never clean up.\n\n**How it fits the rest**\n- The [cleanup entity](knowledge/wiki/entities/cleanup.md) says that even when you do run it, it only removes worktrees whose branch is already merged, or where the agent made no commit. It keeps anything with an open workspace or unique commits, and it prints the reason. It asks once and never forces removal.\n- [Scope boundaries](knowledge/wiki/concepts/scope-boundaries.md) lists this as part of \"no hidden behaviour\": no staggering, no reaping, no throttling. Where behaviour could surprise, the plugin reports and waits.\n- ADR 0001 was amended by [ADR 0012](knowledge/wiki/sources/adr-0012-a-successful-run-may-close-its-workspace.md). With `close_workspace: on-success`, a successful run can close its own workspace, but the worktree is still left for explicit cleanup.\n\nAll of this is covered by the wiki, so I didn't need to read the code. The query wrote nothing. If you want it kept, I can file this as a synthesis in `wiki/syntheses/`.",
+  "output": {
+    "duration_api_ms": 9227,
+    "stop_reason": "end_turn",
+    "session_id": "fd4217c6-b481-4be7-94e1-97d0051e08b4",
+    "total_cost_usd": 0.0569798,
+    "usage": {
+      "input_tokens": 6,
+      "cache_creation_input_tokens": 10050,
+      "cache_read_input_tokens": 31178,
+      "output_tokens": 1365,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 10050,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 702,
+          "cache_read_input_tokens": 14642,
+          "cache_creation_input_tokens": 2708,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 2708
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-sonnet-5-5": {
+        "inputTokens": 6,
+        "outputTokens": 1365,
+        "cacheReadInputTokens": 31178,
+        "cacheCreationInputTokens": 10050,
+        "webSearchRequests": 0,
+        "costUSD": 0.0569798,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 10050,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 6,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "**Short answer:** Because an open workspace is how you tell that a run is unread. A timer-based reaper would delete that signal.\n\n**The reasoning ([ADR 0001](knowledge/wiki/sources/adr-0001-cleanup-is-never-scheduled.md))**\n- Runs do leave worktrees behind, and reaping them on a timer was the obvious fix. The ADR considered it and rejected it.\n- Herdr's sidebar acts as the inbox for unattended work. A workspace that is still open means nobody has read that run yet. Deleting worktrees automatically would remove that signal.\n- The decision: nothing in `internal/cleanup` runs on a schedule, and nothing may be wired into the daemon's tick. Removal is an explicit act, either `herdr-automations cleanup` or `c` on the board. The default is to keep.\n- Accumulation is made visible rather than hidden: `Plan` reports counts.\n- The ADR accepts one cost: worktrees will pile up for owners who never clean up.\n\n**How it fits the rest**\n- The [cleanup entity](knowledge/wiki/entities/cleanup.md) says that even when you do run it, it only removes worktrees whose branch is already merged, or where the agent made no commit. It keeps anything with an open workspace or unique commits, and it prints the reason. It asks once and never forces removal.\n- [Scope boundaries](knowledge/wiki/concepts/scope-boundaries.md) lists this as part of \"no hidden behaviour\": no staggering, no reaping, no throttling. Where behaviour could surprise, the plugin reports and waits.\n- ADR 0001 was amended by [ADR 0012](knowledge/wiki/sources/adr-0012-a-successful-run-may-close-its-workspace.md). With `close_workspace: on-success`, a successful run can close its own workspace, but the worktree is still left for explicit cleanup.\n\nAll of this is covered by the wiki, so I didn't need to read the code. The query wrote nothing. If you want it kept, I can file this as a synthesis in `wiki/syntheses/`.",
+    "ttft_ms": 1730,
+    "type": "result",
+    "duration_ms": 9610,
+    "uuid": "4b6fb9a5-02e4-47ee-bfb1-ca51466060a3",
+    "ttft_stream_ms": 1173,
+    "time_to_request_ms": 331,
+    "time_to_request_phases_ms": {
+      "other": 2,
+      "system_prompt": 48,
+      "resume_other": 1,
+      "process_user_input": 0,
+      "input_attachments": 1,
+      "input_hooks": 1,
+      "conversation_append": 0,
+      "tool_pool_refresh": 0,
+      "init_message": 0,
+      "init_frame_send": 1,
+      "engine_pickup": 0,
+      "loop_entry": 2,
+      "message_prep": 0,
+      "model_config_wait": 0,
+      "autocompact": 1,
+      "request_announcements": 271,
+      "query_setup": 0,
+      "model_gates": 0,
+      "tool_schema_build": 1,
+      "message_normalization": 0,
+      "client_creation": 1,
+      "request_build": 1
+    },
+    "turn_start_resume_kind": "none",
+    "process_turn_index": 0,
+    "time_to_request_loop_lag_ms": 6,
+    "time_to_request_cpu_ms": 72,
+    "time_to_request_major_faults": 2,
+    "input_attachments_detail": {
+      "slowest_producer": "deferred_tools_delta",
+      "slowest_producer_ms": 1,
+      "cpu_ms": 1,
+      "major_faults": 0,
+      "setup_ms": 0,
+      "prompt_producers_ms": 0,
+      "ambient_start_ms": 0,
+      "ambient_wait_ms": 0,
+      "render_ms": 0,
+      "producers": 42,
+      "token_counts": 0
+    },
+    "tool_schema_build_detail": {
+      "betas_ms": 0,
+      "waits_ms": 0,
+      "placement_ms": 0,
+      "render_ms": 1,
+      "after_ms": 0,
+      "other_ms": 0,
+      "tools": 6,
+      "new_schemas": 6
+    },
+    "message_normalization_detail": {
+      "before_ms": 0,
+      "normalize_ms": 0,
+      "images_ms": 0,
+      "post_process_ms": 0,
+      "after_ms": 0,
+      "other_ms": 0,
+      "messages": 10,
+      "wire_messages": 2
+    },
+    "request_build_detail": {
+      "records_ms": 0,
+      "system_ms": 0,
+      "headers_ms": 0,
+      "cache_break_record_ms": 1,
+      "plans_ms": 0,
+      "retry_setup_ms": 0,
+      "sent_build_ms": 0,
+      "record_attempt_ms": 0,
+      "other_ms": 0,
+      "sent_build_safety_context_ms": 0,
+      "sent_build_cache_breakpoints_ms": 0,
+      "sent_build_surrogate_scan_ms": 0
+    },
+    "first_content_frame_ms": 1174,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

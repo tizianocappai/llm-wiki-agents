@@ -1,38 +1,41 @@
 ---
 type: entity
-sources:
-  - codebase-dbb3e7d
-  - readme
-  - adr-0003-model-names-are-not-validated
-  - adr-0005-partial-config-load
-  - adr-0009-a-run-may-share-a-workspace
-  - adr-0012-a-successful-run-may-close-its-workspace
-  - adr-0014-a-gate-can-skip-a-run
-  - adr-0015-env-key-and-env-prefix-for-hc
+sources: [codebase-dbb3e7d, readme, adr-0003-model-names-not-validated, adr-0005-partial-config-load, adr-0009-run-may-share-workspace, adr-0010-daemon-belongs-to-no-session, adr-0011-the-app-backend, adr-0012-successful-run-may-close-workspace, adr-0013-windows-community-hc-only, adr-0014-gate-can-skip-run, adr-0015-env-for-hc]
 updated: 2026-12-23
-code_paths:
-  - internal/config
-  - automations.example.yaml
+code_paths: [internal/config/, automations.example.yaml]
 verified_at: dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977
 ---
-# config
 
-Loads and validates `automations.yaml`; wizard, pane and daemon read or rewrite it. Loading is partial: an invalid entry becomes a Diagnostic and the rest still runs (ADR 0005) ([source](../sources/codebase-dbb3e7d.md)). `edit.go` rewrites the file.
+# Config (`internal/config`)
 
-Fields seen in `automations.example.yaml`: name, cron, repo, workspace (`worktree`|`root`), session (a Herdr session), agent, model, prompt or workflow, mcp_config, timeout_minutes, env (hc backend only, not Windows), catch_up_minutes, close_workspace (`never`, `on-success`), disabled. Model names are not validated (ADR 0003). `select.go` in host uses a `config.Backend` type with values `auto`, `herdr`, `hc`. The gate (ADR 0014) is the `gate:` argv field, see [run-gate](../concepts/run-gate.md).
+Loads, validates and rewrites `automations.yaml`, "the single source of truth" ([source](../sources/codebase-dbb3e7d.md)). Location: `hostpath.ConfigDir()/automations.yaml`; default dir `~/.config/herdr/plugins/config/dnzzl.automations` (see [host](host.md)).
 
-## Documented validation rules
+## Partial load
 
-The full field list is in [the README](../sources/readme.md) (adds `workspace: existing` with `workspace_id`, `template`, `agent_args`, `gate`, top-level `backend` and `paused`).
+An entry that fails validation becomes a `Diagnostic` (name, 1-based line, message) in `Config.Invalid`; the other entries still run (ADR 0005). `Automation.Line` lets the board open the editor at the entry.
 
-- Partial load: a failing entry becomes a `Diagnostic` (name, line, reason); a duplicate name keeps the first; only an unparseable file is an error. `Save` refuses while `Invalid` is non-empty, so the wizard cannot delete broken entries ([source](../sources/adr-0005-partial-config-load.md)).
-- `model:` is not validated, but the agent kind must accept `--model` (`KindAcceptsModel`, allowlist `modelFlagKinds`, a known-good list rather than a gate) ([source](../sources/adr-0003-model-names-are-not-validated.md)).
-- `workspace: existing` requires `workspace_id`; `close_workspace: on-success` is refused with it ([source](../sources/adr-0009-a-run-may-share-a-workspace.md), [source](../sources/adr-0012-a-successful-run-may-close-its-workspace.md)).
-- `gate:` present but empty is refused ([source](../sources/adr-0014-a-gate-can-skip-a-run.md)).
-- `env:` (hc only): diagnostic for an empty name, a name with `=` or whitespace, use under `herdr`/`auto`, with `template:`, or on Windows ([source](../sources/adr-0015-env-key-and-env-prefix-for-hc.md)). Under hc, unsupported agent kinds, `workflow:` and `session:` are refused; on Windows an explicit `backend: herdr` is refused ([source](../sources/readme.md), [source](../sources/adr-0013-windows-is-community-supported-and-hc-only.md)).
+## Top-level keys
 
-## Open contradictions
+`backend` (`herdr` | `hc` | `auto`; unset means herdr, but always hc on Windows via `Backend.Effective`), `paused`, `automations`.
 
-- The README's `workspace:` reference shows `existing` ([source](../sources/readme.md)) while the glossary lists only `worktree` and `root` ([source](../sources/context.md)); see [workspace-modes](../concepts/workspace-modes.md).
+## Automation keys and defaults
 
-Related: [schedule](schedule.md), [host](host.md).
+`name`, `cron` (5-field plus `@daily`-style descriptors, `config.CronParser`), `repo`, `workspace` (`worktree` default | `root` | `existing`, which needs `workspace_id`), `agent` (default `claude`), `template` (hc only), `model`, `prompt` xor `workflow` (delegates to `hwf run`), `mcp_config`, `agent_args`, `env` (hc only), `timeout_minutes` (default 60), `catch_up_minutes` (default 120; negative = never), `session`, `close_workspace` (`never` default | `on-success`), `gate` (argv), `disabled`.
+
+- Model names are not validated (ADR 0003), but an agent kind that takes no `--model` is rejected at load (`KindAcceptsModel`).
+- Under hc, the agent kind must take its prompt as an argument (`KindTakesPromptArg`).
+- Names must be unique (duplicate check in `Load`).
+- `edit.go` (`Put`, `Remove`, `SetPaused`) rewrites the YAML through `yaml.Node` helpers, so only the given keys change [inferred: not read in full].
+
+## Rules from the docs
+
+- `Save` refuses while `Invalid` is non-empty, to avoid deleting broken entries; a duplicate name keeps the first and diagnoses the second ([ADR 0005](../sources/adr-0005-partial-config-load.md)).
+- `env:` ([ADR 0015](../sources/adr-0015-env-for-hc.md)): hc only; Diagnostic for an empty name, `=` or whitespace in a name, `herdr`/`auto` backend, `template:`, or Windows. Values pass as written; a whole `$PATH`/`${PATH}` is replaced by the scheduler's PATH. [README](../sources/readme.md) adds that values must be absolute (no `~`).
+- `gate:` ([ADR 0014](../sources/adr-0014-gate-can-skip-run.md)): present-but-empty is refused.
+- `close_workspace: on-success` with `workspace: existing` is refused ([ADR 0012](../sources/adr-0012-successful-run-may-close-workspace.md)).
+- On Windows an explicit `backend: herdr` is a Diagnostic ([ADR 0013](../sources/adr-0013-windows-community-hc-only.md)); `session:` is refused under hc ([ADR 0011](../sources/adr-0011-the-app-backend.md)).
+- `workspace_id` is required only for `existing` and belongs to the automation's `session` ([ADR 0009](../sources/adr-0009-run-may-share-workspace.md), [ADR 0010](../sources/adr-0010-daemon-belongs-to-no-session.md)).
+- `modelFlagKinds` is a known-good list, not a gate: a missing kind is a false rejection ([ADR 0003](../sources/adr-0003-model-names-not-validated.md)).
+- The README reference also lists `workflow:` as an alternative to `prompt:`, refused under hc ([README](../sources/readme.md)).
+
+Related: [Schedule](schedule.md), [Runner](runner.md), [Backends](../concepts/backends-herdr-and-hc.md), [Domain language](../concepts/domain-language-and-run-states.md)

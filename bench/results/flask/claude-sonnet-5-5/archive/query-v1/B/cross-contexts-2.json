@@ -1,0 +1,206 @@
+{
+  "id": "cross-contexts",
+  "kind": "cross-cutting",
+  "cond": "B",
+  "rep": 2,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.353 (Claude Code)",
+  "date": "2026-12-22",
+  "fixture": "22d924701a6ae2e4cd01e9a15bbaf3946094af65",
+  "metrics": {
+    "input_tokens": 66510,
+    "output_tokens": 1762,
+    "cache_read_tokens": 55968,
+    "cost_usd": 0.0653648,
+    "turns": 7,
+    "duration_ms": 29104,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    true,
+    true,
+    true
+  ],
+  "score": 1.0,
+  "answer": "The wiki covers the bindings but not the push/pop mechanics.\n\n**Two contexts, two `ContextVar`s** ([Contexts and proxies](knowledge/wiki/concepts/contexts-and-proxies.md))\n- `src/flask/globals.py` defines `_cv_app` (`flask.app_ctx`) and `_cv_request` (`flask.request_ctx`).\n- It exposes Werkzeug `LocalProxy` objects over them.\n- `src/flask/ctx.py` defines `AppContext`, `RequestContext` and `_AppCtxGlobals`, which is the type of `g`.\n- `Flask.app_context()` and `Flask.request_context(environ)` create the contexts.\n\n**Which proxy is bound to which context**\n\n| Context | Proxies |\n|---|---|\n| App context (`_cv_app`) | `app_ctx`, `current_app`, `g` |\n| Request context (`_cv_request`) | `request_ctx`, `request`, `session` |\n\nIf you use a proxy with no active context, it raises \"Working outside of application context\" or \"Working outside of request context\".\n\n**When they are pushed** ([Request lifecycle](knowledge/wiki/concepts/request-lifecycle.md))\n- `Flask.wsgi_app` builds `ctx = self.request_context(environ)` and calls `ctx.push()`. It then runs `full_dispatch_request()`.\n- In `finally`, it calls `ctx.pop(error)`. Teardown functions run even when an error is unhandled.\n- If `werkzeug.debug.preserve_context` is in `environ`, the current app and request contexts are handed to it before the pop.\n\n**Not in the wiki**\n- How `push()` and `pop()` set and reset the `ContextVar`s.\n- How `LocalProxy` resolves to the context's attributes. For example, I don't know whether `current_app` returns the app object and `request` returns the request object.\n- Whether pushing a request context also pushes an app context when none is active. The page says this is inferred and unverified.\n- How `g` behaves beyond its type being `_AppCtxGlobals`.\n\nI appended the query to `wiki/log.md`. I didn't file a synthesis, because the answer is mostly a restatement of one page. If you want those gaps closed, I can read `ctx.py` and `globals.py` and update the concept page.",
+  "output": {
+    "duration_api_ms": 15342,
+    "stop_reason": "end_turn",
+    "session_id": "47534b5b-0a2c-4eb1-8df8-a16cc2a5944b",
+    "total_cost_usd": 0.0653648,
+    "usage": {
+      "input_tokens": 10,
+      "cache_creation_input_tokens": 10532,
+      "cache_read_input_tokens": 55968,
+      "output_tokens": 1762,
+      "output_tokens_details": {
+        "thinking_tokens": 86
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 10532,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 785,
+          "cache_read_input_tokens": 15467,
+          "cache_creation_input_tokens": 403,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 403
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-sonnet-5-5": {
+        "inputTokens": 10,
+        "outputTokens": 1762,
+        "cacheReadInputTokens": 55968,
+        "cacheCreationInputTokens": 10532,
+        "webSearchRequests": 0,
+        "costUSD": 0.0653648,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 86,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 10532,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 7,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "The wiki covers the bindings but not the push/pop mechanics.\n\n**Two contexts, two `ContextVar`s** ([Contexts and proxies](knowledge/wiki/concepts/contexts-and-proxies.md))\n- `src/flask/globals.py` defines `_cv_app` (`flask.app_ctx`) and `_cv_request` (`flask.request_ctx`).\n- It exposes Werkzeug `LocalProxy` objects over them.\n- `src/flask/ctx.py` defines `AppContext`, `RequestContext` and `_AppCtxGlobals`, which is the type of `g`.\n- `Flask.app_context()` and `Flask.request_context(environ)` create the contexts.\n\n**Which proxy is bound to which context**\n\n| Context | Proxies |\n|---|---|\n| App context (`_cv_app`) | `app_ctx`, `current_app`, `g` |\n| Request context (`_cv_request`) | `request_ctx`, `request`, `session` |\n\nIf you use a proxy with no active context, it raises \"Working outside of application context\" or \"Working outside of request context\".\n\n**When they are pushed** ([Request lifecycle](knowledge/wiki/concepts/request-lifecycle.md))\n- `Flask.wsgi_app` builds `ctx = self.request_context(environ)` and calls `ctx.push()`. It then runs `full_dispatch_request()`.\n- In `finally`, it calls `ctx.pop(error)`. Teardown functions run even when an error is unhandled.\n- If `werkzeug.debug.preserve_context` is in `environ`, the current app and request contexts are handed to it before the pop.\n\n**Not in the wiki**\n- How `push()` and `pop()` set and reset the `ContextVar`s.\n- How `LocalProxy` resolves to the context's attributes. For example, I don't know whether `current_app` returns the app object and `request` returns the request object.\n- Whether pushing a request context also pushes an app context when none is active. The page says this is inferred and unverified.\n- How `g` behaves beyond its type being `_AppCtxGlobals`.\n\nI appended the query to `wiki/log.md`. I didn't file a synthesis, because the answer is mostly a restatement of one page. If you want those gaps closed, I can read `ctx.py` and `globals.py` and update the concept page.",
+    "ttft_ms": 7037,
+    "type": "result",
+    "duration_ms": 29104,
+    "uuid": "6b7cad16-f63d-4ac6-88ef-4f10d8bb87ad",
+    "ttft_stream_ms": 6582,
+    "time_to_request_ms": 5685,
+    "time_to_request_phases_ms": {
+      "other": 1,
+      "system_prompt": 38,
+      "resume_other": 0,
+      "process_user_input": 0,
+      "input_attachments": 2,
+      "input_hooks": 0,
+      "conversation_append": 0,
+      "tool_pool_refresh": 0,
+      "init_message": 1,
+      "init_frame_send": 0,
+      "engine_pickup": 0,
+      "loop_entry": 1,
+      "message_prep": 0,
+      "model_config_wait": 0,
+      "autocompact": 1,
+      "request_announcements": 5638,
+      "query_setup": 0,
+      "model_gates": 0,
+      "tool_schema_build": 1,
+      "message_normalization": 0,
+      "client_creation": 1,
+      "request_build": 1
+    },
+    "turn_start_resume_kind": "none",
+    "process_turn_index": 0,
+    "time_to_request_loop_lag_ms": 3,
+    "time_to_request_cpu_ms": 108,
+    "time_to_request_major_faults": 0,
+    "input_attachments_detail": {
+      "slowest_producer": "deferred_tools_delta",
+      "slowest_producer_ms": 1,
+      "cpu_ms": 1,
+      "major_faults": 0,
+      "setup_ms": 0,
+      "prompt_producers_ms": 0,
+      "ambient_start_ms": 0,
+      "ambient_wait_ms": 0,
+      "render_ms": 0,
+      "producers": 42,
+      "token_counts": 0
+    },
+    "tool_schema_build_detail": {
+      "betas_ms": 0,
+      "waits_ms": 0,
+      "placement_ms": 0,
+      "render_ms": 1,
+      "after_ms": 0,
+      "other_ms": 0,
+      "tools": 6,
+      "new_schemas": 6
+    },
+    "message_normalization_detail": {
+      "before_ms": 0,
+      "normalize_ms": 0,
+      "images_ms": 0,
+      "post_process_ms": 0,
+      "after_ms": 0,
+      "other_ms": 0,
+      "messages": 10,
+      "wire_messages": 2
+    },
+    "request_build_detail": {
+      "records_ms": 0,
+      "system_ms": 0,
+      "headers_ms": 0,
+      "cache_break_record_ms": 1,
+      "plans_ms": 0,
+      "retry_setup_ms": 0,
+      "sent_build_ms": 0,
+      "record_attempt_ms": 0,
+      "other_ms": 0,
+      "sent_build_safety_context_ms": 0,
+      "sent_build_cache_breakpoints_ms": 0,
+      "sent_build_surrogate_scan_ms": 0
+    },
+    "first_content_frame_ms": 6582,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2026-12-24T11:31:40.411Z"
+  }
+}

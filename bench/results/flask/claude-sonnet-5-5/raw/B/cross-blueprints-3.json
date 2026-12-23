@@ -4,17 +4,17 @@
   "cond": "B",
   "rep": 3,
   "model": "claude-sonnet-5-5",
-  "claude": "2.1.353 (Claude Code)",
-  "date": "2026-12-22",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
   "fixture": "22d924701a6ae2e4cd01e9a15bbaf3946094af65",
   "metrics": {
-    "input_tokens": 83045,
-    "output_tokens": 2213,
-    "cache_read_tokens": 71666,
-    "cost_usd": 0.0747886,
+    "input_tokens": 81988,
+    "output_tokens": 3070,
+    "cache_read_tokens": 62001,
+    "cost_usd": 0.11185049999999999,
     "turns": 9,
-    "duration_ms": 30301,
-    "permission_denials": 1,
+    "duration_ms": 24150,
+    "permission_denials": 0,
     "is_error": false
   },
   "facts_hit": [
@@ -23,19 +23,19 @@
     true
   ],
   "score": 1.0,
-  "answer": "The wiki only covers the structure of blueprints. It doesn't explain how they work internally or what happens at registration.\n\n**What the wiki covers**\n- **Class layout:** `Blueprint` in `src/flask/blueprints.py` (128 lines) subclasses the sansio `Blueprint(Scaffold)` in `src/flask/sansio/blueprints.py` (632 lines). That sansio module also defines `BlueprintSetupState`. ([Blueprint](../knowledge/wiki/entities/blueprint.md), [Sansio split](../knowledge/wiki/concepts/sansio-split.md))\n- **Shared base:** `Scaffold` is the base class of both the sansio `App` and the sansio `Blueprint`. It defines `register_error_handler`. ([Scaffold](../knowledge/wiki/entities/scaffold.md))\n- **Registration entry points:** the app registers blueprints through `App.register_blueprint(blueprint, **options)`, which lives in `sansio/app.py`. A blueprint also has its own `register_blueprint` for nesting. ([Flask application](../knowledge/wiki/entities/flask-app.md), [Blueprint](../knowledge/wiki/entities/blueprint.md))\n- **Templates:** the wiki guesses that `DispatchingJinjaLoader` looks templates up across the app and its blueprints. This is marked as inferred. ([Templating](../knowledge/wiki/entities/templating.md))\n\n**Inferred only**\n- The wiki guesses that a blueprint records deferred operations and replays them through `BlueprintSetupState` when it is registered. The Blueprint page marks this as `[inferred]`, so treat it as a hypothesis.\n- It also guesses that `Scaffold` holds the shared route, hook and error-handler decorators. The page says the body wasn't read.\n\n**[not in wiki]**\n- How a blueprint stores its deferred functions.\n- What `BlueprintSetupState` holds, and what `register` does step by step.\n- How URL prefixes, subdomains, endpoint names and options are applied.\n- How blueprint-level handlers, hooks and error handlers get attached to the app.\n- How nested blueprints are registered, and what happens when the same blueprint is registered twice.\n\nI've logged this query in `wiki/log.md`. Nothing is filed in `wiki/syntheses/`, because the answer has no lasting value yet.\n\nTo fill the gap, I can read `src/flask/sansio/blueprints.py` and the `register_blueprint` code in `sansio/app.py`, then update the Blueprint and Scaffold pages. Reading the sources is the same step as an ingest, so I'd report the takeaways and the pages to change before writing anything. Should I go ahead?",
+  "answer": "## How blueprints work internally\n\n**What the wiki covers.** [Blueprints](knowledge/wiki/entities/blueprints.md) says only the following:\n- A `Blueprint` records routes and handlers to apply to an app later.\n- `register_blueprint` registers it.\n- `BlueprintSetupState` joins `url_prefix` and the rule, and a `url_prefix` passed at registration overrides the blueprint's own.\n- `flask/blueprints.py` is a thin subclass of the sansio `Blueprint`.\n\n[Scaffold and sansio layer](knowledge/wiki/entities/scaffold-sansio.md) adds that `Blueprint` extends `Scaffold`, which supplies the shared decorators.\n\nThe wiki has nothing on what happens at registration. **[not in wiki]** The rest of this answer comes from the code in `src/flask/sansio/blueprints.py` and `src/flask/sansio/app.py`.\n\n### Recording (before registration)\n- Decorators such as `@bp.route` call `Blueprint.add_url_rule` (`sansio/blueprints.py:413`). That method doesn't touch an app. It calls `self.record(lambda s: s.add_url_rule(...))`, which appends a closure to `deferred_functions` (`:224`).\n- `record_once` wraps a callback so it only runs when `state.first_registration` is true (`:233`).\n- Handler decorators like `before_request` and `errorhandler` store their data in the blueprint's own dicts, which come from `Scaffold`.\n- Setup methods are guarded by `_check_setup_finished` (`:213`). Once a blueprint has been registered, changing it raises `AssertionError`.\n- `bp.register_blueprint(child)` only appends `(child, options)` to `self._blueprints` (`:271`). It can't register a blueprint on itself.\n\n### Registering on an app\n`App.register_blueprint` (`sansio/app.py:570`) just calls `blueprint.register(app, options)`. `Blueprint.register` (`sansio/blueprints.py:273`) then does the following:\n\n1. **Name.** The name is `name_prefix.name`, where `name` comes from the `name=` option or the blueprint's own name. If it's already in `app.blueprints`, it raises `ValueError`. To register one blueprint twice, give it a unique `name=`.\n2. **Bookkeeping.** It computes `first_bp_registration` and `first_name_registration`. Then it sets `app.blueprints[name] = self` and `_got_registered_once = True`.\n3. **Setup state.** `make_setup_state` builds a `BlueprintSetupState` (`:34`). It resolves `subdomain`, `url_prefix` and `url_defaults`. A registration option wins over the blueprint's own value, except that `url_defaults` are merged. It also resolves `name` and `name_prefix`.\n4. **Static route.** If the blueprint has a static folder, it adds `<static_url_path>/<path:filename>` with the endpoint `static`.\n5. **Merge handlers.** On the first registration, `_merge_blueprint_funcs` (`:379`) copies the blueprint's data into the app:\n   - Error handlers are copied under the key `name` or `name.<key>`.\n   - `view_functions` are copied.\n   - The before, after and teardown request functions, URL default functions, URL value preprocessors and template context processors are extended under the key `name` or `name.<key>`. This is why a blueprint's handlers only run for its own endpoints.\n6. **Deferred callbacks.** Every function in `deferred_functions` is called with the state. For routes, `BlueprintSetupState.add_url_rule` (`:87`) does three things:\n   - It joins `url_prefix` and the rule.\n   - It sets the default subdomain and merges the defaults.\n   - It calls `app.add_url_rule` with the endpoint `\"{name_prefix}.{name}.{endpoint}\"`.\n7. **CLI.** If the blueprint has CLI commands, it attaches them according to `cli_group`:\n   - `None` merges them into the app's commands.\n   - The default sentinel makes a group named after the blueprint.\n   - A string makes a group with that name.\n8. **Nested blueprints.** For each child in `_blueprints`, it combines the parent and child subdomains (child first, then parent) and joins the url prefixes. It sets `name_prefix` to the parent's full name and calls `child.register(app, bp_options)` recursively.\n\n`app.iter_blueprints()` returns `app.blueprints.values()`, in registration order (`sansio/app.py:597`).\n\nShould I file this as a synthesis in `wiki/syntheses/`? It would be a lasting answer, and the Blueprints entity page is currently thin on registration.",
   "output": {
-    "duration_api_ms": 16322,
+    "duration_api_ms": 20902,
     "stop_reason": "end_turn",
-    "session_id": "c97c930d-9ec4-4148-960a-7faaebf936b3",
-    "total_cost_usd": 0.0747886,
+    "session_id": "2d21124c-31da-44ad-b6d9-8838efa078da",
+    "total_cost_usd": 0.11185049999999999,
     "usage": {
       "input_tokens": 12,
-      "cache_creation_input_tokens": 11367,
-      "cache_read_input_tokens": 71666,
-      "output_tokens": 2213,
+      "cache_creation_input_tokens": 18746,
+      "cache_read_input_tokens": 62001,
+      "output_tokens": 3051,
       "output_tokens_details": {
-        "thinking_tokens": 68
+        "thinking_tokens": 26
       },
       "server_tool_use": {
         "web_search_requests": 0,
@@ -43,19 +43,19 @@
       },
       "service_tier": "standard",
       "cache_creation": {
-        "ephemeral_1h_input_tokens": 11367,
+        "ephemeral_1h_input_tokens": 18746,
         "ephemeral_5m_input_tokens": 0
       },
       "inference_geo": "global",
       "iterations": [
         {
           "input_tokens": 2,
-          "output_tokens": 925,
-          "cache_read_input_tokens": 16413,
-          "cache_creation_input_tokens": 292,
+          "output_tokens": 1602,
+          "cache_read_input_tokens": 17049,
+          "cache_creation_input_tokens": 7035,
           "cache_creation": {
             "ephemeral_5m_input_tokens": 0,
-            "ephemeral_1h_input_tokens": 292
+            "ephemeral_1h_input_tokens": 7035
           },
           "type": "message"
         }
@@ -64,32 +64,40 @@
       "fallback_credit": null
     },
     "modelUsage": {
-      "claude-sonnet-5-5": {
-        "inputTokens": 12,
-        "outputTokens": 2213,
-        "cacheReadInputTokens": 71666,
-        "cacheCreationInputTokens": 11367,
+      "claude-haiku-5-5": {
+        "inputTokens": 1229,
+        "outputTokens": 19,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
         "webSearchRequests": 0,
-        "costUSD": 0.0747886,
+        "costUSD": 0.00013240000000000002,
         "contextWindow": 1000000,
         "maxOutputTokens": 128000,
-        "thinkingTokens": 68,
+        "thinkingTokens": 0,
         "cacheCreationEphemeral5mInputTokens": 0,
-        "cacheCreationEphemeral1hInputTokens": 11367,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 12,
+        "outputTokens": 3051,
+        "cacheReadInputTokens": 62001,
+        "cacheCreationInputTokens": 18746,
+        "webSearchRequests": 0,
+        "costUSD": 0.11171809999999999,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 26,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 18746,
         "canonicalModel": "claude-sonnet-5-5",
         "provider": "firstParty",
         "costBasis": "list"
       }
     },
-    "permission_denials": [
-      {
-        "tool_name": "Bash",
-        "tool_use_id": "toolu_01JmJv2gK7wGnofSAdcm4EPS",
-        "tool_input": {
-          "command": "cd <work>/runs/B/cross-blueprints-3/knowledge/wiki && grep \"^## \\[\" log.md | tail -5; git rev-parse HEAD"
-        }
-      }
-    ],
+    "permission_denials": [],
     "terminal_reason": "completed",
     "fast_mode_state": "off",
     "fast_mode_disabled_reason": "sdk_opt_in_required",
@@ -122,104 +130,16 @@
     "num_turns": 9,
     "subtype": "success",
     "api_error_status": null,
-    "result": "The wiki only covers the structure of blueprints. It doesn't explain how they work internally or what happens at registration.\n\n**What the wiki covers**\n- **Class layout:** `Blueprint` in `src/flask/blueprints.py` (128 lines) subclasses the sansio `Blueprint(Scaffold)` in `src/flask/sansio/blueprints.py` (632 lines). That sansio module also defines `BlueprintSetupState`. ([Blueprint](../knowledge/wiki/entities/blueprint.md), [Sansio split](../knowledge/wiki/concepts/sansio-split.md))\n- **Shared base:** `Scaffold` is the base class of both the sansio `App` and the sansio `Blueprint`. It defines `register_error_handler`. ([Scaffold](../knowledge/wiki/entities/scaffold.md))\n- **Registration entry points:** the app registers blueprints through `App.register_blueprint(blueprint, **options)`, which lives in `sansio/app.py`. A blueprint also has its own `register_blueprint` for nesting. ([Flask application](../knowledge/wiki/entities/flask-app.md), [Blueprint](../knowledge/wiki/entities/blueprint.md))\n- **Templates:** the wiki guesses that `DispatchingJinjaLoader` looks templates up across the app and its blueprints. This is marked as inferred. ([Templating](../knowledge/wiki/entities/templating.md))\n\n**Inferred only**\n- The wiki guesses that a blueprint records deferred operations and replays them through `BlueprintSetupState` when it is registered. The Blueprint page marks this as `[inferred]`, so treat it as a hypothesis.\n- It also guesses that `Scaffold` holds the shared route, hook and error-handler decorators. The page says the body wasn't read.\n\n**[not in wiki]**\n- How a blueprint stores its deferred functions.\n- What `BlueprintSetupState` holds, and what `register` does step by step.\n- How URL prefixes, subdomains, endpoint names and options are applied.\n- How blueprint-level handlers, hooks and error handlers get attached to the app.\n- How nested blueprints are registered, and what happens when the same blueprint is registered twice.\n\nI've logged this query in `wiki/log.md`. Nothing is filed in `wiki/syntheses/`, because the answer has no lasting value yet.\n\nTo fill the gap, I can read `src/flask/sansio/blueprints.py` and the `register_blueprint` code in `sansio/app.py`, then update the Blueprint and Scaffold pages. Reading the sources is the same step as an ingest, so I'd report the takeaways and the pages to change before writing anything. Should I go ahead?",
-    "ttft_ms": 5737,
+    "result": "## How blueprints work internally\n\n**What the wiki covers.** [Blueprints](knowledge/wiki/entities/blueprints.md) says only the following:\n- A `Blueprint` records routes and handlers to apply to an app later.\n- `register_blueprint` registers it.\n- `BlueprintSetupState` joins `url_prefix` and the rule, and a `url_prefix` passed at registration overrides the blueprint's own.\n- `flask/blueprints.py` is a thin subclass of the sansio `Blueprint`.\n\n[Scaffold and sansio layer](knowledge/wiki/entities/scaffold-sansio.md) adds that `Blueprint` extends `Scaffold`, which supplies the shared decorators.\n\nThe wiki has nothing on what happens at registration. **[not in wiki]** The rest of this answer comes from the code in `src/flask/sansio/blueprints.py` and `src/flask/sansio/app.py`.\n\n### Recording (before registration)\n- Decorators such as `@bp.route` call `Blueprint.add_url_rule` (`sansio/blueprints.py:413`). That method doesn't touch an app. It calls `self.record(lambda s: s.add_url_rule(...))`, which appends a closure to `deferred_functions` (`:224`).\n- `record_once` wraps a callback so it only runs when `state.first_registration` is true (`:233`).\n- Handler decorators like `before_request` and `errorhandler` store their data in the blueprint's own dicts, which come from `Scaffold`.\n- Setup methods are guarded by `_check_setup_finished` (`:213`). Once a blueprint has been registered, changing it raises `AssertionError`.\n- `bp.register_blueprint(child)` only appends `(child, options)` to `self._blueprints` (`:271`). It can't register a blueprint on itself.\n\n### Registering on an app\n`App.register_blueprint` (`sansio/app.py:570`) just calls `blueprint.register(app, options)`. `Blueprint.register` (`sansio/blueprints.py:273`) then does the following:\n\n1. **Name.** The name is `name_prefix.name`, where `name` comes from the `name=` option or the blueprint's own name. If it's already in `app.blueprints`, it raises `ValueError`. To register one blueprint twice, give it a unique `name=`.\n2. **Bookkeeping.** It computes `first_bp_registration` and `first_name_registration`. Then it sets `app.blueprints[name] = self` and `_got_registered_once = True`.\n3. **Setup state.** `make_setup_state` builds a `BlueprintSetupState` (`:34`). It resolves `subdomain`, `url_prefix` and `url_defaults`. A registration option wins over the blueprint's own value, except that `url_defaults` are merged. It also resolves `name` and `name_prefix`.\n4. **Static route.** If the blueprint has a static folder, it adds `<static_url_path>/<path:filename>` with the endpoint `static`.\n5. **Merge handlers.** On the first registration, `_merge_blueprint_funcs` (`:379`) copies the blueprint's data into the app:\n   - Error handlers are copied under the key `name` or `name.<key>`.\n   - `view_functions` are copied.\n   - The before, after and teardown request functions, URL default functions, URL value preprocessors and template context processors are extended under the key `name` or `name.<key>`. This is why a blueprint's handlers only run for its own endpoints.\n6. **Deferred callbacks.** Every function in `deferred_functions` is called with the state. For routes, `BlueprintSetupState.add_url_rule` (`:87`) does three things:\n   - It joins `url_prefix` and the rule.\n   - It sets the default subdomain and merges the defaults.\n   - It calls `app.add_url_rule` with the endpoint `\"{name_prefix}.{name}.{endpoint}\"`.\n7. **CLI.** If the blueprint has CLI commands, it attaches them according to `cli_group`:\n   - `None` merges them into the app's commands.\n   - The default sentinel makes a group named after the blueprint.\n   - A string makes a group with that name.\n8. **Nested blueprints.** For each child in `_blueprints`, it combines the parent and child subdomains (child first, then parent) and joins the url prefixes. It sets `name_prefix` to the parent's full name and calls `child.register(app, bp_options)` recursively.\n\n`app.iter_blueprints()` returns `app.blueprints.values()`, in registration order (`sansio/app.py:597`).\n\nShould I file this as a synthesis in `wiki/syntheses/`? It would be a lasting answer, and the Blueprints entity page is currently thin on registration.",
+    "ttft_ms": 4864,
     "type": "result",
-    "duration_ms": 30301,
-    "uuid": "349830f9-97c4-4a64-bd0f-21a00f633c2d",
-    "tool_calls": {
-      "refused": {
-        "read_only": 0,
-        "sent": 0,
-        "may_change": 1
-      },
-      "not_refused": {
-        "read_only": 6,
-        "sent": 0,
-        "may_change": 1
-      }
-    },
-    "ttft_stream_ms": 5275,
-    "time_to_request_ms": 4559,
-    "time_to_request_phases_ms": {
-      "other": 1,
-      "system_prompt": 38,
-      "resume_other": 0,
-      "process_user_input": 0,
-      "input_attachments": 1,
-      "input_hooks": 0,
-      "conversation_append": 0,
-      "tool_pool_refresh": 1,
-      "init_message": 0,
-      "init_frame_send": 0,
-      "engine_pickup": 0,
-      "loop_entry": 1,
-      "message_prep": 0,
-      "model_config_wait": 0,
-      "autocompact": 0,
-      "request_announcements": 4514,
-      "query_setup": 0,
-      "model_gates": 0,
-      "tool_schema_build": 1,
-      "message_normalization": 0,
-      "client_creation": 0,
-      "request_build": 2
-    },
-    "turn_start_resume_kind": "none",
-    "process_turn_index": 0,
-    "time_to_request_loop_lag_ms": 5,
-    "time_to_request_cpu_ms": 112,
-    "time_to_request_major_faults": 0,
-    "input_attachments_detail": {
-      "slowest_producer": "deferred_tools_delta",
-      "slowest_producer_ms": 0,
-      "cpu_ms": 1,
-      "major_faults": 0,
-      "setup_ms": 0,
-      "prompt_producers_ms": 0,
-      "ambient_start_ms": 0,
-      "ambient_wait_ms": 0,
-      "render_ms": 0,
-      "producers": 42,
-      "token_counts": 0
-    },
-    "tool_schema_build_detail": {
-      "betas_ms": 0,
-      "waits_ms": 0,
-      "placement_ms": 0,
-      "render_ms": 1,
-      "after_ms": 0,
-      "other_ms": 0,
-      "tools": 6,
-      "new_schemas": 6
-    },
-    "message_normalization_detail": {
-      "before_ms": 0,
-      "normalize_ms": 0,
-      "images_ms": 0,
-      "post_process_ms": 0,
-      "after_ms": 0,
-      "other_ms": 0,
-      "messages": 10,
-      "wire_messages": 2
-    },
-    "request_build_detail": {
-      "records_ms": 0,
-      "system_ms": 0,
-      "headers_ms": 0,
-      "cache_break_record_ms": 1,
-      "plans_ms": 0,
-      "retry_setup_ms": 0,
-      "sent_build_ms": 0,
-      "record_attempt_ms": 0,
-      "other_ms": 1,
-      "sent_build_safety_context_ms": 0,
-      "sent_build_cache_breakpoints_ms": 0,
-      "sent_build_surrogate_scan_ms": 0
-    },
-    "first_content_frame_ms": 5275,
+    "duration_ms": 24150,
+    "uuid": "5caa81a2-350f-4ca9-82e6-c50a8d33acee",
+    "ttft_stream_ms": 4363,
+    "time_to_request_ms": 3702,
+    "first_content_frame_ms": 4363,
     "queued_turn_count": 0,
     "result_index": 0,
-    "credential_expires_at": "2026-12-24T11:31:40.411Z"
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
   }
 }

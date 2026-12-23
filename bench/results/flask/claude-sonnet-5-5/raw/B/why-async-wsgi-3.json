@@ -4,39 +4,39 @@
   "cond": "B",
   "rep": 3,
   "model": "claude-sonnet-5-5",
-  "claude": "2.1.353 (Claude Code)",
-  "date": "2026-12-22",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
   "fixture": "22d924701a6ae2e4cd01e9a15bbaf3946094af65",
   "metrics": {
-    "input_tokens": 79631,
-    "output_tokens": 1607,
-    "cache_read_tokens": 69839,
-    "cost_usd": 0.062197899999999993,
+    "input_tokens": 76972,
+    "output_tokens": 2145,
+    "cache_read_tokens": 62204,
+    "cost_usd": 0.0817365,
     "turns": 7,
-    "duration_ms": 26115,
-    "permission_denials": 1,
+    "duration_ms": 19906,
+    "permission_denials": 0,
     "is_error": false
   },
   "facts_hit": [
     true,
-    false,
+    true,
     true,
     false
   ],
-  "score": 0.5,
-  "answer": "The wiki barely covers this question, so I can only answer a small part from it.\n\n**What the wiki says**\n- Flask has an optional `async` extra that installs `asgiref` ([Codebase at 22d9247](sources/codebase-22d9247.md)).\n- Flask is described as the WSGI application. [Flask application](entities/flask-app.md) and [Request lifecycle](concepts/request-lifecycle.md) cover this, and each request goes through `wsgi_app`.\n\n**What the wiki doesn't cover**\n- **How async views run:** [not in wiki]. No page describes `ensure_sync`, how a coroutine is run, or what `asgiref` does in this path.\n- **Why it was designed this way:** [not in wiki]. No source in the wiki records the rationale, so I'm not going to make one up.\n\nI logged the query in `wiki/log.md` and didn't file a synthesis page, since there's nothing substantive to file.\n\nTwo ways to close the gap:\n1. I read the Flask code, starting with the `ensure_sync` and `async_to_sync` paths in `app.py`, and write a concept page with `code_paths` and `verified_at`. This answers the \"how\" and verifies it against the code.\n2. For the \"why\", you ingest a source such as the Flask docs on async or the changelog, or a design discussion. The code can't tell us the rationale.\n\nWant me to do the first one?",
+  "score": 0.75,
+  "answer": "## How Flask runs async views\n\n**What the wiki covers:** only fragments.\n- `ensure_sync` \"wraps sync view functions for async support\" ([flask-app](knowledge/wiki/entities/flask-app.md)). That wording is slightly off: it wraps `async def` views and returns plain `def` views unchanged (see the code below).\n- `dispatch_request()` calls the view through `ensure_sync` ([request-lifecycle](knowledge/wiki/concepts/request-lifecycle.md)).\n- `request_started` and `request_finished` are sent with `_async_wrapper=self.ensure_sync` ([signals](knowledge/wiki/concepts/signals.md)).\n- `async` is an optional extra that installs `asgiref>=3.2` ([packaging-and-dependencies](knowledge/wiki/concepts/packaging-and-dependencies.md)).\n\n**[not in wiki], answered from the code (`src/flask/app.py:966-1001`):**\n- `Flask.ensure_sync(func)` checks `iscoroutinefunction(func)`. Plain functions come back as-is. Coroutine functions go through `Flask.async_to_sync`.\n- `async_to_sync` imports `asgiref.sync.async_to_sync` and wraps the coroutine function in it.\n- Each call is therefore a blocking sync call. It runs the coroutine in an event loop, in a thread, and waits for the result.\n- If `asgiref` is missing, it raises `RuntimeError(\"Install Flask with the 'async' extra\u2026\")`.\n- Both methods are documented as override points for changing how async views run.\n\n## Why it was designed this way\n\n**[not in wiki].** From `docs/async-await.rst`:\n- Flask is a WSGI application, and one worker handles one request/response cycle. A bridge at the view boundary lets WSGI keep working unchanged while views can still use `await`.\n- Each request still occupies one worker, so concurrency per worker doesn't increase. What you gain is concurrent IO inside a single view, such as several DB queries or API calls via `asyncio.gather`.\n- The loop stops when the view finishes, so `asyncio.create_task` background tasks are cancelled. The docs suggest a task queue, or serving through ASGI with asgiref's `WsgiToAsgi`, which keeps a persistent loop.\n- The docs say this is less performant than async-first frameworks and recommend Quart for mostly-async codebases. Quart is a reimplementation of Flask on ASGI that handles many concurrent requests, long-running requests and websockets. Gevent is the other option.\n\nThe docs don't state the design rationale in so many words. \"Keep the WSGI model and add opt-in async at the view level\" is my reading of what they describe, not something they say outright.\n\nWould you like me to file this as a synthesis in `wiki/syntheses/`? I'd also correct the `ensure_sync` description in `flask-app.md`.",
   "output": {
-    "duration_api_ms": 12660,
+    "duration_api_ms": 15372,
     "stop_reason": "end_turn",
-    "session_id": "29562a62-4fb3-45d1-be3c-f98a3c451e6a",
-    "total_cost_usd": 0.062197899999999993,
+    "session_id": "dc9868cf-50fb-48c9-a88f-6ee831384edf",
+    "total_cost_usd": 0.0817365,
     "usage": {
       "input_tokens": 12,
-      "cache_creation_input_tokens": 9780,
-      "cache_read_input_tokens": 69839,
-      "output_tokens": 1607,
+      "cache_creation_input_tokens": 13520,
+      "cache_read_input_tokens": 62204,
+      "output_tokens": 2128,
       "output_tokens_details": {
-        "thinking_tokens": 128
+        "thinking_tokens": 39
       },
       "server_tool_use": {
         "web_search_requests": 0,
@@ -44,19 +44,19 @@
       },
       "service_tier": "standard",
       "cache_creation": {
-        "ephemeral_1h_input_tokens": 9780,
+        "ephemeral_1h_input_tokens": 13520,
         "ephemeral_5m_input_tokens": 0
       },
       "inference_geo": "global",
       "iterations": [
         {
           "input_tokens": 2,
-          "output_tokens": 458,
-          "cache_read_input_tokens": 14731,
-          "cache_creation_input_tokens": 387,
+          "output_tokens": 978,
+          "cache_read_input_tokens": 17707,
+          "cache_creation_input_tokens": 1151,
           "cache_creation": {
             "ephemeral_5m_input_tokens": 0,
-            "ephemeral_1h_input_tokens": 387
+            "ephemeral_1h_input_tokens": 1151
           },
           "type": "message"
         }
@@ -65,32 +65,40 @@
       "fallback_credit": null
     },
     "modelUsage": {
-      "claude-sonnet-5-5": {
-        "inputTokens": 12,
-        "outputTokens": 1607,
-        "cacheReadInputTokens": 69839,
-        "cacheCreationInputTokens": 9780,
+      "claude-haiku-5-5": {
+        "inputTokens": 1236,
+        "outputTokens": 17,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
         "webSearchRequests": 0,
-        "costUSD": 0.062197899999999993,
+        "costUSD": 0.00013209999999999999,
         "contextWindow": 1000000,
         "maxOutputTokens": 128000,
-        "thinkingTokens": 128,
+        "thinkingTokens": 0,
         "cacheCreationEphemeral5mInputTokens": 0,
-        "cacheCreationEphemeral1hInputTokens": 9780,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 12,
+        "outputTokens": 2128,
+        "cacheReadInputTokens": 62204,
+        "cacheCreationInputTokens": 13520,
+        "webSearchRequests": 0,
+        "costUSD": 0.08160440000000001,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 39,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 13520,
         "canonicalModel": "claude-sonnet-5-5",
         "provider": "firstParty",
         "costBasis": "list"
       }
     },
-    "permission_denials": [
-      {
-        "tool_name": "Bash",
-        "tool_use_id": "toolu_01Ep7aryhDmqNnKrKzHNNJLi",
-        "tool_input": {
-          "command": "printf '\\n## [2026-12-22] query | How Flask runs async views and why it is not ASGI\\n\\nRead index, sources/codebase-22d9247.md. Wiki only records the optional `async` extra (asgiref); the mechanism and design rationale are [not in wiki]. No page filed.\\n' >> log.md && tail -4 log.md"
-        }
-      }
-    ],
+    "permission_denials": [],
     "terminal_reason": "completed",
     "fast_mode_state": "off",
     "fast_mode_disabled_reason": "sdk_opt_in_required",
@@ -123,104 +131,16 @@
     "num_turns": 7,
     "subtype": "success",
     "api_error_status": null,
-    "result": "The wiki barely covers this question, so I can only answer a small part from it.\n\n**What the wiki says**\n- Flask has an optional `async` extra that installs `asgiref` ([Codebase at 22d9247](sources/codebase-22d9247.md)).\n- Flask is described as the WSGI application. [Flask application](entities/flask-app.md) and [Request lifecycle](concepts/request-lifecycle.md) cover this, and each request goes through `wsgi_app`.\n\n**What the wiki doesn't cover**\n- **How async views run:** [not in wiki]. No page describes `ensure_sync`, how a coroutine is run, or what `asgiref` does in this path.\n- **Why it was designed this way:** [not in wiki]. No source in the wiki records the rationale, so I'm not going to make one up.\n\nI logged the query in `wiki/log.md` and didn't file a synthesis page, since there's nothing substantive to file.\n\nTwo ways to close the gap:\n1. I read the Flask code, starting with the `ensure_sync` and `async_to_sync` paths in `app.py`, and write a concept page with `code_paths` and `verified_at`. This answers the \"how\" and verifies it against the code.\n2. For the \"why\", you ingest a source such as the Flask docs on async or the changelog, or a design discussion. The code can't tell us the rationale.\n\nWant me to do the first one?",
-    "ttft_ms": 6604,
+    "result": "## How Flask runs async views\n\n**What the wiki covers:** only fragments.\n- `ensure_sync` \"wraps sync view functions for async support\" ([flask-app](knowledge/wiki/entities/flask-app.md)). That wording is slightly off: it wraps `async def` views and returns plain `def` views unchanged (see the code below).\n- `dispatch_request()` calls the view through `ensure_sync` ([request-lifecycle](knowledge/wiki/concepts/request-lifecycle.md)).\n- `request_started` and `request_finished` are sent with `_async_wrapper=self.ensure_sync` ([signals](knowledge/wiki/concepts/signals.md)).\n- `async` is an optional extra that installs `asgiref>=3.2` ([packaging-and-dependencies](knowledge/wiki/concepts/packaging-and-dependencies.md)).\n\n**[not in wiki], answered from the code (`src/flask/app.py:966-1001`):**\n- `Flask.ensure_sync(func)` checks `iscoroutinefunction(func)`. Plain functions come back as-is. Coroutine functions go through `Flask.async_to_sync`.\n- `async_to_sync` imports `asgiref.sync.async_to_sync` and wraps the coroutine function in it.\n- Each call is therefore a blocking sync call. It runs the coroutine in an event loop, in a thread, and waits for the result.\n- If `asgiref` is missing, it raises `RuntimeError(\"Install Flask with the 'async' extra\u2026\")`.\n- Both methods are documented as override points for changing how async views run.\n\n## Why it was designed this way\n\n**[not in wiki].** From `docs/async-await.rst`:\n- Flask is a WSGI application, and one worker handles one request/response cycle. A bridge at the view boundary lets WSGI keep working unchanged while views can still use `await`.\n- Each request still occupies one worker, so concurrency per worker doesn't increase. What you gain is concurrent IO inside a single view, such as several DB queries or API calls via `asyncio.gather`.\n- The loop stops when the view finishes, so `asyncio.create_task` background tasks are cancelled. The docs suggest a task queue, or serving through ASGI with asgiref's `WsgiToAsgi`, which keeps a persistent loop.\n- The docs say this is less performant than async-first frameworks and recommend Quart for mostly-async codebases. Quart is a reimplementation of Flask on ASGI that handles many concurrent requests, long-running requests and websockets. Gevent is the other option.\n\nThe docs don't state the design rationale in so many words. \"Keep the WSGI model and add opt-in async at the view level\" is my reading of what they describe, not something they say outright.\n\nWould you like me to file this as a synthesis in `wiki/syntheses/`? I'd also correct the `ensure_sync` description in `flask-app.md`.",
+    "ttft_ms": 6178,
     "type": "result",
-    "duration_ms": 26115,
-    "uuid": "bbf84cbb-022a-4a5f-a424-25e6a0d136cf",
-    "tool_calls": {
-      "refused": {
-        "read_only": 0,
-        "sent": 0,
-        "may_change": 1
-      },
-      "not_refused": {
-        "read_only": 4,
-        "sent": 0,
-        "may_change": 1
-      }
-    },
-    "ttft_stream_ms": 6149,
-    "time_to_request_ms": 5417,
-    "time_to_request_phases_ms": {
-      "other": 1,
-      "system_prompt": 34,
-      "resume_other": 0,
-      "process_user_input": 1,
-      "input_attachments": 1,
-      "input_hooks": 0,
-      "conversation_append": 0,
-      "tool_pool_refresh": 0,
-      "init_message": 1,
-      "init_frame_send": 0,
-      "engine_pickup": 0,
-      "loop_entry": 1,
-      "message_prep": 0,
-      "model_config_wait": 0,
-      "autocompact": 0,
-      "request_announcements": 5375,
-      "query_setup": 0,
-      "model_gates": 0,
-      "tool_schema_build": 1,
-      "message_normalization": 1,
-      "client_creation": 0,
-      "request_build": 1
-    },
-    "turn_start_resume_kind": "none",
-    "process_turn_index": 0,
-    "time_to_request_loop_lag_ms": 7,
-    "time_to_request_cpu_ms": 121,
-    "time_to_request_major_faults": 1,
-    "input_attachments_detail": {
-      "slowest_producer": "deferred_tools_delta",
-      "slowest_producer_ms": 0,
-      "cpu_ms": 1,
-      "major_faults": 0,
-      "setup_ms": 0,
-      "prompt_producers_ms": 0,
-      "ambient_start_ms": 0,
-      "ambient_wait_ms": 0,
-      "render_ms": 0,
-      "producers": 42,
-      "token_counts": 0
-    },
-    "tool_schema_build_detail": {
-      "betas_ms": 0,
-      "waits_ms": 0,
-      "placement_ms": 0,
-      "render_ms": 1,
-      "after_ms": 0,
-      "other_ms": 0,
-      "tools": 6,
-      "new_schemas": 6
-    },
-    "message_normalization_detail": {
-      "before_ms": 0,
-      "normalize_ms": 0,
-      "images_ms": 0,
-      "post_process_ms": 0,
-      "after_ms": 0,
-      "other_ms": 1,
-      "messages": 10,
-      "wire_messages": 2
-    },
-    "request_build_detail": {
-      "records_ms": 0,
-      "system_ms": 0,
-      "headers_ms": 0,
-      "cache_break_record_ms": 1,
-      "plans_ms": 0,
-      "retry_setup_ms": 0,
-      "sent_build_ms": 0,
-      "record_attempt_ms": 0,
-      "other_ms": 0,
-      "sent_build_safety_context_ms": 0,
-      "sent_build_cache_breakpoints_ms": 0,
-      "sent_build_surrogate_scan_ms": 0
-    },
-    "first_content_frame_ms": 6149,
+    "duration_ms": 19906,
+    "uuid": "c1b08ecf-1dad-4c85-8644-8b1ffc0ed99d",
+    "ttft_stream_ms": 5653,
+    "time_to_request_ms": 4991,
+    "first_content_frame_ms": 5653,
     "queued_turn_count": 0,
     "result_index": 0,
-    "credential_expires_at": "2026-12-24T11:31:40.411Z"
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
   }
 }

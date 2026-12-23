@@ -1,0 +1,206 @@
+{
+  "id": "why-explicit-app",
+  "kind": "decision",
+  "cond": "B",
+  "rep": 2,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.353 (Claude Code)",
+  "date": "2026-12-22",
+  "fixture": "22d924701a6ae2e4cd01e9a15bbaf3946094af65",
+  "metrics": {
+    "input_tokens": 88247,
+    "output_tokens": 2045,
+    "cache_read_tokens": 75543,
+    "cost_usd": 0.0787963,
+    "turns": 9,
+    "duration_ms": 28178,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    true,
+    true,
+    true
+  ],
+  "score": 1.0,
+  "answer": "The wiki doesn't cover why Flask requires an explicit app object. The answer below comes from `docs/design.rst`, which I read directly and which isn't ingested.\n\n## What the wiki covers\n\n- `Flask` is an ordinary class in `src/flask/app.py`. It is itself the WSGI application, because `__call__` delegates to `wsgi_app`. That's why middleware can wrap it with `app.wsgi_app = MyMiddleware(app.wsgi_app)` ([Flask application](entities/flask-app.md)).\n- The globals `current_app`, `g`, `request` and `session` are `LocalProxy` objects over context variables, and they only work while a context is active ([Contexts and proxies](concepts/contexts-and-proxies.md)). So the \"global\" access in Flask is per context. It doesn't come from one implicit app object.\n\n## Why Flask does it (not in wiki)\n\nAccording to `docs/design.rst`, there are three reasons:\n\n1. **Multiple instances.** An implicit app object would allow only one application at a time. Faking several apps needs workarounds such as a stack of applications. With an explicit object you can create several apps, and everything an app allocated is freed when it is deleted.\n2. **Subclassing.** You can subclass `Flask` to change its behaviour. That would take hacks if the object were pre-created from a class that isn't exposed.\n3. **Package name.** Flask uses the `__name__` you pass to locate resources relative to your module, such as templates and static files. An implicit object couldn't know which module is yours.\n\nThe docs add a fourth point, \"explicit is better than implicit\": the object is your WSGI application, and you don't have to remember anything else.\n\n## Gaps\n\n- No wiki page records the design rationale. `docs/` is listed under \"Not yet covered\" in the [overview](overview.md).\n- The wiki also doesn't say how resource and package-name resolution (`import_name`, `root_path`) works.\n\nI appended an entry to `wiki/log.md`. Do you want me to ingest `docs/design.rst` and file this as a page in `wiki/syntheses/`? I haven't filed anything yet.",
+  "output": {
+    "duration_api_ms": 15663,
+    "stop_reason": "end_turn",
+    "session_id": "9872e338-2587-46b9-9592-7115ad376051",
+    "total_cost_usd": 0.0787963,
+    "usage": {
+      "input_tokens": 12,
+      "cache_creation_input_tokens": 12692,
+      "cache_read_input_tokens": 75543,
+      "output_tokens": 2045,
+      "output_tokens_details": {
+        "thinking_tokens": 134
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 12692,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 705,
+          "cache_read_input_tokens": 17672,
+          "cache_creation_input_tokens": 358,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 358
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-sonnet-5-5": {
+        "inputTokens": 12,
+        "outputTokens": 2045,
+        "cacheReadInputTokens": 75543,
+        "cacheCreationInputTokens": 12692,
+        "webSearchRequests": 0,
+        "costUSD": 0.0787963,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 134,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 12692,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 9,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "The wiki doesn't cover why Flask requires an explicit app object. The answer below comes from `docs/design.rst`, which I read directly and which isn't ingested.\n\n## What the wiki covers\n\n- `Flask` is an ordinary class in `src/flask/app.py`. It is itself the WSGI application, because `__call__` delegates to `wsgi_app`. That's why middleware can wrap it with `app.wsgi_app = MyMiddleware(app.wsgi_app)` ([Flask application](entities/flask-app.md)).\n- The globals `current_app`, `g`, `request` and `session` are `LocalProxy` objects over context variables, and they only work while a context is active ([Contexts and proxies](concepts/contexts-and-proxies.md)). So the \"global\" access in Flask is per context. It doesn't come from one implicit app object.\n\n## Why Flask does it (not in wiki)\n\nAccording to `docs/design.rst`, there are three reasons:\n\n1. **Multiple instances.** An implicit app object would allow only one application at a time. Faking several apps needs workarounds such as a stack of applications. With an explicit object you can create several apps, and everything an app allocated is freed when it is deleted.\n2. **Subclassing.** You can subclass `Flask` to change its behaviour. That would take hacks if the object were pre-created from a class that isn't exposed.\n3. **Package name.** Flask uses the `__name__` you pass to locate resources relative to your module, such as templates and static files. An implicit object couldn't know which module is yours.\n\nThe docs add a fourth point, \"explicit is better than implicit\": the object is your WSGI application, and you don't have to remember anything else.\n\n## Gaps\n\n- No wiki page records the design rationale. `docs/` is listed under \"Not yet covered\" in the [overview](overview.md).\n- The wiki also doesn't say how resource and package-name resolution (`import_name`, `root_path`) works.\n\nI appended an entry to `wiki/log.md`. Do you want me to ingest `docs/design.rst` and file this as a page in `wiki/syntheses/`? I haven't filed anything yet.",
+    "ttft_ms": 5760,
+    "type": "result",
+    "duration_ms": 28178,
+    "uuid": "0403118c-d257-44fd-a59f-dedf03d8f8d8",
+    "ttft_stream_ms": 5395,
+    "time_to_request_ms": 4650,
+    "time_to_request_phases_ms": {
+      "other": 1,
+      "system_prompt": 31,
+      "resume_other": 0,
+      "process_user_input": 0,
+      "input_attachments": 1,
+      "input_hooks": 0,
+      "conversation_append": 0,
+      "tool_pool_refresh": 1,
+      "init_message": 0,
+      "init_frame_send": 0,
+      "engine_pickup": 0,
+      "loop_entry": 1,
+      "message_prep": 0,
+      "model_config_wait": 0,
+      "autocompact": 0,
+      "request_announcements": 4611,
+      "query_setup": 0,
+      "model_gates": 0,
+      "tool_schema_build": 1,
+      "message_normalization": 1,
+      "client_creation": 0,
+      "request_build": 2
+    },
+    "turn_start_resume_kind": "none",
+    "process_turn_index": 0,
+    "time_to_request_loop_lag_ms": 10,
+    "time_to_request_cpu_ms": 115,
+    "time_to_request_major_faults": 0,
+    "input_attachments_detail": {
+      "slowest_producer": "deferred_tools_delta",
+      "slowest_producer_ms": 0,
+      "cpu_ms": 1,
+      "major_faults": 0,
+      "setup_ms": 0,
+      "prompt_producers_ms": 0,
+      "ambient_start_ms": 0,
+      "ambient_wait_ms": 0,
+      "render_ms": 0,
+      "producers": 42,
+      "token_counts": 0
+    },
+    "tool_schema_build_detail": {
+      "betas_ms": 0,
+      "waits_ms": 0,
+      "placement_ms": 0,
+      "render_ms": 1,
+      "after_ms": 0,
+      "other_ms": 0,
+      "tools": 6,
+      "new_schemas": 6
+    },
+    "message_normalization_detail": {
+      "before_ms": 0,
+      "normalize_ms": 0,
+      "images_ms": 0,
+      "post_process_ms": 0,
+      "after_ms": 0,
+      "other_ms": 1,
+      "messages": 10,
+      "wire_messages": 2
+    },
+    "request_build_detail": {
+      "records_ms": 0,
+      "system_ms": 0,
+      "headers_ms": 0,
+      "cache_break_record_ms": 1,
+      "plans_ms": 0,
+      "retry_setup_ms": 0,
+      "sent_build_ms": 0,
+      "record_attempt_ms": 0,
+      "other_ms": 1,
+      "sent_build_safety_context_ms": 0,
+      "sent_build_cache_breakpoints_ms": 0,
+      "sent_build_surrogate_scan_ms": 0
+    },
+    "first_content_frame_ms": 5396,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2026-12-24T11:31:40.411Z"
+  }
+}
