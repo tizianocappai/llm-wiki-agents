@@ -49,7 +49,7 @@ For setup, bootstrap, update, help and decision capture: read the prompt file in
 - **update**: run `04-update.md`. Use `references/01-setup.md` as its reference copy of the setup prompt. Fetch nothing. To get a newer version, the user first runs `npx skills update llm-wiki`; say so if they ask for the latest version.
 - **help**: run `05-help.md`. It works with or without `[WIKI_DIR]/AGENTS.md`. Never run setup in its place.
 - **decision capture**: run `06-decision-capture.md`. Setup must be done first.
-- **daily use**: read `[WIKI_DIR]/AGENTS.md` in full, then run the workflow that matches the trigger, with its arguments. The workflows are in that schema, not in this skill. If the schema does not exist, offer setup.
+- **daily use**: read `[WIKI_DIR]/AGENTS.md` in full, then run the workflow that matches the trigger, with its arguments. The workflows are in that schema, not in this skill. If the schema does not exist, offer setup. Exception, `wiki query`: do not read the schema. Read `[WIKI_DIR]/wiki/index.md`, then only the pages that match; answer citing them; mark anything not covered as "[not in wiki]", then read the code for those parts and answer them too, citing file paths; write nothing, not even a log entry. If the answer has lasting value, offer to file it in `wiki/syntheses/`; if the user confirms, follow the QUERY workflow of the schema.
 
 ## Approval checkpoints
 
