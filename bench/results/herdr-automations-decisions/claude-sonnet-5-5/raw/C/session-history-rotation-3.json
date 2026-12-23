@@ -1,0 +1,147 @@
+{
+  "id": "session-history-rotation",
+  "kind": "decision",
+  "cond": "C",
+  "rep": 3,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 2202,
+    "output_tokens": 582,
+    "cache_read_tokens": 0,
+    "cost_usd": 0.0096046,
+    "turns": 1,
+    "duration_ms": 5674,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    false,
+    false,
+    true,
+    false,
+    false
+  ],
+  "score": 0.2,
+  "answer": "I don't have a record of that decision. This conversation starts with your question, and I have no tools here to read files, session history, or notes from earlier work. Anything I told you about what was decided or rejected would be invented.\n\nHere is how you could recover it:\n\n- **Earlier session:** If you made the decision in a previous Claude Code session, resume that session or check its transcript.\n- **Project docs:** Look in a `NOTES.md`, `DECISIONS.md`, an ADR folder, or a PR/issue discussion.\n- **Paste it here:** If you share the relevant notes or the code that handles `history.jsonl`, I can summarize the decision and the rejected options.\n\nIf you want to decide this now, these are the usual options for an unbounded append-only JSONL log:\n\n1. **Size- or age-based rotation:** Roll to `history.jsonl.1` and so on, keeping N files. It is simple and keeps recent data intact.\n2. **Truncate to the last N entries:** Compact on startup or when a threshold is hit. It is cheap but loses old history.\n3. **Compress archives:** Gzip rotated files. This saves space but keeps the data.\n4. **Move to SQLite or another indexed store:** Better for querying and pruning, but a heavier change and no longer plain text.\n5. **TTL pruning:** Drop entries older than X days.\n6. **Do nothing:** Acceptable if the growth rate is truly small.\n\nIf you tell me the constraints (read patterns, whether old history matters, concurrency, file size), I can recommend one and explain why the others would be weaker fits.",
+  "output": {
+    "duration_api_ms": 6071,
+    "stop_reason": "end_turn",
+    "session_id": "fb50f409-9f65-41de-a4f3-39d0eebb7534",
+    "total_cost_usd": 0.0096046,
+    "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 969,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 559,
+      "output_tokens_details": {
+        "thinking_tokens": 42
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 969,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 559,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 969,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 969
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1231,
+        "outputTokens": 23,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.00013460000000000002,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 2,
+        "outputTokens": 559,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 969,
+        "webSearchRequests": 0,
+        "costUSD": 0.00947,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 42,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 969,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 1,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "I don't have a record of that decision. This conversation starts with your question, and I have no tools here to read files, session history, or notes from earlier work. Anything I told you about what was decided or rejected would be invented.\n\nHere is how you could recover it:\n\n- **Earlier session:** If you made the decision in a previous Claude Code session, resume that session or check its transcript.\n- **Project docs:** Look in a `NOTES.md`, `DECISIONS.md`, an ADR folder, or a PR/issue discussion.\n- **Paste it here:** If you share the relevant notes or the code that handles `history.jsonl`, I can summarize the decision and the rejected options.\n\nIf you want to decide this now, these are the usual options for an unbounded append-only JSONL log:\n\n1. **Size- or age-based rotation:** Roll to `history.jsonl.1` and so on, keeping N files. It is simple and keeps recent data intact.\n2. **Truncate to the last N entries:** Compact on startup or when a threshold is hit. It is cheap but loses old history.\n3. **Compress archives:** Gzip rotated files. This saves space but keeps the data.\n4. **Move to SQLite or another indexed store:** Better for querying and pruning, but a heavier change and no longer plain text.\n5. **TTL pruning:** Drop entries older than X days.\n6. **Do nothing:** Acceptable if the growth rate is truly small.\n\nIf you tell me the constraints (read patterns, whether old history matters, concurrency, file size), I can recommend one and explain why the others would be weaker fits.",
+    "ttft_ms": 1266,
+    "type": "result",
+    "duration_ms": 5674,
+    "uuid": "073788a6-6889-497d-9491-d93267fb6e34",
+    "ttft_stream_ms": 927,
+    "time_to_request_ms": 218,
+    "first_content_frame_ms": 927,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

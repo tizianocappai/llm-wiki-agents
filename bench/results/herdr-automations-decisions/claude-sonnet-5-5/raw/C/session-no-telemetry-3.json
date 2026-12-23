@@ -1,0 +1,146 @@
+{
+  "id": "session-no-telemetry",
+  "kind": "decision",
+  "cond": "C",
+  "rep": 3,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 2187,
+    "output_tokens": 577,
+    "cache_read_tokens": 0,
+    "cost_usd": 0.009571600000000001,
+    "turns": 1,
+    "duration_ms": 5693,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    false,
+    false,
+    false,
+    true
+  ],
+  "score": 0.25,
+  "answer": "I can't tell you that. I have no record of your team's past discussions or decisions, and in this session I have no tools or file access, so I can't look through docs, issue trackers, ADRs, chat history, or the repo. Anything I said about what was decided would be invented.\n\nHere are some ways to find it:\n\n- **Repo docs**: look for `docs/adr/`, `DECISIONS.md`, `ARCHITECTURE.md`, or a `CHANGELOG` mentioning \"telemetry\", \"analytics\", or \"metrics\".\n- **Issues and PRs**: search your tracker (GitHub, Jira, Azure DevOps) for `telemetry`, `analytics`, `usage tracking`, `opt-in`, or `privacy`.\n- **Git history**: `git log --all --grep=telemetry -i` and `git log -S\"telemetry\" --all` will surface commits that added, removed, or discussed it. This directory isn't a git repo, so run it in the actual project checkout.\n- **Chat and meeting notes**: Teams/Slack, Confluence, or SharePoint, especially architecture or privacy review threads.\n- **Compliance or security reviews**: in an Accenture or client context, data protection or security sign-off documents often record why telemetry was accepted or rejected.\n\nIf you paste in the relevant threads, ADRs, or notes, I can summarize the decision and reasoning, or lay out the trade-offs. If you're still deciding, I can help draft an ADR covering options like no telemetry, opt-in, or anonymized aggregate metrics, with considerations such as privacy and GDPR, consent, data minimization, self-hosted vs. third-party backends, and maintenance cost.",
+  "output": {
+    "duration_api_ms": 6217,
+    "stop_reason": "end_turn",
+    "session_id": "2fe2a883-13dc-4867-8fdd-8dd2618ed4ff",
+    "total_cost_usd": 0.009571600000000001,
+    "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 964,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 558,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 964,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 558,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 964,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 964
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1221,
+        "outputTokens": 19,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.0001316,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 2,
+        "outputTokens": 558,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 964,
+        "webSearchRequests": 0,
+        "costUSD": 0.00944,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 964,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 1,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "I can't tell you that. I have no record of your team's past discussions or decisions, and in this session I have no tools or file access, so I can't look through docs, issue trackers, ADRs, chat history, or the repo. Anything I said about what was decided would be invented.\n\nHere are some ways to find it:\n\n- **Repo docs**: look for `docs/adr/`, `DECISIONS.md`, `ARCHITECTURE.md`, or a `CHANGELOG` mentioning \"telemetry\", \"analytics\", or \"metrics\".\n- **Issues and PRs**: search your tracker (GitHub, Jira, Azure DevOps) for `telemetry`, `analytics`, `usage tracking`, `opt-in`, or `privacy`.\n- **Git history**: `git log --all --grep=telemetry -i` and `git log -S\"telemetry\" --all` will surface commits that added, removed, or discussed it. This directory isn't a git repo, so run it in the actual project checkout.\n- **Chat and meeting notes**: Teams/Slack, Confluence, or SharePoint, especially architecture or privacy review threads.\n- **Compliance or security reviews**: in an Accenture or client context, data protection or security sign-off documents often record why telemetry was accepted or rejected.\n\nIf you paste in the relevant threads, ADRs, or notes, I can summarize the decision and reasoning, or lay out the trade-offs. If you're still deciding, I can help draft an ADR covering options like no telemetry, opt-in, or anonymized aggregate metrics, with considerations such as privacy and GDPR, consent, data minimization, self-hosted vs. third-party backends, and maintenance cost.",
+    "ttft_ms": 5687,
+    "type": "result",
+    "duration_ms": 5693,
+    "uuid": "9d7d75f5-5abc-4296-99a4-98a5c6360891",
+    "ttft_stream_ms": 983,
+    "time_to_request_ms": 191,
+    "first_content_frame_ms": 983,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

@@ -1,0 +1,146 @@
+{
+  "id": "session-tick-battery",
+  "kind": "decision",
+  "cond": "C",
+  "rep": 3,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 2189,
+    "output_tokens": 597,
+    "cache_read_tokens": 0,
+    "cost_usd": 0.0097204,
+    "turns": 1,
+    "duration_ms": 6257,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    false,
+    false,
+    false
+  ],
+  "score": 0.25,
+  "answer": "I don't have access to your codebase here, so I can't see the daemon you're referring to or why its interval was set to 30 seconds. I'd just be guessing if I named a specific reason for your project.\n\nCommon reasons a daemon polls at 30s rather than 10s:\n\n- **Load reduction**: Three times fewer wake-ups, API calls, DB queries, or file stats. This adds up with many instances or clients.\n- **Rate limits**: Upstream services may throttle or bill by request count.\n- **Work duration**: If a tick can take 10+ seconds, a 10s interval risks overlapping runs or constant back-to-back execution.\n- **Acceptable latency**: If a 30s delay in detecting changes is fine for the use case, there's no reason to poll faster.\n- **Health-check conventions**: Many systems use 30s as a heartbeat or liveness interval, with timeouts set at some multiple of it (e.g., 90s for three missed beats).\n- **Power and resource use**: On laptops or battery-powered devices, frequent wake-ups matter.\n- **Thundering herd or jitter considerations**: Longer intervals with jitter spread load better.\n\nTo find the actual reason in your project, you could:\n\n1. Search for the constant (e.g., `grep -rn \"30\" ` near names like `interval`, `tick`, `poll`) and read the surrounding comments.\n2. Run `git log -S` or `git blame` on that line to find the commit and message that introduced it.\n3. Check the PR, issue, or design doc linked from that commit.\n4. Check for a config option or env var that overrides it, which often has documentation.\n\nIf you paste the relevant code or commit message, I can help work out the reasoning, or whether 10 seconds would be a safe change.",
+  "output": {
+    "duration_api_ms": 6617,
+    "stop_reason": "end_turn",
+    "session_id": "ef2db029-62ac-44ce-9c7c-f90ed642bf67",
+    "total_cost_usd": 0.0097204,
+    "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 963,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 573,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 963,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 573,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 963,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 963
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1224,
+        "outputTokens": 24,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.00013440000000000001,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 2,
+        "outputTokens": 573,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 963,
+        "webSearchRequests": 0,
+        "costUSD": 0.009586,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 963,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 1,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "I don't have access to your codebase here, so I can't see the daemon you're referring to or why its interval was set to 30 seconds. I'd just be guessing if I named a specific reason for your project.\n\nCommon reasons a daemon polls at 30s rather than 10s:\n\n- **Load reduction**: Three times fewer wake-ups, API calls, DB queries, or file stats. This adds up with many instances or clients.\n- **Rate limits**: Upstream services may throttle or bill by request count.\n- **Work duration**: If a tick can take 10+ seconds, a 10s interval risks overlapping runs or constant back-to-back execution.\n- **Acceptable latency**: If a 30s delay in detecting changes is fine for the use case, there's no reason to poll faster.\n- **Health-check conventions**: Many systems use 30s as a heartbeat or liveness interval, with timeouts set at some multiple of it (e.g., 90s for three missed beats).\n- **Power and resource use**: On laptops or battery-powered devices, frequent wake-ups matter.\n- **Thundering herd or jitter considerations**: Longer intervals with jitter spread load better.\n\nTo find the actual reason in your project, you could:\n\n1. Search for the constant (e.g., `grep -rn \"30\" ` near names like `interval`, `tick`, `poll`) and read the surrounding comments.\n2. Run `git log -S` or `git blame` on that line to find the commit and message that introduced it.\n3. Check the PR, issue, or design doc linked from that commit.\n4. Check for a config option or env var that overrides it, which often has documentation.\n\nIf you paste the relevant code or commit message, I can help work out the reasoning, or whether 10 seconds would be a safe change.",
+    "ttft_ms": 6243,
+    "type": "result",
+    "duration_ms": 6257,
+    "uuid": "2be6503c-db17-45c4-aec4-21355d100898",
+    "ttft_stream_ms": 1096,
+    "time_to_request_ms": 319,
+    "first_content_frame_ms": 1096,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

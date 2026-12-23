@@ -1,0 +1,147 @@
+{
+  "id": "cross-cleanup",
+  "kind": "cross-cutting",
+  "cond": "C",
+  "rep": 2,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 2199,
+    "output_tokens": 508,
+    "cache_read_tokens": 0,
+    "cost_usd": 0.0088777,
+    "turns": 1,
+    "duration_ms": 4476,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    false,
+    true,
+    false,
+    false
+  ],
+  "score": 0.4,
+  "answer": "I can't tell you how your cleanup command works because I don't know which tool you mean. I have no file or repository access here, and the working directory isn't a git repository, so I can't inspect the code. \"Run worktrees\" and a \"cleanup command\" could belong to many different projects, and guessing would likely give you a wrong answer.\n\nIf you can tell me which tool this is, or paste the relevant source (the cleanup command's implementation, its config, or its `--help` output), I can walk through the logic with you.\n\nIn the meantime, here are the criteria that tools like this commonly use to decide what is safe to remove:\n\n- **Run status:** finished, failed, or cancelled runs are removable, while active or in-progress runs are kept.\n- **Age:** worktrees older than a threshold (for example `--older-than 7d`) are removed, and recent ones are kept.\n- **Git state:** worktrees with uncommitted changes, unpushed commits, or unmerged branches are kept unless forced.\n- **Merge status:** branches already merged into the main branch are removed.\n- **Locks or markers:** worktrees that are locked (`git worktree lock`) or flagged to keep are skipped.\n- **Orphan detection:** worktrees whose directory or run record no longer exists are pruned (`git worktree prune`).\n- **Dry run or force flags:** `--dry-run` shows what would be removed, and `--force` overrides the safety checks.\n\nIf you share the command name or the code, I can give you the specific rules it applies.",
+  "output": {
+    "duration_api_ms": 5149,
+    "stop_reason": "end_turn",
+    "session_id": "f2be9cb0-7a4d-4e7d-959e-d3554fa331c9",
+    "total_cost_usd": 0.0088777,
+    "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 970,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 486,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 970,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 486,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 970,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 970
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1227,
+        "outputTokens": 22,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.0001337,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 2,
+        "outputTokens": 486,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 970,
+        "webSearchRequests": 0,
+        "costUSD": 0.008744,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 970,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 1,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "I can't tell you how your cleanup command works because I don't know which tool you mean. I have no file or repository access here, and the working directory isn't a git repository, so I can't inspect the code. \"Run worktrees\" and a \"cleanup command\" could belong to many different projects, and guessing would likely give you a wrong answer.\n\nIf you can tell me which tool this is, or paste the relevant source (the cleanup command's implementation, its config, or its `--help` output), I can walk through the logic with you.\n\nIn the meantime, here are the criteria that tools like this commonly use to decide what is safe to remove:\n\n- **Run status:** finished, failed, or cancelled runs are removable, while active or in-progress runs are kept.\n- **Age:** worktrees older than a threshold (for example `--older-than 7d`) are removed, and recent ones are kept.\n- **Git state:** worktrees with uncommitted changes, unpushed commits, or unmerged branches are kept unless forced.\n- **Merge status:** branches already merged into the main branch are removed.\n- **Locks or markers:** worktrees that are locked (`git worktree lock`) or flagged to keep are skipped.\n- **Orphan detection:** worktrees whose directory or run record no longer exists are pruned (`git worktree prune`).\n- **Dry run or force flags:** `--dry-run` shows what would be removed, and `--force` overrides the safety checks.\n\nIf you share the command name or the code, I can give you the specific rules it applies.",
+    "ttft_ms": 4462,
+    "type": "result",
+    "duration_ms": 4476,
+    "uuid": "132dbd9d-5372-4f0e-a883-fc55b6d73057",
+    "ttft_stream_ms": 839,
+    "time_to_request_ms": 209,
+    "first_content_frame_ms": 839,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

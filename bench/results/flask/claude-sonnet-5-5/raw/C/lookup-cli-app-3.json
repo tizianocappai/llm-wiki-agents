@@ -1,0 +1,145 @@
+{
+  "id": "lookup-cli-app",
+  "kind": "lookup",
+  "cond": "C",
+  "rep": 3,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "22d924701a6ae2e4cd01e9a15bbaf3946094af65",
+  "metrics": {
+    "input_tokens": 2169,
+    "output_tokens": 757,
+    "cache_read_tokens": 0,
+    "cost_usd": 0.011326899999999999,
+    "turns": 1,
+    "duration_ms": 6905,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    true,
+    true
+  ],
+  "score": 1.0,
+  "answer": "The `flask` command locates your application using `FlaskGroup` and `ScriptInfo` (in `flask.cli`). The lookup order is:\n\n## 1. The `--app` option (or `FLASK_APP` env var)\n\nIf you pass `--app` (or `-A`), or set `FLASK_APP`, that value is used. It can take several forms:\n\n- **A module name:** `--app hello` imports `hello` (or `hello/__init__.py`).\n- **A file path:** `--app hello.py` is converted to a module import.\n- **A module with an attribute:** `--app hello:app2` uses the named variable.\n- **A factory call:** `--app \"hello:create_app('dev')\"` calls the factory with literal arguments.\n- **A package/dotted path:** `--app package.module`.\n\n## 2. Auto-discovery by default filename\n\nIf neither is set, Flask looks in the current directory for `wsgi.py`, then `app.py`, and imports whichever it finds first.\n\n## 3. Finding the app object in the module\n\nAfter importing the module, Flask (via `find_best_app`) searches in this order:\n\n1. A module-level attribute named `app` or `application` that is a `Flask` instance.\n2. If there's exactly one `Flask` instance among the module's globals, it uses that.\n3. A factory function named `create_app` or `make_app`, which it calls with no arguments.\n\nIf none of these work, it raises a `NoAppException`, e.g. \"Could not locate a Flask application.\"\n\n## Related details\n\n- **`--app` can be repeated** in newer Flask versions (2.2+) for a chain of loading attempts, but typically you use one.\n- **`FLASK_DEBUG`/`--debug`** is separate and doesn't influence discovery.\n- **`.env` / `.flaskenv` files:** if `python-dotenv` is installed, Flask loads these before discovery, so `FLASK_APP` can be set there.\n- **Working directory matters:** imports are resolved relative to the current directory, which is added to `sys.path`.\n- **Custom commands:** an extension can register commands via the `flask.commands` entry point, but these are loaded independently of the app lookup.\n\nIf the app can't be found, `flask --app yourmodule run` is the most explicit way to fix it.",
+  "output": {
+    "duration_api_ms": 7181,
+    "stop_reason": "end_turn",
+    "session_id": "ab2feb93-ee18-43bb-8305-2852e773f31e",
+    "total_cost_usd": 0.011326899999999999,
+    "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 953,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 738,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 953,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 738,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 953,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 953
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1214,
+        "outputTokens": 19,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.0001309,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 2,
+        "outputTokens": 738,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 953,
+        "webSearchRequests": 0,
+        "costUSD": 0.011196,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 953,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 1,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "The `flask` command locates your application using `FlaskGroup` and `ScriptInfo` (in `flask.cli`). The lookup order is:\n\n## 1. The `--app` option (or `FLASK_APP` env var)\n\nIf you pass `--app` (or `-A`), or set `FLASK_APP`, that value is used. It can take several forms:\n\n- **A module name:** `--app hello` imports `hello` (or `hello/__init__.py`).\n- **A file path:** `--app hello.py` is converted to a module import.\n- **A module with an attribute:** `--app hello:app2` uses the named variable.\n- **A factory call:** `--app \"hello:create_app('dev')\"` calls the factory with literal arguments.\n- **A package/dotted path:** `--app package.module`.\n\n## 2. Auto-discovery by default filename\n\nIf neither is set, Flask looks in the current directory for `wsgi.py`, then `app.py`, and imports whichever it finds first.\n\n## 3. Finding the app object in the module\n\nAfter importing the module, Flask (via `find_best_app`) searches in this order:\n\n1. A module-level attribute named `app` or `application` that is a `Flask` instance.\n2. If there's exactly one `Flask` instance among the module's globals, it uses that.\n3. A factory function named `create_app` or `make_app`, which it calls with no arguments.\n\nIf none of these work, it raises a `NoAppException`, e.g. \"Could not locate a Flask application.\"\n\n## Related details\n\n- **`--app` can be repeated** in newer Flask versions (2.2+) for a chain of loading attempts, but typically you use one.\n- **`FLASK_DEBUG`/`--debug`** is separate and doesn't influence discovery.\n- **`.env` / `.flaskenv` files:** if `python-dotenv` is installed, Flask loads these before discovery, so `FLASK_APP` can be set there.\n- **Working directory matters:** imports are resolved relative to the current directory, which is added to `sys.path`.\n- **Custom commands:** an extension can register commands via the `flask.commands` entry point, but these are loaded independently of the app lookup.\n\nIf the app can't be found, `flask --app yourmodule run` is the most explicit way to fix it.",
+    "ttft_ms": 6892,
+    "type": "result",
+    "duration_ms": 6905,
+    "uuid": "0590d999-cb85-4d46-875c-bc00759a77f5",
+    "ttft_stream_ms": 1280,
+    "time_to_request_ms": 226,
+    "first_content_frame_ms": 1280,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

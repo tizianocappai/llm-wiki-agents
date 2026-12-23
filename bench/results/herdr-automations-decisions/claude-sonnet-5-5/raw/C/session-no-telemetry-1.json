@@ -1,0 +1,146 @@
+{
+  "id": "session-no-telemetry",
+  "kind": "decision",
+  "cond": "C",
+  "rep": 1,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 2183,
+    "output_tokens": 547,
+    "cache_read_tokens": 0,
+    "cost_usd": 0.009255600000000001,
+    "turns": 1,
+    "duration_ms": 5340,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    false,
+    false,
+    false,
+    true
+  ],
+  "score": 0.25,
+  "answer": "I can't answer this one. I have no record of your team's past discussions or decisions, and I can't read files, commit history, issue trackers, or docs from here. Whether usage telemetry was ever considered, and what was decided, isn't something I can tell you without making it up.\n\nPlaces where that kind of decision usually lives:\n\n- **Architecture decision records**: look for a `docs/adr/` or `decisions/` folder, or search for \"telemetry\", \"analytics\", or \"tracking\".\n- **Issue tracker or PRs**: search closed issues and PRs for \"telemetry\", \"analytics\", \"metrics\", or \"opt-in\".\n- **Git history**: `git log --all --grep=\"telemetry\" -i` will show commits that mention it, and `git log -S\"telemetry\"` finds where code containing it was added or removed.\n- **Chat and meeting notes**: Slack, Teams, Confluence, or Notion often hold the reasoning that never made it into the repo.\n- **Privacy or security reviews**: if this is client work, a data-protection or compliance review may have addressed it (GDPR, for example, often drives the decision to skip or make telemetry opt-in).\n\nAlso, the working directory I was started in isn't a git repository, so you may want to check you're in the right project folder before searching.\n\nIf you paste in relevant material, such as an ADR, a thread, or PR descriptions, I can help summarize the decision and the rationale. If you're weighing the question fresh, I can also lay out the usual tradeoffs (opt-in vs. opt-out, what to collect, privacy and compliance, self-hosted vs. third-party) to help you decide.",
+  "output": {
+    "duration_api_ms": 5992,
+    "stop_reason": "end_turn",
+    "session_id": "aab0e526-3cb4-4e6c-b302-36b1562ebadd",
+    "total_cost_usd": 0.009255600000000001,
+    "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 960,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 528,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 960,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 528,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 960,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 960
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1221,
+        "outputTokens": 19,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.0001316,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 2,
+        "outputTokens": 528,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 960,
+        "webSearchRequests": 0,
+        "costUSD": 0.009124,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 960,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 1,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "I can't answer this one. I have no record of your team's past discussions or decisions, and I can't read files, commit history, issue trackers, or docs from here. Whether usage telemetry was ever considered, and what was decided, isn't something I can tell you without making it up.\n\nPlaces where that kind of decision usually lives:\n\n- **Architecture decision records**: look for a `docs/adr/` or `decisions/` folder, or search for \"telemetry\", \"analytics\", or \"tracking\".\n- **Issue tracker or PRs**: search closed issues and PRs for \"telemetry\", \"analytics\", \"metrics\", or \"opt-in\".\n- **Git history**: `git log --all --grep=\"telemetry\" -i` will show commits that mention it, and `git log -S\"telemetry\"` finds where code containing it was added or removed.\n- **Chat and meeting notes**: Slack, Teams, Confluence, or Notion often hold the reasoning that never made it into the repo.\n- **Privacy or security reviews**: if this is client work, a data-protection or compliance review may have addressed it (GDPR, for example, often drives the decision to skip or make telemetry opt-in).\n\nAlso, the working directory I was started in isn't a git repository, so you may want to check you're in the right project folder before searching.\n\nIf you paste in relevant material, such as an ADR, a thread, or PR descriptions, I can help summarize the decision and the rationale. If you're weighing the question fresh, I can also lay out the usual tradeoffs (opt-in vs. opt-out, what to collect, privacy and compliance, self-hosted vs. third-party) to help you decide.",
+    "ttft_ms": 5329,
+    "type": "result",
+    "duration_ms": 5340,
+    "uuid": "1ba4ef98-9df9-42b7-98bc-182763016150",
+    "ttft_stream_ms": 809,
+    "time_to_request_ms": 224,
+    "first_content_frame_ms": 809,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

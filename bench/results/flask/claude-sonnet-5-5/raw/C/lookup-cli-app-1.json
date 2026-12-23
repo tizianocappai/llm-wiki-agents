@@ -1,0 +1,145 @@
+{
+  "id": "lookup-cli-app",
+  "kind": "lookup",
+  "cond": "C",
+  "rep": 1,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "22d924701a6ae2e4cd01e9a15bbaf3946094af65",
+  "metrics": {
+    "input_tokens": 2164,
+    "output_tokens": 777,
+    "cache_read_tokens": 0,
+    "cost_usd": 0.011506899999999999,
+    "turns": 1,
+    "duration_ms": 6665,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    true,
+    true
+  ],
+  "score": 1.0,
+  "answer": "The `flask` CLI locates the app through a process implemented in `flask.cli` (`ScriptInfo` and `locate_app`/`find_best_app`). The order is:\n\n## 1. The `--app` option / `FLASK_APP` environment variable\n\n`flask --app <value> run` takes priority. If it isn't given, Flask reads `FLASK_APP`. The value can be:\n\n- **A module name**: `--app hello` imports `hello` (or `hello/__init__.py`).\n- **A dotted module path**: `--app package.module`.\n- **A file path**: `--app hello.py` is converted to a module name, with its directory added to `sys.path`.\n- **A specific attribute or factory call**: `--app hello:app2` or `--app \"hello:create_app('dev')\"`. The part after the colon is parsed as a Python expression: either a name or a function call with literal arguments.\n\n## 2. Default fallback: `wsgi.py` then `app.py`\n\nIf neither `--app` nor `FLASK_APP` is set, Flask tries importing `wsgi.py` and then `app.py` from the current directory.\n\n## 3. Finding the application inside the module\n\nIf the value has no `:attr` part, `find_best_app` searches the imported module in this order:\n\n1. A module-level attribute named `app` or `application` that is a `Flask` instance.\n2. Otherwise, if there is exactly one `Flask` instance among the module's attributes, it uses that one.\n3. Otherwise, it looks for a factory function named `create_app` or `make_app`, and calls it with no arguments.\n4. If none of these work, it raises a `NoAppException`.\n\n## Related details\n\n- `.env` and `.flaskenv` files are loaded first (if `python-dotenv` is installed), so `FLASK_APP` can be defined there. Use `--env-file` or `--no-load-dotenv` to control this.\n- The current working directory is used as the import base, so you normally run `flask` from the project root (or the directory containing the module).\n- Import errors inside your app are shown as-is, rather than being masked as \"app not found,\" when the module is found but fails while importing.\n- Commands that don't need the app, such as `flask --help`, still work if the app can't be loaded. App-specific commands (custom commands, `routes`, `shell`) are only available when it loads successfully.",
+  "output": {
+    "duration_api_ms": 7129,
+    "stop_reason": "end_turn",
+    "session_id": "855482b3-2495-458b-b70a-47370664040c",
+    "total_cost_usd": 0.011506899999999999,
+    "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 948,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 758,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 948,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 758,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 948,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 948
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1214,
+        "outputTokens": 19,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.0001309,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 2,
+        "outputTokens": 758,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 948,
+        "webSearchRequests": 0,
+        "costUSD": 0.011375999999999999,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 948,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 1,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "The `flask` CLI locates the app through a process implemented in `flask.cli` (`ScriptInfo` and `locate_app`/`find_best_app`). The order is:\n\n## 1. The `--app` option / `FLASK_APP` environment variable\n\n`flask --app <value> run` takes priority. If it isn't given, Flask reads `FLASK_APP`. The value can be:\n\n- **A module name**: `--app hello` imports `hello` (or `hello/__init__.py`).\n- **A dotted module path**: `--app package.module`.\n- **A file path**: `--app hello.py` is converted to a module name, with its directory added to `sys.path`.\n- **A specific attribute or factory call**: `--app hello:app2` or `--app \"hello:create_app('dev')\"`. The part after the colon is parsed as a Python expression: either a name or a function call with literal arguments.\n\n## 2. Default fallback: `wsgi.py` then `app.py`\n\nIf neither `--app` nor `FLASK_APP` is set, Flask tries importing `wsgi.py` and then `app.py` from the current directory.\n\n## 3. Finding the application inside the module\n\nIf the value has no `:attr` part, `find_best_app` searches the imported module in this order:\n\n1. A module-level attribute named `app` or `application` that is a `Flask` instance.\n2. Otherwise, if there is exactly one `Flask` instance among the module's attributes, it uses that one.\n3. Otherwise, it looks for a factory function named `create_app` or `make_app`, and calls it with no arguments.\n4. If none of these work, it raises a `NoAppException`.\n\n## Related details\n\n- `.env` and `.flaskenv` files are loaded first (if `python-dotenv` is installed), so `FLASK_APP` can be defined there. Use `--env-file` or `--no-load-dotenv` to control this.\n- The current working directory is used as the import base, so you normally run `flask` from the project root (or the directory containing the module).\n- Import errors inside your app are shown as-is, rather than being masked as \"app not found,\" when the module is found but fails while importing.\n- Commands that don't need the app, such as `flask --help`, still work if the app can't be loaded. App-specific commands (custom commands, `routes`, `shell`) are only available when it loads successfully.",
+    "ttft_ms": 6647,
+    "type": "result",
+    "duration_ms": 6665,
+    "uuid": "143eda08-61fa-4c38-af30-b22374e6819a",
+    "ttft_stream_ms": 1157,
+    "time_to_request_ms": 300,
+    "first_content_frame_ms": 1157,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

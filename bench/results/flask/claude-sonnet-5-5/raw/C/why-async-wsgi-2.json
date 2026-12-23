@@ -1,0 +1,146 @@
+{
+  "id": "why-async-wsgi",
+  "kind": "decision",
+  "cond": "C",
+  "rep": 2,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "22d924701a6ae2e4cd01e9a15bbaf3946094af65",
+  "metrics": {
+    "input_tokens": 2203,
+    "output_tokens": 1334,
+    "cache_read_tokens": 0,
+    "cost_usd": 0.0160322,
+    "turns": 1,
+    "duration_ms": 9866,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    true,
+    true,
+    true
+  ],
+  "score": 1.0,
+  "answer": "## How Flask runs async views\n\nFlask is a **WSGI** framework: each request is handled synchronously by a worker thread (or process/greenlet). Async support (added in Flask 2.0) works by **bridging** the async view into that synchronous model:\n\n1. You define `async def` views, and install the extra: `pip install \"flask[async]\"` (this pulls in `asgiref`).\n2. When Flask dispatches a request, `Flask.ensure_sync()` checks whether the view function is a coroutine function (`inspect.iscoroutinefunction`).\n3. If so, it wraps it with `Flask.async_to_sync()`, which uses `asgiref.sync.async_to_sync`.\n4. `async_to_sync` runs the coroutine to completion on an event loop and blocks the calling worker thread until it finishes, then returns the result as if the view were synchronous.\n\nThe same wrapping applies to before/after request hooks, error handlers, teardown functions, and so on, not just views.\n\nDetails worth knowing:\n- Each request gets its own event loop run (asgiref creates a loop in a separate thread if none is available, or reuses one when appropriate). Nothing persists across requests.\n- Inside the view, `await`, `asyncio.gather`, async HTTP clients, async DB drivers, etc., all work normally.\n- Flask's context locals (`request`, `g`, `session`) remain usable, since asgiref propagates context into the coroutine.\n\n## Why it was designed this way\n\n- **Compatibility with the WSGI ecosystem.** Flask's extensions, middleware, deployment tools (Gunicorn, uWSGI, mod_wsgi), and the WSGI spec itself are synchronous. Rewriting the core as ASGI would have broken or forked much of that.\n- **Incremental adoption.** Existing sync apps keep working unchanged, and you can mix sync and async views in one app.\n- **Global proxies and sync internals.** `request`, `g`, `current_app`, the signal system, and extension APIs assume a synchronous, thread/context-local model. Making everything natively async would be a massive, breaking redesign.\n- **Pragmatic benefit.** Async views are useful for concurrent I/O *within* a single request (e.g., fanning out several upstream calls with `gather`), which this approach supports well.\n\n## Limitations (the trade-off)\n\n- **No throughput gain from the event loop across requests.** The worker is blocked for the whole request, so concurrency is still bounded by your number of workers/threads. It won't scale like a true ASGI server handling thousands of idle connections.\n- **No long-lived connections.** WebSockets, server-sent-events-style long polling, and background tasks that outlive the request don't fit well. Background tasks started with `create_task` are cancelled when the per-request loop ends.\n- **Some overhead** from spinning up/bridging the loop on each request.\n\n## If you need true async\n\nOptions include:\n- **Quart**: an ASGI reimplementation of the Flask API (same by design, from the same ecosystem), which supports WebSockets and a real shared event loop.\n- Running Flask under ASGI via `asgiref.wsgi.WsgiToAsgi` (this just wraps the sync app, so it doesn't make Flask natively async).\n- Other ASGI frameworks such as FastAPI or Starlette.\n\n**Summary:** Flask keeps its WSGI, synchronous core and uses `asgiref.async_to_sync` to run each async view to completion in a per-request event loop. That preserves compatibility and simplicity, at the cost of the scalability benefits of a true ASGI framework.",
+  "output": {
+    "duration_api_ms": 10668,
+    "stop_reason": "end_turn",
+    "session_id": "23266366-ca94-463a-84b8-ff516c693e5b",
+    "total_cost_usd": 0.0160322,
+    "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 969,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 1196,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 969,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 1196,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 969,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 969
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1232,
+        "outputTokens": 138,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.0001922,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 119,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 2,
+        "outputTokens": 1196,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 969,
+        "webSearchRequests": 0,
+        "costUSD": 0.01584,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 969,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 1,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "## How Flask runs async views\n\nFlask is a **WSGI** framework: each request is handled synchronously by a worker thread (or process/greenlet). Async support (added in Flask 2.0) works by **bridging** the async view into that synchronous model:\n\n1. You define `async def` views, and install the extra: `pip install \"flask[async]\"` (this pulls in `asgiref`).\n2. When Flask dispatches a request, `Flask.ensure_sync()` checks whether the view function is a coroutine function (`inspect.iscoroutinefunction`).\n3. If so, it wraps it with `Flask.async_to_sync()`, which uses `asgiref.sync.async_to_sync`.\n4. `async_to_sync` runs the coroutine to completion on an event loop and blocks the calling worker thread until it finishes, then returns the result as if the view were synchronous.\n\nThe same wrapping applies to before/after request hooks, error handlers, teardown functions, and so on, not just views.\n\nDetails worth knowing:\n- Each request gets its own event loop run (asgiref creates a loop in a separate thread if none is available, or reuses one when appropriate). Nothing persists across requests.\n- Inside the view, `await`, `asyncio.gather`, async HTTP clients, async DB drivers, etc., all work normally.\n- Flask's context locals (`request`, `g`, `session`) remain usable, since asgiref propagates context into the coroutine.\n\n## Why it was designed this way\n\n- **Compatibility with the WSGI ecosystem.** Flask's extensions, middleware, deployment tools (Gunicorn, uWSGI, mod_wsgi), and the WSGI spec itself are synchronous. Rewriting the core as ASGI would have broken or forked much of that.\n- **Incremental adoption.** Existing sync apps keep working unchanged, and you can mix sync and async views in one app.\n- **Global proxies and sync internals.** `request`, `g`, `current_app`, the signal system, and extension APIs assume a synchronous, thread/context-local model. Making everything natively async would be a massive, breaking redesign.\n- **Pragmatic benefit.** Async views are useful for concurrent I/O *within* a single request (e.g., fanning out several upstream calls with `gather`), which this approach supports well.\n\n## Limitations (the trade-off)\n\n- **No throughput gain from the event loop across requests.** The worker is blocked for the whole request, so concurrency is still bounded by your number of workers/threads. It won't scale like a true ASGI server handling thousands of idle connections.\n- **No long-lived connections.** WebSockets, server-sent-events-style long polling, and background tasks that outlive the request don't fit well. Background tasks started with `create_task` are cancelled when the per-request loop ends.\n- **Some overhead** from spinning up/bridging the loop on each request.\n\n## If you need true async\n\nOptions include:\n- **Quart**: an ASGI reimplementation of the Flask API (same by design, from the same ecosystem), which supports WebSockets and a real shared event loop.\n- Running Flask under ASGI via `asgiref.wsgi.WsgiToAsgi` (this just wraps the sync app, so it doesn't make Flask natively async).\n- Other ASGI frameworks such as FastAPI or Starlette.\n\n**Summary:** Flask keeps its WSGI, synchronous core and uses `asgiref.async_to_sync` to run each async view to completion in a per-request event loop. That preserves compatibility and simplicity, at the cost of the scalability benefits of a true ASGI framework.",
+    "ttft_ms": 9855,
+    "type": "result",
+    "duration_ms": 9866,
+    "uuid": "2c8e33a1-c0a1-438b-a99c-f81847e64ea9",
+    "ttft_stream_ms": 697,
+    "time_to_request_ms": 187,
+    "first_content_frame_ms": 698,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

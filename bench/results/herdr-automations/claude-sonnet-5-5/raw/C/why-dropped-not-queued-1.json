@@ -1,0 +1,146 @@
+{
+  "id": "why-dropped-not-queued",
+  "kind": "decision",
+  "cond": "C",
+  "rep": 1,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 2222,
+    "output_tokens": 601,
+    "cache_read_tokens": 0,
+    "cost_usd": 0.009833900000000001,
+    "turns": 1,
+    "duration_ms": 5997,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    true,
+    true,
+    true
+  ],
+  "score": 1.0,
+  "answer": "I don't know which product's automations you mean, so I can't quote its exact documented behavior. In most schedulers and agent automation systems, the usual behavior is that the new occurrence is **skipped**, or at most coalesced into a single pending run, rather than started in parallel. It isn't queued up as a backlog.\n\nThe usual reasons for that design:\n\n- **Avoiding concurrent side effects.** Two runs of the same automation could edit the same files, branches, tickets, or external state at once and conflict or duplicate work.\n- **Preventing pile-up.** If runs regularly take longer than the interval, queuing every missed occurrence would build an ever-growing backlog and consume more and more compute, tokens, or rate limit.\n- **Keeping runs meaningful.** A run that starts late from a backlog works on stale assumptions. The next on-time occurrence will see the latest state anyway.\n- **Predictability and debugging.** One active run per automation makes logs, results, and failures easier to reason about.\n- **Cost control.** For LLM-driven runs, overlapping executions can multiply spend with little benefit.\n\nIf you tell me which tool you're using (for example Codex automations, Claude Code scheduled tasks, GitHub Actions, or cron), I can describe its specific behavior more precisely. If you have its docs, I can also help interpret the passage.",
+  "output": {
+    "duration_api_ms": 6274,
+    "stop_reason": "end_turn",
+    "session_id": "4dc09424-c67f-4f6e-89ba-b50ebd394fd6",
+    "total_cost_usd": 0.009833900000000001,
+    "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 981,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 577,
+      "output_tokens_details": {
+        "thinking_tokens": 136
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 981,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 577,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 981,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 981
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1239,
+        "outputTokens": 24,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.0001359,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 2,
+        "outputTokens": 577,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 981,
+        "webSearchRequests": 0,
+        "costUSD": 0.009698000000000002,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 136,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 981,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 1,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "I don't know which product's automations you mean, so I can't quote its exact documented behavior. In most schedulers and agent automation systems, the usual behavior is that the new occurrence is **skipped**, or at most coalesced into a single pending run, rather than started in parallel. It isn't queued up as a backlog.\n\nThe usual reasons for that design:\n\n- **Avoiding concurrent side effects.** Two runs of the same automation could edit the same files, branches, tickets, or external state at once and conflict or duplicate work.\n- **Preventing pile-up.** If runs regularly take longer than the interval, queuing every missed occurrence would build an ever-growing backlog and consume more and more compute, tokens, or rate limit.\n- **Keeping runs meaningful.** A run that starts late from a backlog works on stale assumptions. The next on-time occurrence will see the latest state anyway.\n- **Predictability and debugging.** One active run per automation makes logs, results, and failures easier to reason about.\n- **Cost control.** For LLM-driven runs, overlapping executions can multiply spend with little benefit.\n\nIf you tell me which tool you're using (for example Codex automations, Claude Code scheduled tasks, GitHub Actions, or cron), I can describe its specific behavior more precisely. If you have its docs, I can also help interpret the passage.",
+    "ttft_ms": 1952,
+    "type": "result",
+    "duration_ms": 5997,
+    "uuid": "3d0c9e52-31bd-4a03-b083-ca6367646eed",
+    "ttft_stream_ms": 959,
+    "time_to_request_ms": 315,
+    "first_content_frame_ms": 959,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

@@ -1,0 +1,145 @@
+{
+  "id": "cross-single-daemon",
+  "kind": "cross-cutting",
+  "cond": "C",
+  "rep": 3,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 2211,
+    "output_tokens": 660,
+    "cache_read_tokens": 0,
+    "cost_usd": 0.010395499999999998,
+    "turns": 1,
+    "duration_ms": 5668,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    true,
+    false
+  ],
+  "score": 0.6666666666666666,
+  "answer": "I can't answer this reliably. I have no access to the project's files here, and I don't have dependable knowledge of Herdr's internals, so I'd be guessing at its specific behavior.\n\nProjects like this usually enforce a single daemon per machine in one of these ways:\n\n- **Lock file with `flock`/`fcntl`**: the daemon takes an exclusive lock on a file in a per-user runtime dir. A second instance fails to acquire it and exits or connects to the existing one.\n- **Unix domain socket as the lock**: the daemon binds a fixed socket path. If the bind fails, it probes the socket. If something answers, a daemon is already running. If not, the socket is stale and gets removed.\n- **PID file**: the daemon writes its PID and later instances check whether that process is alive. This is the weakest option because of stale PIDs.\n\nWhat happens when a session stops usually falls into one of these:\n\n- The daemon is reference-counted by sessions and shuts down when the last one ends, sometimes after an idle timeout.\n- The daemon stays resident and persists across sessions, and only an explicit stop command kills it.\n- Stopping a session only detaches or cleans up that session's resources, and the daemon keeps serving others.\n\nTo get the real answer, you could search the codebase for terms like `flock`, `lock`, `pid`, `socket`, `bind`, `daemon`, `shutdown`, `idle`, or `session stop`. If you paste the relevant files, such as the daemon startup code and the session teardown path, I can explain exactly what it does. If you're running me in an environment with file access, I can also look directly.",
+  "output": {
+    "duration_api_ms": 5986,
+    "stop_reason": "end_turn",
+    "session_id": "be70af5a-fd97-4f0a-b5e6-ce35847c6ab7",
+    "total_cost_usd": 0.010395499999999998,
+    "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 974,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 636,
+      "output_tokens_details": {
+        "thinking_tokens": 110
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 974,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 636,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 974,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 974
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1235,
+        "outputTokens": 24,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.0001355,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 2,
+        "outputTokens": 636,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 974,
+        "webSearchRequests": 0,
+        "costUSD": 0.010259999999999998,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 110,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 974,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 1,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "I can't answer this reliably. I have no access to the project's files here, and I don't have dependable knowledge of Herdr's internals, so I'd be guessing at its specific behavior.\n\nProjects like this usually enforce a single daemon per machine in one of these ways:\n\n- **Lock file with `flock`/`fcntl`**: the daemon takes an exclusive lock on a file in a per-user runtime dir. A second instance fails to acquire it and exits or connects to the existing one.\n- **Unix domain socket as the lock**: the daemon binds a fixed socket path. If the bind fails, it probes the socket. If something answers, a daemon is already running. If not, the socket is stale and gets removed.\n- **PID file**: the daemon writes its PID and later instances check whether that process is alive. This is the weakest option because of stale PIDs.\n\nWhat happens when a session stops usually falls into one of these:\n\n- The daemon is reference-counted by sessions and shuts down when the last one ends, sometimes after an idle timeout.\n- The daemon stays resident and persists across sessions, and only an explicit stop command kills it.\n- Stopping a session only detaches or cleans up that session's resources, and the daemon keeps serving others.\n\nTo get the real answer, you could search the codebase for terms like `flock`, `lock`, `pid`, `socket`, `bind`, `daemon`, `shutdown`, `idle`, or `session stop`. If you paste the relevant files, such as the daemon startup code and the session teardown path, I can explain exactly what it does. If you're running me in an environment with file access, I can also look directly.",
+    "ttft_ms": 1712,
+    "type": "result",
+    "duration_ms": 5668,
+    "uuid": "dc258c47-2d64-40c2-bbf6-615fc7a1c573",
+    "ttft_stream_ms": 810,
+    "time_to_request_ms": 330,
+    "first_content_frame_ms": 810,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

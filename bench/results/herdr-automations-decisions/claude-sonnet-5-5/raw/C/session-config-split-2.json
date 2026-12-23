@@ -1,0 +1,146 @@
+{
+  "id": "session-config-split",
+  "kind": "decision",
+  "cond": "C",
+  "rep": 2,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 2184,
+    "output_tokens": 991,
+    "cache_read_tokens": 0,
+    "cost_usd": 0.013671100000000002,
+    "turns": 1,
+    "duration_ms": 8398,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    false,
+    false,
+    false,
+    false
+  ],
+  "score": 0.0,
+  "answer": "Assuming you mean Home Assistant's `automations.yaml`, yes, you can split it. I'm not sure what you mean by \"repo\", though, since Home Assistant has no such concept. If you meant something else, tell me and I'll adjust.\n\n**Splitting into multiple files**\n\nIn `configuration.yaml`:\n\n```yaml\nautomation: !include_dir_merge_list automations/\n```\n\nThen put files like `automations/lighting.yaml` and `automations/climate.yaml` in that directory. Each file must contain a YAML list:\n\n```yaml\n- alias: Porch light on at sunset\n  trigger:\n    - platform: sun\n      event: sunset\n  action:\n    - service: light.turn_on\n      target:\n        entity_id: light.porch\n```\n\nIf you want exactly one automation per file, with no list wrapper, use `!include_dir_list` instead.\n\n**Caveats**\n\n- **The UI editor only writes to `automations.yaml`.** If you replace the include, the UI can no longer create or edit automations. To keep both, use a labeled split:\n  ```yaml\n  automation ui: !include automations.yaml\n  automation manual: !include_dir_merge_list automations/\n  ```\n  UI-created automations stay in `automations.yaml`, and your hand-written ones live in the directory.\n- **Automations in files other than `automations.yaml` show up in the UI but can't be edited there.** You can view and toggle them, but not edit them.\n- **Every automation needs a unique `id` if you want to manage it in the UI.** Without an `id`, it can't be edited there.\n- **Reload after changes.** Use Developer Tools \u2192 YAML \u2192 Reload Automations, or restart Home Assistant.\n\n**If \"per repo\" means something else**\n\n- **Per Git repository:** Home Assistant reads one config directory, so you'd keep the split files in one repo, or use Git submodules or symlinks to pull in files from several repos.\n- **Per integration or area:** the same `!include_dir_merge_list` approach works. You'd just organize the files by that grouping.\n\nWhich of these did you have in mind?",
+  "output": {
+    "duration_api_ms": 8689,
+    "stop_reason": "end_turn",
+    "session_id": "4a642cfd-f9df-40ee-a581-00f14999058d",
+    "total_cost_usd": 0.013671100000000002,
+    "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 961,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 969,
+      "output_tokens_details": {
+        "thinking_tokens": 286
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 961,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 969,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 961,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 961
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1221,
+        "outputTokens": 22,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.0001331,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 2,
+        "outputTokens": 969,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 961,
+        "webSearchRequests": 0,
+        "costUSD": 0.013538000000000001,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 286,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 961,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 1,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "Assuming you mean Home Assistant's `automations.yaml`, yes, you can split it. I'm not sure what you mean by \"repo\", though, since Home Assistant has no such concept. If you meant something else, tell me and I'll adjust.\n\n**Splitting into multiple files**\n\nIn `configuration.yaml`:\n\n```yaml\nautomation: !include_dir_merge_list automations/\n```\n\nThen put files like `automations/lighting.yaml` and `automations/climate.yaml` in that directory. Each file must contain a YAML list:\n\n```yaml\n- alias: Porch light on at sunset\n  trigger:\n    - platform: sun\n      event: sunset\n  action:\n    - service: light.turn_on\n      target:\n        entity_id: light.porch\n```\n\nIf you want exactly one automation per file, with no list wrapper, use `!include_dir_list` instead.\n\n**Caveats**\n\n- **The UI editor only writes to `automations.yaml`.** If you replace the include, the UI can no longer create or edit automations. To keep both, use a labeled split:\n  ```yaml\n  automation ui: !include automations.yaml\n  automation manual: !include_dir_merge_list automations/\n  ```\n  UI-created automations stay in `automations.yaml`, and your hand-written ones live in the directory.\n- **Automations in files other than `automations.yaml` show up in the UI but can't be edited there.** You can view and toggle them, but not edit them.\n- **Every automation needs a unique `id` if you want to manage it in the UI.** Without an `id`, it can't be edited there.\n- **Reload after changes.** Use Developer Tools \u2192 YAML \u2192 Reload Automations, or restart Home Assistant.\n\n**If \"per repo\" means something else**\n\n- **Per Git repository:** Home Assistant reads one config directory, so you'd keep the split files in one repo, or use Git submodules or symlinks to pull in files from several repos.\n- **Per integration or area:** the same `!include_dir_merge_list` approach works. You'd just organize the files by that grouping.\n\nWhich of these did you have in mind?",
+    "ttft_ms": 3250,
+    "type": "result",
+    "duration_ms": 8398,
+    "uuid": "fdc96ac3-5ee6-40f2-8bda-d1cfa242c95c",
+    "ttft_stream_ms": 1150,
+    "time_to_request_ms": 309,
+    "first_content_frame_ms": 1150,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

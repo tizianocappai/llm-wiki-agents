@@ -1,0 +1,148 @@
+{
+  "id": "cross-run-flow",
+  "kind": "cross-cutting",
+  "cond": "C",
+  "rep": 3,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 2213,
+    "output_tokens": 750,
+    "cache_read_tokens": 0,
+    "cost_usd": 0.0113052,
+    "turns": 1,
+    "duration_ms": 7219,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    false,
+    false,
+    true,
+    false,
+    false,
+    true
+  ],
+  "score": 0.3333333333333333,
+  "answer": "I can't name the functions accurately because I have no access to the codebase here, and I don't recognize which project you mean well enough to recall its function names from memory. Any names I gave would be guesses, and a wrong call chain is worse than none.\n\nMost cron-driven agent systems follow the same general shape, which may help you navigate the code:\n\n1. **Timer tick**: a scheduler loop or timer wakes up, either on an interval or by sleeping until the next due time.\n2. **Due check**: it compares the current time to each job's next-run time, often by parsing the cron expression to compute the next occurrence.\n3. **Claim or lock**: the job is marked as running, or its next-run time is advanced, so the same occurrence doesn't fire twice. This is also where missed runs, catch-up, and overlap policy are handled.\n4. **Enqueue or dispatch**: a task or prompt is built from the job definition and handed to a queue or the agent runner.\n5. **Idle or busy gate**: if the agent is mid-turn, the trigger is often deferred until it's idle.\n6. **Session setup**: the runner loads config, context, and tools, and may create or resume a session.\n7. **Prompt injection**: the job's prompt is submitted as a user or system message.\n8. **Agent loop starts**: the model is called and tool use begins.\n9. **Bookkeeping**: the last-run time, result, and errors are recorded, and the next occurrence is scheduled.\n\nIf you tell me which project this is, or paste the scheduler and dispatch code, I can trace the exact function-by-function path for you. Searching for terms like `nextRun`, `isDue`, `tick`, `schedule`, or `enqueue` is usually a quick way to find the entry point.",
+  "output": {
+    "duration_api_ms": 7778,
+    "stop_reason": "end_turn",
+    "session_id": "6aad6395-7d5a-4906-9191-74273c966df5",
+    "total_cost_usd": 0.0113052,
+    "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 974,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 727,
+      "output_tokens_details": {
+        "thinking_tokens": 160
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 974,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 727,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 974,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 974
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1237,
+        "outputTokens": 23,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.0001352,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 2,
+        "outputTokens": 727,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 974,
+        "webSearchRequests": 0,
+        "costUSD": 0.01117,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 160,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 974,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 1,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "I can't name the functions accurately because I have no access to the codebase here, and I don't recognize which project you mean well enough to recall its function names from memory. Any names I gave would be guesses, and a wrong call chain is worse than none.\n\nMost cron-driven agent systems follow the same general shape, which may help you navigate the code:\n\n1. **Timer tick**: a scheduler loop or timer wakes up, either on an interval or by sleeping until the next due time.\n2. **Due check**: it compares the current time to each job's next-run time, often by parsing the cron expression to compute the next occurrence.\n3. **Claim or lock**: the job is marked as running, or its next-run time is advanced, so the same occurrence doesn't fire twice. This is also where missed runs, catch-up, and overlap policy are handled.\n4. **Enqueue or dispatch**: a task or prompt is built from the job definition and handed to a queue or the agent runner.\n5. **Idle or busy gate**: if the agent is mid-turn, the trigger is often deferred until it's idle.\n6. **Session setup**: the runner loads config, context, and tools, and may create or resume a session.\n7. **Prompt injection**: the job's prompt is submitted as a user or system message.\n8. **Agent loop starts**: the model is called and tool use begins.\n9. **Bookkeeping**: the last-run time, result, and errors are recorded, and the next occurrence is scheduled.\n\nIf you tell me which project this is, or paste the scheduler and dispatch code, I can trace the exact function-by-function path for you. Searching for terms like `nextRun`, `isDue`, `tick`, `schedule`, or `enqueue` is usually a quick way to find the entry point.",
+    "ttft_ms": 2619,
+    "type": "result",
+    "duration_ms": 7219,
+    "uuid": "9631231d-1aea-4433-9f7e-e4d6ab861c27",
+    "ttft_stream_ms": 1132,
+    "time_to_request_ms": 231,
+    "first_content_frame_ms": 1133,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

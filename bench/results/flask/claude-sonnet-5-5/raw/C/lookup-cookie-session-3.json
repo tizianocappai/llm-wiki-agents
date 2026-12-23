@@ -1,0 +1,145 @@
+{
+  "id": "lookup-cookie-session",
+  "kind": "lookup",
+  "cond": "C",
+  "rep": 3,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "22d924701a6ae2e4cd01e9a15bbaf3946094af65",
+  "metrics": {
+    "input_tokens": 2205,
+    "output_tokens": 377,
+    "cache_read_tokens": 0,
+    "cost_usd": 0.0076141,
+    "turns": 1,
+    "duration_ms": 3922,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    true,
+    true
+  ],
+  "score": 1.0,
+  "answer": "Flask's default cookie-based session is implemented by **`SecureCookieSessionInterface`** (in `flask.sessions`). It's the default value of `Flask.session_interface`. It creates and manages **`SecureCookieSession`** objects, which are dict-like and track modification/access state.\n\n**Serializer / signing:**\n- Signing is done with itsdangerous's **`URLSafeTimedSerializer`**, which is built in `SecureCookieSessionInterface.get_signing_serializer()`.\n- The payload is serialized with Flask's **`TaggedJSONSerializer`** (`flask.json.tag`), a JSON serializer that supports extra types such as tuples, `bytes`, `UUID`, `datetime`, and `Markup`. It is exposed as `session_interface.serializer`.\n- Signing uses HMAC with `app.secret_key`, with a salt of `\"cookie-session\"` and `hashlib.sha1` as the default digest.\n\nThe cookie is signed, not encrypted, so the contents can be read by the client but not tampered with without the secret key.",
+  "output": {
+    "duration_api_ms": 4288,
+    "stop_reason": "end_turn",
+    "session_id": "a1c469e4-5bdb-46d9-9649-9b0d4ffedff9",
+    "total_cost_usd": 0.0076141,
+    "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 972,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 359,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 972,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 359,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 972,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 972
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1231,
+        "outputTokens": 18,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.0001321,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 2,
+        "outputTokens": 359,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 972,
+        "webSearchRequests": 0,
+        "costUSD": 0.007482,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 972,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 1,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "Flask's default cookie-based session is implemented by **`SecureCookieSessionInterface`** (in `flask.sessions`). It's the default value of `Flask.session_interface`. It creates and manages **`SecureCookieSession`** objects, which are dict-like and track modification/access state.\n\n**Serializer / signing:**\n- Signing is done with itsdangerous's **`URLSafeTimedSerializer`**, which is built in `SecureCookieSessionInterface.get_signing_serializer()`.\n- The payload is serialized with Flask's **`TaggedJSONSerializer`** (`flask.json.tag`), a JSON serializer that supports extra types such as tuples, `bytes`, `UUID`, `datetime`, and `Markup`. It is exposed as `session_interface.serializer`.\n- Signing uses HMAC with `app.secret_key`, with a salt of `\"cookie-session\"` and `hashlib.sha1` as the default digest.\n\nThe cookie is signed, not encrypted, so the contents can be read by the client but not tampered with without the secret key.",
+    "ttft_ms": 3906,
+    "type": "result",
+    "duration_ms": 3922,
+    "uuid": "4238d015-2adf-4636-ae43-696e21685420",
+    "ttft_stream_ms": 1212,
+    "time_to_request_ms": 236,
+    "first_content_frame_ms": 1212,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

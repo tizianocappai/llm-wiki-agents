@@ -1,0 +1,146 @@
+{
+  "id": "why-context-locals",
+  "kind": "decision",
+  "cond": "C",
+  "rep": 2,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "22d924701a6ae2e4cd01e9a15bbaf3946094af65",
+  "metrics": {
+    "input_tokens": 2217,
+    "output_tokens": 1365,
+    "cache_read_tokens": 0,
+    "cost_usd": 0.0174919,
+    "turns": 1,
+    "duration_ms": 12296,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    true,
+    true,
+    false
+  ],
+  "score": 0.75,
+  "answer": "# Why Flask uses context-local globals\n\n## The motivation\n\n**1. Ergonomics for the common case.** Most views need the request, and many need `session`, `g`, or `current_app`. Passing them explicitly means every view, helper, and template-rendering function carries the same parameters:\n\n```python\n# Explicit style\ndef profile(request, session, g): ...\n\n# Flask style\n@app.route(\"/profile\")\ndef profile():\n    user = session.get(\"user\")\n    page = request.args.get(\"page\")\n```\n\n**2. Deep call stacks without parameter threading.** Helpers, decorators, extensions, and Jinja context processors can reach the current request without every intermediate function forwarding it. `flask-login`'s `current_user` and `flask-sqlalchemy`'s session handling lean on this heavily.\n\n**3. Design origin.** Flask grew out of Werkzeug, which already had `LocalStack`/`Local` objects. The goal was a microframework where simple apps look like simple scripts, with no boilerplate or required class structure.\n\n**4. Extension friendliness.** Extensions can be initialized once (`init_app`) and later resolve \"the current app\" via `current_app`, which supports the application-factory pattern and multiple apps in one process.\n\n## How it works\n\n`request`, `session`, `g`, and `current_app` are **proxies** (`werkzeug.local.LocalProxy`). Each looks up the real object in a `contextvars.ContextVar` (earlier versions used thread/greenlet-local storage). Flask pushes an **application context** and a **request context** when a request begins, and pops them when it ends. Each thread, greenlet, or asyncio task therefore sees its own request, even though the name is a module-level global.\n\n## Trade-offs\n\n### Benefits\n- Concise, readable views and minimal boilerplate\n- Easy access from anywhere in the call stack\n- Works well with extensions and the factory pattern\n- Safe under concurrency, since the values are isolated per context\n\n### Costs\n- **Hidden dependencies.** A function's signature doesn't reveal that it needs a request. That makes code harder to reason about and reuse.\n- **\"Working outside of request context\" errors.** Using `request` or `current_app` in a CLI command, background thread, Celery task, or at import time fails with `RuntimeError` unless you push a context (`with app.app_context():` or `app.test_request_context()`).\n- **Threads and async pitfalls.** New threads don't inherit the context automatically. You must pass the real object (`request._get_current_object()`) or copy the context (`copy_current_request_context`). Same for work spawned outside the task that owns the context.\n- **Testing friction.** Unit-testing a function that uses `request` requires setting up a context rather than just passing in a fake argument.\n- **Proxy quirks.** `request` is a proxy, not a real `Request`. `isinstance` checks, identity comparisons, and storing it somewhere long-lived can surprise you.\n- **Tighter coupling to Flask.** Business logic that touches `request`/`session` directly is tied to the web layer and harder to move elsewhere.\n- **Not \"pure.\"** It's a form of implicit global state, which purists dislike, even though it's well isolated.\n\n## Mitigations and good practice\n\n- Keep the web layer thin: extract values from `request` in the view, then pass plain arguments into service or domain functions.\n- Use `app.app_context()` / `test_request_context()` in scripts and tests.\n- Use `copy_current_request_context` or pass concrete values when handing work to threads or task queues.\n- Use `current_app` rather than a module-level `app` to stay factory-friendly.\n\n## Contrast with explicit passing\n\nFrameworks like Pyramid, FastAPI, and Django pass the request (or dependencies) explicitly. This makes dependencies visible and testing simpler, at the cost of more verbose signatures. Flask's own documentation acknowledges this as a deliberate trade-off: convenience and brevity in exchange for some implicitness, which is manageable if you keep the context-dependent code at the edges of your application.",
+  "output": {
+    "duration_api_ms": 13076,
+    "stop_reason": "end_turn",
+    "session_id": "277a08fa-4e97-4161-9bae-382a8601082a",
+    "total_cost_usd": 0.0174919,
+    "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 976,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 1345,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 976,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 1345,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 976,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 976
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1239,
+        "outputTokens": 20,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.0001339,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 2,
+        "outputTokens": 1345,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 976,
+        "webSearchRequests": 0,
+        "costUSD": 0.017358000000000002,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 976,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 1,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "# Why Flask uses context-local globals\n\n## The motivation\n\n**1. Ergonomics for the common case.** Most views need the request, and many need `session`, `g`, or `current_app`. Passing them explicitly means every view, helper, and template-rendering function carries the same parameters:\n\n```python\n# Explicit style\ndef profile(request, session, g): ...\n\n# Flask style\n@app.route(\"/profile\")\ndef profile():\n    user = session.get(\"user\")\n    page = request.args.get(\"page\")\n```\n\n**2. Deep call stacks without parameter threading.** Helpers, decorators, extensions, and Jinja context processors can reach the current request without every intermediate function forwarding it. `flask-login`'s `current_user` and `flask-sqlalchemy`'s session handling lean on this heavily.\n\n**3. Design origin.** Flask grew out of Werkzeug, which already had `LocalStack`/`Local` objects. The goal was a microframework where simple apps look like simple scripts, with no boilerplate or required class structure.\n\n**4. Extension friendliness.** Extensions can be initialized once (`init_app`) and later resolve \"the current app\" via `current_app`, which supports the application-factory pattern and multiple apps in one process.\n\n## How it works\n\n`request`, `session`, `g`, and `current_app` are **proxies** (`werkzeug.local.LocalProxy`). Each looks up the real object in a `contextvars.ContextVar` (earlier versions used thread/greenlet-local storage). Flask pushes an **application context** and a **request context** when a request begins, and pops them when it ends. Each thread, greenlet, or asyncio task therefore sees its own request, even though the name is a module-level global.\n\n## Trade-offs\n\n### Benefits\n- Concise, readable views and minimal boilerplate\n- Easy access from anywhere in the call stack\n- Works well with extensions and the factory pattern\n- Safe under concurrency, since the values are isolated per context\n\n### Costs\n- **Hidden dependencies.** A function's signature doesn't reveal that it needs a request. That makes code harder to reason about and reuse.\n- **\"Working outside of request context\" errors.** Using `request` or `current_app` in a CLI command, background thread, Celery task, or at import time fails with `RuntimeError` unless you push a context (`with app.app_context():` or `app.test_request_context()`).\n- **Threads and async pitfalls.** New threads don't inherit the context automatically. You must pass the real object (`request._get_current_object()`) or copy the context (`copy_current_request_context`). Same for work spawned outside the task that owns the context.\n- **Testing friction.** Unit-testing a function that uses `request` requires setting up a context rather than just passing in a fake argument.\n- **Proxy quirks.** `request` is a proxy, not a real `Request`. `isinstance` checks, identity comparisons, and storing it somewhere long-lived can surprise you.\n- **Tighter coupling to Flask.** Business logic that touches `request`/`session` directly is tied to the web layer and harder to move elsewhere.\n- **Not \"pure.\"** It's a form of implicit global state, which purists dislike, even though it's well isolated.\n\n## Mitigations and good practice\n\n- Keep the web layer thin: extract values from `request` in the view, then pass plain arguments into service or domain functions.\n- Use `app.app_context()` / `test_request_context()` in scripts and tests.\n- Use `copy_current_request_context` or pass concrete values when handing work to threads or task queues.\n- Use `current_app` rather than a module-level `app` to stay factory-friendly.\n\n## Contrast with explicit passing\n\nFrameworks like Pyramid, FastAPI, and Django pass the request (or dependencies) explicitly. This makes dependencies visible and testing simpler, at the cost of more verbose signatures. Flask's own documentation acknowledges this as a deliberate trade-off: convenience and brevity in exchange for some implicitness, which is manageable if you keep the context-dependent code at the edges of your application.",
+    "ttft_ms": 12284,
+    "type": "result",
+    "duration_ms": 12296,
+    "uuid": "21a1d6b4-1253-4036-b9e6-4f147eab3c2a",
+    "ttft_stream_ms": 831,
+    "time_to_request_ms": 225,
+    "first_content_frame_ms": 831,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

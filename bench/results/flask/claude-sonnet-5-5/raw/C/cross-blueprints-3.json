@@ -1,0 +1,145 @@
+{
+  "id": "cross-blueprints",
+  "kind": "cross-cutting",
+  "cond": "C",
+  "rep": 3,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "22d924701a6ae2e4cd01e9a15bbaf3946094af65",
+  "metrics": {
+    "input_tokens": 2193,
+    "output_tokens": 2656,
+    "cache_read_tokens": 0,
+    "cost_usd": 0.03037,
+    "turns": 1,
+    "duration_ms": 20665,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    true,
+    true
+  ],
+  "score": 1.0,
+  "answer": "I'm assuming you mean **Flask** blueprints. Let me know if you meant another framework.\n\n## What a blueprint is\n\nA `Blueprint` is a recorder, not a mini-app. It holds no URL map and no config, and it doesn't serve requests. It subclasses `Scaffold`, the same base class as `Flask`, so it has the same decorators (`route`, `before_request`, `errorhandler`, and so on). Those decorators don't act on an app. They store things for later.\n\nThere are two kinds of storage:\n\n1. **Deferred functions**: `bp.add_url_rule(...)`, and therefore `@bp.route`, calls `self.record(lambda state: state.add_url_rule(...))`. This appends a closure to `bp.deferred_functions`. Nothing touches a URL map yet.\n2. **Scaffold dictionaries**: `before_request_funcs`, `after_request_funcs`, `teardown_request_funcs`, `error_handler_spec`, `template_context_processors`, `url_value_preprocessors`, and `url_default_functions`. These are keyed by blueprint name, so a blueprint's own hooks are stored under its name.\n\n## What happens on `app.register_blueprint(bp, **options)`\n\nThis calls `bp.register(app, options)`, which roughly does the following:\n\n1. **Resolve the name.** It combines `name_prefix` and `name` (the `name=` option lets you override the name). If that name is already registered to a different blueprint object, it raises `ValueError`. Registering the same blueprint again under a different `name` is allowed.\n2. **Record it on the app.** It sets `app.blueprints[name] = bp` and marks the blueprint as registered. After that, Flask warns if you keep adding routes to it.\n3. **Build a `BlueprintSetupState`.** This object carries the app, the options, `url_prefix`, `subdomain`, `url_defaults`, and the name prefix.\n4. **Add the static route**, if `static_folder` is set. The endpoint is `<bp>.static`.\n5. **Merge the hook dictionaries into the app's.** This happens on first registration. Error handlers, request hooks, context processors, and similar are copied into the app's dictionaries under the blueprint's name key. Hooks registered with `before_app_request` and similar methods use `record_once` to go in under the app-wide `None` key.\n6. **Replay the deferred functions** with the setup state. This is where the routes are actually created. `state.add_url_rule` does the following:\n   - joins `url_prefix` and the rule\n   - applies the subdomain and defaults\n   - builds the endpoint as `\"{name_prefix}.{bp_name}.{endpoint}\"`, so `index` in blueprint `admin` becomes `admin.index`\n   - calls `app.add_url_rule(...)`\n7. **Register CLI commands** from `bp.cli` onto the app's CLI.\n8. **Register nested blueprints** recursively. URL prefixes, subdomains, and name prefixes are combined, giving endpoints like `parent.child.view`.\n\n## At request time\n\n- The URL map contains ordinary rules, and the blueprint is no longer involved in routing.\n- `request.blueprint` and `request.blueprints` are derived from the matched endpoint's dotted prefix.\n- Flask looks up hooks and error handlers by those names. For example, `before_request` functions are collected for `(None, *reversed(request.blueprints))`, so app-wide hooks run first, then the blueprint's.\n- Template loading uses a `DispatchingJinjaLoader`. It tries the app's loader and then each registered blueprint's `template_folder`.\n- `url_for(\".index\")` resolves relative to the current blueprint. Otherwise you use the full `bp.endpoint` name.\n\n## Consequences\n\n- Registering the same blueprint twice with different `url_prefix` or `name` values works, because the deferred functions are replayed each time.\n- Use `record_once` for setup that must run only once.\n- Endpoint names are namespaced, so two blueprints can both have an `index` view.\n- Order matters. A blueprint must be fully defined before it's registered, because changes after registration may not take effect.",
+  "output": {
+    "duration_api_ms": 20962,
+    "stop_reason": "end_turn",
+    "session_id": "330bb089-893e-4f62-bbf1-c5c848b220e5",
+    "total_cost_usd": 0.03037,
+    "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 966,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 2637,
+      "output_tokens_details": {
+        "thinking_tokens": 1248
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 966,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 2637,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 966,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 966
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1225,
+        "outputTokens": 19,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.000132,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 2,
+        "outputTokens": 2637,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 966,
+        "webSearchRequests": 0,
+        "costUSD": 0.030238,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 1248,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 966,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 1,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "I'm assuming you mean **Flask** blueprints. Let me know if you meant another framework.\n\n## What a blueprint is\n\nA `Blueprint` is a recorder, not a mini-app. It holds no URL map and no config, and it doesn't serve requests. It subclasses `Scaffold`, the same base class as `Flask`, so it has the same decorators (`route`, `before_request`, `errorhandler`, and so on). Those decorators don't act on an app. They store things for later.\n\nThere are two kinds of storage:\n\n1. **Deferred functions**: `bp.add_url_rule(...)`, and therefore `@bp.route`, calls `self.record(lambda state: state.add_url_rule(...))`. This appends a closure to `bp.deferred_functions`. Nothing touches a URL map yet.\n2. **Scaffold dictionaries**: `before_request_funcs`, `after_request_funcs`, `teardown_request_funcs`, `error_handler_spec`, `template_context_processors`, `url_value_preprocessors`, and `url_default_functions`. These are keyed by blueprint name, so a blueprint's own hooks are stored under its name.\n\n## What happens on `app.register_blueprint(bp, **options)`\n\nThis calls `bp.register(app, options)`, which roughly does the following:\n\n1. **Resolve the name.** It combines `name_prefix` and `name` (the `name=` option lets you override the name). If that name is already registered to a different blueprint object, it raises `ValueError`. Registering the same blueprint again under a different `name` is allowed.\n2. **Record it on the app.** It sets `app.blueprints[name] = bp` and marks the blueprint as registered. After that, Flask warns if you keep adding routes to it.\n3. **Build a `BlueprintSetupState`.** This object carries the app, the options, `url_prefix`, `subdomain`, `url_defaults`, and the name prefix.\n4. **Add the static route**, if `static_folder` is set. The endpoint is `<bp>.static`.\n5. **Merge the hook dictionaries into the app's.** This happens on first registration. Error handlers, request hooks, context processors, and similar are copied into the app's dictionaries under the blueprint's name key. Hooks registered with `before_app_request` and similar methods use `record_once` to go in under the app-wide `None` key.\n6. **Replay the deferred functions** with the setup state. This is where the routes are actually created. `state.add_url_rule` does the following:\n   - joins `url_prefix` and the rule\n   - applies the subdomain and defaults\n   - builds the endpoint as `\"{name_prefix}.{bp_name}.{endpoint}\"`, so `index` in blueprint `admin` becomes `admin.index`\n   - calls `app.add_url_rule(...)`\n7. **Register CLI commands** from `bp.cli` onto the app's CLI.\n8. **Register nested blueprints** recursively. URL prefixes, subdomains, and name prefixes are combined, giving endpoints like `parent.child.view`.\n\n## At request time\n\n- The URL map contains ordinary rules, and the blueprint is no longer involved in routing.\n- `request.blueprint` and `request.blueprints` are derived from the matched endpoint's dotted prefix.\n- Flask looks up hooks and error handlers by those names. For example, `before_request` functions are collected for `(None, *reversed(request.blueprints))`, so app-wide hooks run first, then the blueprint's.\n- Template loading uses a `DispatchingJinjaLoader`. It tries the app's loader and then each registered blueprint's `template_folder`.\n- `url_for(\".index\")` resolves relative to the current blueprint. Otherwise you use the full `bp.endpoint` name.\n\n## Consequences\n\n- Registering the same blueprint twice with different `url_prefix` or `name` values works, because the deferred functions are replayed each time.\n- Use `record_once` for setup that must run only once.\n- Endpoint names are namespaced, so two blueprints can both have an `index` view.\n- Order matters. A blueprint must be fully defined before it's registered, because changes after registration may not take effect.",
+    "ttft_ms": 10764,
+    "type": "result",
+    "duration_ms": 20665,
+    "uuid": "7ca6467d-bdf0-4774-817c-1c294c99e7dc",
+    "ttft_stream_ms": 1352,
+    "time_to_request_ms": 323,
+    "first_content_frame_ms": 1353,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

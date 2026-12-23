@@ -1,0 +1,147 @@
+{
+  "id": "why-wall-clock",
+  "kind": "decision",
+  "cond": "C",
+  "rep": 1,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 2180,
+    "output_tokens": 734,
+    "cache_read_tokens": 0,
+    "cost_usd": 0.0111063,
+    "turns": 1,
+    "duration_ms": 6482,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    false,
+    false,
+    false,
+    false
+  ],
+  "score": 0.2,
+  "answer": "I can't tell which scheduler you mean. I have no access to your code or repository in this conversation, so I can't see how it's implemented. If I guessed at a cause, I'd be making it up.\n\nHere are the common reasons a scheduler fails to arm timers for future occurrences, which you can check against your code:\n\n1. **Only the next occurrence is armed.** Many schedulers arm one timer for the nearest occurrence and re-arm after it fires. If the re-arm step is skipped (an exception in the handler, an early return, a missing `finally`), nothing is scheduled afterward.\n\n2. **Timer delay limits.** `setTimeout` in JavaScript caps delays at 2^31\u22121 ms (about 24.8 days). Larger values overflow and fire immediately or behave unexpectedly. Some implementations skip or drop timers beyond a horizon to avoid this.\n\n3. **Lookahead window.** The scheduler may only materialize occurrences within a fixed window (for example, the next N hours) and rely on a periodic refresh to pick up later ones. If the refresh isn't running, later occurrences never get armed.\n\n4. **Recurrence computation returns nothing.** The rule expansion (cron, RRULE, interval) may return no future dates because of a time zone mismatch, a DST edge case, an exclusive or inclusive boundary error, or a \"from\" time that is already past the next occurrence.\n\n5. **State or deduplication guards.** A flag such as \"already scheduled\", a persisted last-run timestamp, or a job ID collision can cause the scheduler to think a future occurrence is already armed.\n\n6. **Lifecycle issues.** Timers are lost on process restart, or the scheduler isn't rehydrating persisted jobs on startup. Timers created before shutdown or suspension (such as laptop sleep) can also drift or never fire.\n\n7. **Disabled or expired job.** An end date, a max-occurrence count, or a paused/disabled status can stop further arming.\n\nIf you tell me the language or framework, share the relevant code (the function that computes the next occurrence and the one that arms the timer), or describe what you observe, I can pinpoint the cause much more precisely.",
+  "output": {
+    "duration_api_ms": 6811,
+    "stop_reason": "end_turn",
+    "session_id": "e8af2986-66a1-4d93-aaeb-70b10d58bfd2",
+    "total_cost_usd": 0.0111063,
+    "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 960,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 713,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 960,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 713,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 960,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 960
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1218,
+        "outputTokens": 21,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.0001323,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 2,
+        "outputTokens": 713,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 960,
+        "webSearchRequests": 0,
+        "costUSD": 0.010974,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 960,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 1,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "I can't tell which scheduler you mean. I have no access to your code or repository in this conversation, so I can't see how it's implemented. If I guessed at a cause, I'd be making it up.\n\nHere are the common reasons a scheduler fails to arm timers for future occurrences, which you can check against your code:\n\n1. **Only the next occurrence is armed.** Many schedulers arm one timer for the nearest occurrence and re-arm after it fires. If the re-arm step is skipped (an exception in the handler, an early return, a missing `finally`), nothing is scheduled afterward.\n\n2. **Timer delay limits.** `setTimeout` in JavaScript caps delays at 2^31\u22121 ms (about 24.8 days). Larger values overflow and fire immediately or behave unexpectedly. Some implementations skip or drop timers beyond a horizon to avoid this.\n\n3. **Lookahead window.** The scheduler may only materialize occurrences within a fixed window (for example, the next N hours) and rely on a periodic refresh to pick up later ones. If the refresh isn't running, later occurrences never get armed.\n\n4. **Recurrence computation returns nothing.** The rule expansion (cron, RRULE, interval) may return no future dates because of a time zone mismatch, a DST edge case, an exclusive or inclusive boundary error, or a \"from\" time that is already past the next occurrence.\n\n5. **State or deduplication guards.** A flag such as \"already scheduled\", a persisted last-run timestamp, or a job ID collision can cause the scheduler to think a future occurrence is already armed.\n\n6. **Lifecycle issues.** Timers are lost on process restart, or the scheduler isn't rehydrating persisted jobs on startup. Timers created before shutdown or suspension (such as laptop sleep) can also drift or never fire.\n\n7. **Disabled or expired job.** An end date, a max-occurrence count, or a paused/disabled status can stop further arming.\n\nIf you tell me the language or framework, share the relevant code (the function that computes the next occurrence and the one that arms the timer), or describe what you observe, I can pinpoint the cause much more precisely.",
+    "ttft_ms": 6456,
+    "type": "result",
+    "duration_ms": 6482,
+    "uuid": "dc9d14fe-f363-4ffb-9853-018684311284",
+    "ttft_stream_ms": 741,
+    "time_to_request_ms": 215,
+    "first_content_frame_ms": 741,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

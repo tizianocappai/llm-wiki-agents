@@ -1,0 +1,147 @@
+{
+  "id": "cross-catch-up",
+  "kind": "cross-cutting",
+  "cond": "C",
+  "rep": 3,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 2216,
+    "output_tokens": 820,
+    "cache_read_tokens": 0,
+    "cost_usd": 0.012022799999999998,
+    "turns": 1,
+    "duration_ms": 7911,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    false,
+    false,
+    false,
+    true,
+    false
+  ],
+  "score": 0.2,
+  "answer": "I can't tell which scheduler you mean, and I don't want to invent a window or default for it. The behavior differs a lot between tools, so I can't give you one answer for \"the catch-up window\" without knowing which one you're using.\n\nHere is how the common ones behave on a sleeping laptop:\n\n- **cron:** There is no catch-up. If the machine is asleep at the scheduled time, the run is skipped.\n- **launchd (macOS):** With `StartCalendarInterval`, a job missed during sleep runs once when the machine wakes, and multiple missed runs are coalesced into one. There is no configurable window. `StartInterval` jobs don't fire while asleep and just resume counting. To avoid catch-up, use a different trigger or have the job check the time and exit.\n- **systemd timers:** `Persistent=true` runs a missed job at the next opportunity, and `Persistent=false` (the default) skips it.\n- **anacron:** It catches up jobs based on a period in days plus a delay. The window is effectively the job's period.\n- **Application-level schedulers** (CI tools, agent or task schedulers, and so on): These usually have their own \"missed run\" or \"catch-up\" setting, such as a grace period, a misfire threshold, or a \"run missed\" toggle. The default and the way to disable it are specific to each product.\n\nIf you tell me which tool this is (for example a particular app, a config file you're looking at, or a library like APScheduler or Quartz), I can give you the details. If the docs or config are open on your side, paste the relevant section and I'll walk through what the catch-up window, its default, and the off switch look like there.",
+  "output": {
+    "duration_api_ms": 8439,
+    "stop_reason": "end_turn",
+    "session_id": "71ccace2-d37d-43f9-9341-2d1bc26aca47",
+    "total_cost_usd": 0.012022799999999998,
+    "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 976,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 798,
+      "output_tokens_details": {
+        "thinking_tokens": 271
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 976,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 798,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 976,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 976
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1238,
+        "outputTokens": 22,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.0001348,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 2,
+        "outputTokens": 798,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 976,
+        "webSearchRequests": 0,
+        "costUSD": 0.011888,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 271,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 976,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 1,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "I can't tell which scheduler you mean, and I don't want to invent a window or default for it. The behavior differs a lot between tools, so I can't give you one answer for \"the catch-up window\" without knowing which one you're using.\n\nHere is how the common ones behave on a sleeping laptop:\n\n- **cron:** There is no catch-up. If the machine is asleep at the scheduled time, the run is skipped.\n- **launchd (macOS):** With `StartCalendarInterval`, a job missed during sleep runs once when the machine wakes, and multiple missed runs are coalesced into one. There is no configurable window. `StartInterval` jobs don't fire while asleep and just resume counting. To avoid catch-up, use a different trigger or have the job check the time and exit.\n- **systemd timers:** `Persistent=true` runs a missed job at the next opportunity, and `Persistent=false` (the default) skips it.\n- **anacron:** It catches up jobs based on a period in days plus a delay. The window is effectively the job's period.\n- **Application-level schedulers** (CI tools, agent or task schedulers, and so on): These usually have their own \"missed run\" or \"catch-up\" setting, such as a grace period, a misfire threshold, or a \"run missed\" toggle. The default and the way to disable it are specific to each product.\n\nIf you tell me which tool this is (for example a particular app, a config file you're looking at, or a library like APScheduler or Quartz), I can give you the details. If the docs or config are open on your side, paste the relevant section and I'll walk through what the catch-up window, its default, and the off switch look like there.",
+    "ttft_ms": 3112,
+    "type": "result",
+    "duration_ms": 7911,
+    "uuid": "74836817-55bd-415a-acf3-378f259f41a6",
+    "ttft_stream_ms": 1091,
+    "time_to_request_ms": 215,
+    "first_content_frame_ms": 1092,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

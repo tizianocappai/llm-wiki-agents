@@ -1,0 +1,145 @@
+{
+  "id": "cross-blueprints",
+  "kind": "cross-cutting",
+  "cond": "C",
+  "rep": 2,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "22d924701a6ae2e4cd01e9a15bbaf3946094af65",
+  "metrics": {
+    "input_tokens": 2195,
+    "output_tokens": 2555,
+    "cache_read_tokens": 0,
+    "cost_usd": 0.029368000000000002,
+    "turns": 1,
+    "duration_ms": 19734,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    true,
+    true
+  ],
+  "score": 1.0,
+  "answer": "I'm assuming you mean Flask blueprints. If you mean another framework, such as Quart (same design) or Sanic, tell me and I'll adjust.\n\n## Internals: a blueprint is a recorder\n\nA `Blueprint` (a subclass of `Scaffold`, the same base as `Flask`) doesn't do any routing itself. When you call `@bp.route(...)`, `@bp.before_request`, `@bp.errorhandler`, and so on, it stores the work to do later:\n\n- Most decorators append to the blueprint's own dicts, such as `before_request_funcs`, `error_handler_spec`, and `view_functions`.\n- Anything that must touch the app, such as `add_url_rule`, `app_errorhandler`, `before_app_request`, and `record(...)`, appends a closure to `bp.deferred_functions`. Each closure takes a `BlueprintSetupState`.\n- `record_once` wraps a closure so it only runs on the blueprint's first registration.\n\nBlueprints can also be nested (`bp.register_blueprint(child)`). These are stored in `bp._blueprints` and processed during registration.\n\n## What `app.register_blueprint(bp, **options)` does\n\nThis calls `bp.register(app, options)`, which does the following:\n\n1. **Resolves the name.** It uses `options.get(\"name\", bp.name)`, prefixed with any parent's `name_prefix` for nested blueprints. If that name is already in `app.blueprints` it raises `ValueError`. The exception is the same blueprint under a different name, which is allowed, and this is how you register one blueprint multiple times.\n2. **Records first-time flags.** `first_bp_registration` is true if this blueprint object has never been registered. `first_name_registration` is true if this name is new.\n3. **Adds it to `app.blueprints[name]`** and marks the blueprint as registered. After that, setup methods like `bp.route` trigger a warning or error, because later changes wouldn't be applied.\n4. **Builds a `BlueprintSetupState`** via `make_setup_state`. It holds the app, the blueprint, the merged options (`url_prefix`, `subdomain`, `url_defaults`), and the name prefix.\n5. **Registers the static route**, if the blueprint has a `static_folder`. The endpoint is `<bp name>.static`.\n6. **Merges per-blueprint functions into the app** (`_merge_blueprint_funcs`) on first registration. Error handlers, `before_request`, `after_request`, `teardown_request`, `url_value_preprocessors`, `url_defaults`, and template context processors are copied into the app's dicts under the key of the blueprint's name. At request time Flask looks up `None` (app-wide) plus the names of the active blueprints.\n7. **Replays the deferred functions**, calling `deferred(state)` for each. For routes, `state.add_url_rule` does the following:\n   - joins `url_prefix` and the rule,\n   - prefixes the endpoint with `\"<name_prefix>.<bp name>.\"` (which is why endpoints are `bp.view` and why endpoint names can't contain dots),\n   - applies the subdomain and defaults,\n   - calls `app.add_url_rule(...)`, which adds the rule to the werkzeug `url_map` and stores the view in `app.view_functions`.\n8. **Registers CLI commands** from `bp.cli` on `app.cli`, under `cli_group` if set.\n9. **Registers nested blueprints** by calling `child.register(app, merged_options)`. The URL prefixes are joined, and the name prefix and subdomain are combined.\n\n## At request time\n\n- Routing matches the rule and sets `request.endpoint = \"bp.view\"`.\n- `request.blueprints` is derived from that endpoint, giving the blueprint name plus any parents.\n- Flask runs the app-level hooks followed by those blueprints' hooks, in the order that the merged dicts define. Blueprint-specific error handlers take priority over app-level ones.\n- Templates are found through the app's `DispatchingJinjaLoader`, which searches the app's template folder and then each registered blueprint's `template_folder`. Blueprint templates therefore share one global namespace.\n\n## Practical consequences\n\n- Registering a blueprint doesn't create a sub-application. It's one flat `url_map` and one set of `view_functions`, with namespacing done through endpoint names.\n- `url_prefix` is applied only at registration, so the same blueprint can be mounted at different prefixes.\n- Registering the same blueprint twice requires distinct `name=` values, or you get a `ValueError`.\n- Deferred functions run once per registration, so a route is added once for each mount, while `record_once` code and the hook merging happen only once.",
+  "output": {
+    "duration_api_ms": 20084,
+    "stop_reason": "end_turn",
+    "session_id": "2680f42c-06fd-4ac3-83e0-8387b0a1bc4e",
+    "total_cost_usd": 0.029368000000000002,
+    "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 968,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 2536,
+      "output_tokens_details": {
+        "thinking_tokens": 960
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 968,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 2536,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 968,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 968
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1225,
+        "outputTokens": 19,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.000132,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 2,
+        "outputTokens": 2536,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 968,
+        "webSearchRequests": 0,
+        "costUSD": 0.029236,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 960,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 968,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 1,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "I'm assuming you mean Flask blueprints. If you mean another framework, such as Quart (same design) or Sanic, tell me and I'll adjust.\n\n## Internals: a blueprint is a recorder\n\nA `Blueprint` (a subclass of `Scaffold`, the same base as `Flask`) doesn't do any routing itself. When you call `@bp.route(...)`, `@bp.before_request`, `@bp.errorhandler`, and so on, it stores the work to do later:\n\n- Most decorators append to the blueprint's own dicts, such as `before_request_funcs`, `error_handler_spec`, and `view_functions`.\n- Anything that must touch the app, such as `add_url_rule`, `app_errorhandler`, `before_app_request`, and `record(...)`, appends a closure to `bp.deferred_functions`. Each closure takes a `BlueprintSetupState`.\n- `record_once` wraps a closure so it only runs on the blueprint's first registration.\n\nBlueprints can also be nested (`bp.register_blueprint(child)`). These are stored in `bp._blueprints` and processed during registration.\n\n## What `app.register_blueprint(bp, **options)` does\n\nThis calls `bp.register(app, options)`, which does the following:\n\n1. **Resolves the name.** It uses `options.get(\"name\", bp.name)`, prefixed with any parent's `name_prefix` for nested blueprints. If that name is already in `app.blueprints` it raises `ValueError`. The exception is the same blueprint under a different name, which is allowed, and this is how you register one blueprint multiple times.\n2. **Records first-time flags.** `first_bp_registration` is true if this blueprint object has never been registered. `first_name_registration` is true if this name is new.\n3. **Adds it to `app.blueprints[name]`** and marks the blueprint as registered. After that, setup methods like `bp.route` trigger a warning or error, because later changes wouldn't be applied.\n4. **Builds a `BlueprintSetupState`** via `make_setup_state`. It holds the app, the blueprint, the merged options (`url_prefix`, `subdomain`, `url_defaults`), and the name prefix.\n5. **Registers the static route**, if the blueprint has a `static_folder`. The endpoint is `<bp name>.static`.\n6. **Merges per-blueprint functions into the app** (`_merge_blueprint_funcs`) on first registration. Error handlers, `before_request`, `after_request`, `teardown_request`, `url_value_preprocessors`, `url_defaults`, and template context processors are copied into the app's dicts under the key of the blueprint's name. At request time Flask looks up `None` (app-wide) plus the names of the active blueprints.\n7. **Replays the deferred functions**, calling `deferred(state)` for each. For routes, `state.add_url_rule` does the following:\n   - joins `url_prefix` and the rule,\n   - prefixes the endpoint with `\"<name_prefix>.<bp name>.\"` (which is why endpoints are `bp.view` and why endpoint names can't contain dots),\n   - applies the subdomain and defaults,\n   - calls `app.add_url_rule(...)`, which adds the rule to the werkzeug `url_map` and stores the view in `app.view_functions`.\n8. **Registers CLI commands** from `bp.cli` on `app.cli`, under `cli_group` if set.\n9. **Registers nested blueprints** by calling `child.register(app, merged_options)`. The URL prefixes are joined, and the name prefix and subdomain are combined.\n\n## At request time\n\n- Routing matches the rule and sets `request.endpoint = \"bp.view\"`.\n- `request.blueprints` is derived from that endpoint, giving the blueprint name plus any parents.\n- Flask runs the app-level hooks followed by those blueprints' hooks, in the order that the merged dicts define. Blueprint-specific error handlers take priority over app-level ones.\n- Templates are found through the app's `DispatchingJinjaLoader`, which searches the app's template folder and then each registered blueprint's `template_folder`. Blueprint templates therefore share one global namespace.\n\n## Practical consequences\n\n- Registering a blueprint doesn't create a sub-application. It's one flat `url_map` and one set of `view_functions`, with namespacing done through endpoint names.\n- `url_prefix` is applied only at registration, so the same blueprint can be mounted at different prefixes.\n- Registering the same blueprint twice requires distinct `name=` values, or you get a `ValueError`.\n- Deferred functions run once per registration, so a route is added once for each mount, while `record_once` code and the hook merging happen only once.",
+    "ttft_ms": 8665,
+    "type": "result",
+    "duration_ms": 19734,
+    "uuid": "277638ff-c663-4a01-bf43-9d9c65efd436",
+    "ttft_stream_ms": 1233,
+    "time_to_request_ms": 217,
+    "first_content_frame_ms": 1233,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

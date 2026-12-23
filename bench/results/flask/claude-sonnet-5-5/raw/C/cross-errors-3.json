@@ -1,0 +1,147 @@
+{
+  "id": "cross-errors",
+  "kind": "cross-cutting",
+  "cond": "C",
+  "rep": 3,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "22d924701a6ae2e4cd01e9a15bbaf3946094af65",
+  "metrics": {
+    "input_tokens": 2215,
+    "output_tokens": 2010,
+    "cache_read_tokens": 0,
+    "cost_usd": 0.0239741,
+    "turns": 1,
+    "duration_ms": 15558,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "score": 1.0,
+  "answer": "Flask handles this in `Flask.wsgi_app` and a few methods it calls. This is from my knowledge of Flask's source (2.x/3.x), not from inspecting a particular checkout.\n\n## The flow\n\n1. `wsgi_app()` builds a request context and calls `full_dispatch_request()` inside a `try` block.\n2. `full_dispatch_request()` runs `request_started` signals and `before_request` functions, then `dispatch_request()` which calls your view. This whole step is wrapped in `try/except Exception`, and any exception goes to `handle_user_exception(e)`.\n3. If `handle_user_exception` returns a value, `finalize_request()` turns it into a response via `make_response`, then runs `after_request` functions and saves the session.\n4. If `handle_user_exception` re-raises, `wsgi_app()` catches it and calls `handle_exception(e)`.\n\n## `handle_user_exception(e)`\n\nThis method dispatches by exception type:\n\n- **`BadRequestKeyError`** (a subclass of `BadRequest`): in debug mode, its message is adjusted to show the missing key.\n- **`HTTPException`** (Werkzeug's base class for `NotFound`, `BadRequest`, `abort(403)`, and so on): passed to `handle_http_exception(e)`.\n- **Anything else**: Flask calls `_find_error_handler(e, request.blueprints)`. If a handler is registered, it is called and its return value is used. If none is found, the exception is **re-raised**, which leads to the unhandled path below.\n\n## HTTP exceptions: `handle_http_exception(e)`\n\n- If the exception has no `code` (a pure `RoutingException`-style case), it is returned as-is.\n- If it is a `RoutingException` (such as a `RequestRedirect`), it is also returned directly and not handled.\n- Otherwise, Flask looks up a handler with `_find_error_handler`. If nothing is registered, the `HTTPException` itself is returned. An `HTTPException` is a valid WSGI response, and its `get_response()` produces the default HTML error page with the right status code.\n\n## Handler lookup: `_find_error_handler`\n\nHandlers are stored in `error_handler_spec`, keyed by scope (blueprint name or `None` for app-wide), then by status code (or `None` for non-HTTP exceptions), then by exception class.\n\n- Lookup order goes through the blueprint(s) for the current request first, then the app.\n- Within each scope, it tries the **status code** handlers before the class-only ones.\n- Within that, it walks the exception's **MRO**, so a handler for a base class matches subclasses.\n\nYou register handlers with `@app.errorhandler(404)`, `@app.errorhandler(SomeError)`, or `app.register_error_handler(...)`. You can register for `HTTPException` as a catch-all for all HTTP errors, or for `Exception` as a catch-all for everything, but see below on how that interacts with 500.\n\n## Unhandled errors: `handle_exception(e)`\n\nIf `handle_user_exception` re-raises, `wsgi_app()` calls `handle_exception(e)`:\n\n1. It sends the `got_request_exception` signal, passing the exception.\n2. If `PROPAGATE_EXCEPTIONS` is true (the default when `debug` or `testing` is on), it re-raises. This is what gives you the interactive Werkzeug debugger in development, and propagated exceptions in tests.\n3. Otherwise it logs the error with `log_exception` (via `app.logger.error` with the traceback).\n4. It wraps the original in an `InternalServerError(original_exception=e)`.\n5. It looks for a handler for `500` or `InternalServerError`. If there is one, it calls it. The handler receives the `InternalServerError`, and the original exception is available as `.original_exception`.\n6. If there is no handler, it returns the default 500 page.\n7. Finally it goes through `finalize_request(server_error, from_error_handler=True)`. Errors during `after_request` processing are logged and ignored in this mode so they don't mask the original error.\n\n## Things worth knowing\n\n- **Catch-all `Exception` handlers** run in `handle_user_exception` before the 500 path, so they receive the actual exception (not an `InternalServerError`). Because of this, `got_request_exception` and `log_exception` are not triggered for exceptions you handle that way.\n- **A 500 handler** only sees truly unhandled errors, or an explicit `abort(500)`, which is an `HTTPException` and takes the HTTP path.\n- **Errors inside error handlers** are not caught by Flask's handler machinery. They bubble up to `wsgi_app()`, which will treat them as an unhandled exception.\n- **Blueprint handlers** only apply to errors raised in that blueprint's views. 404 and 405 raised by routing happen before a view is chosen, so they need an app-level handler.\n- **Returning from handlers**: whatever they return goes through `make_response`, so it can be a string, dict (JSON), tuple, or `Response`.\n- **Debug/testing**: with `TESTING = True` or `DEBUG = True`, unhandled exceptions propagate instead of becoming a 500 response, unless you set `PROPAGATE_EXCEPTIONS = False`.\n\n## Minimal example\n\n```python\nfrom flask import Flask, abort, jsonify\nfrom werkzeug.exceptions import HTTPException\n\napp = Flask(__name__)\n\n@app.errorhandler(HTTPException)\ndef http_err(e):\n    return jsonify(error=e.name, message=e.description), e.code\n\n@app.errorhandler(500)\ndef server_err(e):\n    # e is InternalServerError; e.original_exception is the real one (or None)\n    return jsonify(error=\"internal error\"), 500\n\n@app.get(\"/a\")\ndef a():\n    abort(404)          # -> http_err\n\n@app.get(\"/b\")\ndef b():\n    1 / 0               # -> logged, then server_err\n```",
+  "output": {
+    "duration_api_ms": 16000,
+    "stop_reason": "end_turn",
+    "session_id": "9bcb693f-ccb4-4c27-80d7-08ea1b3b0848",
+    "total_cost_usd": 0.0239741,
+    "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 977,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 1993,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 977,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 1993,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 977,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 977
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1236,
+        "outputTokens": 17,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.00013209999999999999,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 2,
+        "outputTokens": 1993,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 977,
+        "webSearchRequests": 0,
+        "costUSD": 0.023842000000000002,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 977,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 1,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "Flask handles this in `Flask.wsgi_app` and a few methods it calls. This is from my knowledge of Flask's source (2.x/3.x), not from inspecting a particular checkout.\n\n## The flow\n\n1. `wsgi_app()` builds a request context and calls `full_dispatch_request()` inside a `try` block.\n2. `full_dispatch_request()` runs `request_started` signals and `before_request` functions, then `dispatch_request()` which calls your view. This whole step is wrapped in `try/except Exception`, and any exception goes to `handle_user_exception(e)`.\n3. If `handle_user_exception` returns a value, `finalize_request()` turns it into a response via `make_response`, then runs `after_request` functions and saves the session.\n4. If `handle_user_exception` re-raises, `wsgi_app()` catches it and calls `handle_exception(e)`.\n\n## `handle_user_exception(e)`\n\nThis method dispatches by exception type:\n\n- **`BadRequestKeyError`** (a subclass of `BadRequest`): in debug mode, its message is adjusted to show the missing key.\n- **`HTTPException`** (Werkzeug's base class for `NotFound`, `BadRequest`, `abort(403)`, and so on): passed to `handle_http_exception(e)`.\n- **Anything else**: Flask calls `_find_error_handler(e, request.blueprints)`. If a handler is registered, it is called and its return value is used. If none is found, the exception is **re-raised**, which leads to the unhandled path below.\n\n## HTTP exceptions: `handle_http_exception(e)`\n\n- If the exception has no `code` (a pure `RoutingException`-style case), it is returned as-is.\n- If it is a `RoutingException` (such as a `RequestRedirect`), it is also returned directly and not handled.\n- Otherwise, Flask looks up a handler with `_find_error_handler`. If nothing is registered, the `HTTPException` itself is returned. An `HTTPException` is a valid WSGI response, and its `get_response()` produces the default HTML error page with the right status code.\n\n## Handler lookup: `_find_error_handler`\n\nHandlers are stored in `error_handler_spec`, keyed by scope (blueprint name or `None` for app-wide), then by status code (or `None` for non-HTTP exceptions), then by exception class.\n\n- Lookup order goes through the blueprint(s) for the current request first, then the app.\n- Within each scope, it tries the **status code** handlers before the class-only ones.\n- Within that, it walks the exception's **MRO**, so a handler for a base class matches subclasses.\n\nYou register handlers with `@app.errorhandler(404)`, `@app.errorhandler(SomeError)`, or `app.register_error_handler(...)`. You can register for `HTTPException` as a catch-all for all HTTP errors, or for `Exception` as a catch-all for everything, but see below on how that interacts with 500.\n\n## Unhandled errors: `handle_exception(e)`\n\nIf `handle_user_exception` re-raises, `wsgi_app()` calls `handle_exception(e)`:\n\n1. It sends the `got_request_exception` signal, passing the exception.\n2. If `PROPAGATE_EXCEPTIONS` is true (the default when `debug` or `testing` is on), it re-raises. This is what gives you the interactive Werkzeug debugger in development, and propagated exceptions in tests.\n3. Otherwise it logs the error with `log_exception` (via `app.logger.error` with the traceback).\n4. It wraps the original in an `InternalServerError(original_exception=e)`.\n5. It looks for a handler for `500` or `InternalServerError`. If there is one, it calls it. The handler receives the `InternalServerError`, and the original exception is available as `.original_exception`.\n6. If there is no handler, it returns the default 500 page.\n7. Finally it goes through `finalize_request(server_error, from_error_handler=True)`. Errors during `after_request` processing are logged and ignored in this mode so they don't mask the original error.\n\n## Things worth knowing\n\n- **Catch-all `Exception` handlers** run in `handle_user_exception` before the 500 path, so they receive the actual exception (not an `InternalServerError`). Because of this, `got_request_exception` and `log_exception` are not triggered for exceptions you handle that way.\n- **A 500 handler** only sees truly unhandled errors, or an explicit `abort(500)`, which is an `HTTPException` and takes the HTTP path.\n- **Errors inside error handlers** are not caught by Flask's handler machinery. They bubble up to `wsgi_app()`, which will treat them as an unhandled exception.\n- **Blueprint handlers** only apply to errors raised in that blueprint's views. 404 and 405 raised by routing happen before a view is chosen, so they need an app-level handler.\n- **Returning from handlers**: whatever they return goes through `make_response`, so it can be a string, dict (JSON), tuple, or `Response`.\n- **Debug/testing**: with `TESTING = True` or `DEBUG = True`, unhandled exceptions propagate instead of becoming a 500 response, unless you set `PROPAGATE_EXCEPTIONS = False`.\n\n## Minimal example\n\n```python\nfrom flask import Flask, abort, jsonify\nfrom werkzeug.exceptions import HTTPException\n\napp = Flask(__name__)\n\n@app.errorhandler(HTTPException)\ndef http_err(e):\n    return jsonify(error=e.name, message=e.description), e.code\n\n@app.errorhandler(500)\ndef server_err(e):\n    # e is InternalServerError; e.original_exception is the real one (or None)\n    return jsonify(error=\"internal error\"), 500\n\n@app.get(\"/a\")\ndef a():\n    abort(404)          # -> http_err\n\n@app.get(\"/b\")\ndef b():\n    1 / 0               # -> logged, then server_err\n```",
+    "ttft_ms": 15547,
+    "type": "result",
+    "duration_ms": 15558,
+    "uuid": "a86cd1a3-c415-4874-9615-5056c1e03baa",
+    "ttft_stream_ms": 1288,
+    "time_to_request_ms": 309,
+    "first_content_frame_ms": 1288,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

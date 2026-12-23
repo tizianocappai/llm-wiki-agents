@@ -1,0 +1,146 @@
+{
+  "id": "session-cron-library",
+  "kind": "decision",
+  "cond": "C",
+  "rep": 2,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 2190,
+    "output_tokens": 456,
+    "cache_read_tokens": 0,
+    "cost_usd": 0.0083524,
+    "turns": 1,
+    "duration_ms": 4446,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    false,
+    false,
+    false,
+    false
+  ],
+  "score": 0.0,
+  "answer": "I can't tell. I have no access to your team's decision history, issue tracker, chat, or repo here, so I can't see whether a replacement was discussed or decided.\n\nTo find out, you could check:\n\n- **Issue tracker or ADRs**: search for the library name or \"cron\" in issues, PRs, or any `docs/adr` or `decisions` folder.\n- **Git history**: `git log --all --grep=\"cron\"` or `git log -S\"<package-name>\" -- package.json` (or your manifest file) will show when it was added, bumped, or discussed.\n- **Dependency bot PRs**: Dependabot or Renovate threads sometimes include comments about abandonment or pinning.\n- **Team chat or meeting notes**: these are where this kind of decision often lives without being written down elsewhere.\n\nIf you tell me which library and language you're using, I can help assess whether it's really abandoned (last release, open security issues, unmerged PRs, and so on) and suggest maintained alternatives. I can also sketch a migration plan, since cron parsers differ in details like seconds fields, `L`/`W`/`#` extensions, timezone handling, and day-of-month/day-of-week semantics.",
+  "output": {
+    "duration_api_ms": 4791,
+    "stop_reason": "end_turn",
+    "session_id": "14268741-bde3-4146-a3c8-74c15748d3e8",
+    "total_cost_usd": 0.0083524,
+    "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 964,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 436,
+      "output_tokens_details": {
+        "thinking_tokens": 51
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 964,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 436,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 964,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 964
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1224,
+        "outputTokens": 20,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.00013240000000000002,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 2,
+        "outputTokens": 436,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 964,
+        "webSearchRequests": 0,
+        "costUSD": 0.00822,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 51,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 964,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 1,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "I can't tell. I have no access to your team's decision history, issue tracker, chat, or repo here, so I can't see whether a replacement was discussed or decided.\n\nTo find out, you could check:\n\n- **Issue tracker or ADRs**: search for the library name or \"cron\" in issues, PRs, or any `docs/adr` or `decisions` folder.\n- **Git history**: `git log --all --grep=\"cron\"` or `git log -S\"<package-name>\" -- package.json` (or your manifest file) will show when it was added, bumped, or discussed.\n- **Dependency bot PRs**: Dependabot or Renovate threads sometimes include comments about abandonment or pinning.\n- **Team chat or meeting notes**: these are where this kind of decision often lives without being written down elsewhere.\n\nIf you tell me which library and language you're using, I can help assess whether it's really abandoned (last release, open security issues, unmerged PRs, and so on) and suggest maintained alternatives. I can also sketch a migration plan, since cron parsers differ in details like seconds fields, `L`/`W`/`#` extensions, timezone handling, and day-of-month/day-of-week semantics.",
+    "ttft_ms": 1238,
+    "type": "result",
+    "duration_ms": 4446,
+    "uuid": "7121e98c-8651-4616-a2c8-06dd555d1641",
+    "ttft_stream_ms": 782,
+    "time_to_request_ms": 289,
+    "first_content_frame_ms": 782,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

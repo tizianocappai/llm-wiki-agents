@@ -1,0 +1,145 @@
+{
+  "id": "cross-single-daemon",
+  "kind": "cross-cutting",
+  "cond": "C",
+  "rep": 1,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 2213,
+    "output_tokens": 695,
+    "cache_read_tokens": 0,
+    "cost_usd": 0.00949,
+    "turns": 1,
+    "duration_ms": 5696,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    true,
+    true
+  ],
+  "score": 1.0,
+  "answer": "I can't answer this reliably. I have no access to the project's files here, and I don't have trustworthy knowledge of Herdr's internals, so any specifics I gave would be guesses.\n\nProjects like this usually ensure a single daemon per machine in one of these ways:\n\n- **Lock file or PID file:** the daemon takes an exclusive lock (`flock`) on a file in a per-user runtime or config directory. A second instance fails to get the lock and exits, or connects to the existing one.\n- **Unix domain socket:** the daemon binds a well-known socket path. If the bind fails and a connection to the socket succeeds, a daemon is already running. If the socket is stale, it gets removed and rebound.\n- **Client-side \"ensure running\" logic:** the CLI or session tries to connect first and only spawns a daemon if that fails.\n\nWhat happens when a session stops generally falls into one of these:\n\n- The daemon is reference-counted and shuts down when the last session ends.\n- It stays alive in the background for reuse, possibly with an idle timeout.\n- It is explicitly stopped by a command or a signal.\n\nIf you want the actual answer, you could paste the relevant code or docs (daemon startup, socket or lock handling, session teardown). Or if you can run Claude Code with file access in the repo, I can trace it through. Searching for terms like `lock`, `pidfile`, `socket`, `daemon`, `shutdown`, or `idle` is a good place to start.",
+  "output": {
+    "duration_api_ms": 6693,
+    "stop_reason": "end_turn",
+    "session_id": "e9e683cf-2c52-4e87-8f52-11751a5faaf5",
+    "total_cost_usd": 0.00949,
+    "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 976,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 538,
+      "output_tokens_details": {
+        "thinking_tokens": 62
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 976,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 538,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 976,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 976
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1235,
+        "outputTokens": 157,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.00020199999999999998,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 130,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 2,
+        "outputTokens": 538,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 976,
+        "webSearchRequests": 0,
+        "costUSD": 0.009288,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 62,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 976,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 1,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "I can't answer this reliably. I have no access to the project's files here, and I don't have trustworthy knowledge of Herdr's internals, so any specifics I gave would be guesses.\n\nProjects like this usually ensure a single daemon per machine in one of these ways:\n\n- **Lock file or PID file:** the daemon takes an exclusive lock (`flock`) on a file in a per-user runtime or config directory. A second instance fails to get the lock and exits, or connects to the existing one.\n- **Unix domain socket:** the daemon binds a well-known socket path. If the bind fails and a connection to the socket succeeds, a daemon is already running. If the socket is stale, it gets removed and rebound.\n- **Client-side \"ensure running\" logic:** the CLI or session tries to connect first and only spawns a daemon if that fails.\n\nWhat happens when a session stops generally falls into one of these:\n\n- The daemon is reference-counted and shuts down when the last session ends.\n- It stays alive in the background for reuse, possibly with an idle timeout.\n- It is explicitly stopped by a command or a signal.\n\nIf you want the actual answer, you could paste the relevant code or docs (daemon startup, socket or lock handling, session teardown). Or if you can run Claude Code with file access in the repo, I can trace it through. Searching for terms like `lock`, `pidfile`, `socket`, `daemon`, `shutdown`, or `idle` is a good place to start.",
+    "ttft_ms": 1496,
+    "type": "result",
+    "duration_ms": 5696,
+    "uuid": "b55c448a-2511-486a-9fba-42e06aed33fa",
+    "ttft_stream_ms": 912,
+    "time_to_request_ms": 232,
+    "first_content_frame_ms": 912,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

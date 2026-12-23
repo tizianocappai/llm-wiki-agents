@@ -1,0 +1,145 @@
+{
+  "id": "lookup-tick-interval",
+  "kind": "lookup",
+  "cond": "C",
+  "rep": 3,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 2182,
+    "output_tokens": 381,
+    "cache_read_tokens": 0,
+    "cost_usd": 0.0075955,
+    "turns": 1,
+    "duration_ms": 4160,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    false,
+    false,
+    false
+  ],
+  "score": 0.0,
+  "answer": "I can't answer this one: I don't have any file or repository access in this session, so I can't see your daemon's code or config. You haven't said which daemon you mean either, and the answer depends entirely on the specific project.\n\nIf you want to find it yourself, these usually work:\n\n- **Search for the loop or timer:** grep for `sleep(`, `time.Sleep`, `setInterval`, `ticker`, `NewTicker`, `schedule.every`, or `poll` in the daemon's main loop.\n- **Look for config names:** try `interval`, `poll_interval`, `tick`, `check_every`, or `refresh` in config files (YAML, TOML, `.env`) and in constants or defaults modules.\n- **Check for cron-style definitions:** if it uses a scheduler library (cron expressions, APScheduler, Quartz, etc.), the interval may be defined in a schedule string rather than a number.\n- **Check overrides:** the default may be in code, with an environment variable or CLI flag overriding it.\n\nIf you paste the relevant code or tell me the project name, I can point to the exact interval and where it's set.",
+  "output": {
+    "duration_api_ms": 4632,
+    "stop_reason": "end_turn",
+    "session_id": "d16a9d96-d6aa-4174-af68-4915640659fe",
+    "total_cost_usd": 0.0075955,
+    "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 960,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 362,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 960,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 362,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 960,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 960
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1220,
+        "outputTokens": 19,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.0001315,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 2,
+        "outputTokens": 362,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 960,
+        "webSearchRequests": 0,
+        "costUSD": 0.007464,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 960,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 1,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "I can't answer this one: I don't have any file or repository access in this session, so I can't see your daemon's code or config. You haven't said which daemon you mean either, and the answer depends entirely on the specific project.\n\nIf you want to find it yourself, these usually work:\n\n- **Search for the loop or timer:** grep for `sleep(`, `time.Sleep`, `setInterval`, `ticker`, `NewTicker`, `schedule.every`, or `poll` in the daemon's main loop.\n- **Look for config names:** try `interval`, `poll_interval`, `tick`, `check_every`, or `refresh` in config files (YAML, TOML, `.env`) and in constants or defaults modules.\n- **Check for cron-style definitions:** if it uses a scheduler library (cron expressions, APScheduler, Quartz, etc.), the interval may be defined in a schedule string rather than a number.\n- **Check overrides:** the default may be in code, with an environment variable or CLI flag overriding it.\n\nIf you paste the relevant code or tell me the project name, I can point to the exact interval and where it's set.",
+    "ttft_ms": 4146,
+    "type": "result",
+    "duration_ms": 4160,
+    "uuid": "7c03aee1-bcc5-483e-9b3c-5d7472a92f8f",
+    "ttft_stream_ms": 1012,
+    "time_to_request_ms": 209,
+    "first_content_frame_ms": 1012,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

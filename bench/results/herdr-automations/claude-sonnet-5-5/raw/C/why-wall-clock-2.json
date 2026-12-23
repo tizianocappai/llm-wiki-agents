@@ -1,0 +1,147 @@
+{
+  "id": "why-wall-clock",
+  "kind": "decision",
+  "cond": "C",
+  "rep": 2,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 2176,
+    "output_tokens": 837,
+    "cache_read_tokens": 0,
+    "cost_usd": 0.012120300000000002,
+    "turns": 1,
+    "duration_ms": 7470,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    false,
+    false,
+    false,
+    false
+  ],
+  "score": 0.2,
+  "answer": "I can't see your code, so I don't know which scheduler you mean, and I'd be guessing at the specific cause. These are the usual reasons a scheduler fails to arm timers for future occurrences:\n\n1. **Only the next occurrence is armed, and nothing re-arms after it fires.** If the fire handler doesn't compute and schedule the following occurrence, the chain stops after the first run.\n\n2. **The next-occurrence calculation returns null or a past time.** Common causes are:\n   - The recurrence rule (cron/RRULE) is evaluated from the original start date instead of from \"now\".\n   - A timezone or DST mismatch, such as UTC vs. local time.\n   - An exclusive vs. inclusive comparison, so an occurrence equal to \"now\" is skipped.\n\n3. **The timer delay overflows.** `setTimeout` in JavaScript caps at 2^31-1 ms (about 24.8 days). Larger delays fire immediately or wrap around, so a scheduler may refuse to arm them, or clamp them incorrectly. Far-future occurrences need a chunked or periodic \"wake up and re-check\" timer.\n\n4. **A look-ahead window excludes them.** The scheduler may only materialize occurrences within a horizon (for example, the next N hours or days). If the window never advances, or the refresh timer isn't running, future occurrences never get armed.\n\n5. **Timers are armed only at startup or load time.** Occurrences created or changed afterward aren't picked up unless there is an explicit reschedule on create, update, or resume.\n\n6. **The timers are cancelled or never persisted.** A cleanup path may clear all timers, for instance on a state change, or timers may be lost after a restart because they live only in memory and aren't rebuilt from storage.\n\n7. **Process or system sleep.** Timers don't fire accurately while the machine is asleep, and nothing reconciles missed ones on wake.\n\n8. **Fake or mocked clock in tests.** If this shows up in tests, the clock may not be advanced, or the timer functions may be stubbed.\n\nIf you paste the scheduler's arming and re-arming code, the recurrence calculation, and a description of what you observe (never armed, armed only once, armed only for near-term occurrences), I can point to the specific cause.",
+  "output": {
+    "duration_api_ms": 7904,
+    "stop_reason": "end_turn",
+    "session_id": "3fe440e8-8072-4bdc-af90-bbb5e0067645",
+    "total_cost_usd": 0.012120300000000002,
+    "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 956,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 816,
+      "output_tokens_details": {
+        "thinking_tokens": 69
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 956,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 816,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 956,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 956
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1218,
+        "outputTokens": 21,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.0001323,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 2,
+        "outputTokens": 816,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 956,
+        "webSearchRequests": 0,
+        "costUSD": 0.011988000000000002,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 69,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 956,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 1,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "I can't see your code, so I don't know which scheduler you mean, and I'd be guessing at the specific cause. These are the usual reasons a scheduler fails to arm timers for future occurrences:\n\n1. **Only the next occurrence is armed, and nothing re-arms after it fires.** If the fire handler doesn't compute and schedule the following occurrence, the chain stops after the first run.\n\n2. **The next-occurrence calculation returns null or a past time.** Common causes are:\n   - The recurrence rule (cron/RRULE) is evaluated from the original start date instead of from \"now\".\n   - A timezone or DST mismatch, such as UTC vs. local time.\n   - An exclusive vs. inclusive comparison, so an occurrence equal to \"now\" is skipped.\n\n3. **The timer delay overflows.** `setTimeout` in JavaScript caps at 2^31-1 ms (about 24.8 days). Larger delays fire immediately or wrap around, so a scheduler may refuse to arm them, or clamp them incorrectly. Far-future occurrences need a chunked or periodic \"wake up and re-check\" timer.\n\n4. **A look-ahead window excludes them.** The scheduler may only materialize occurrences within a horizon (for example, the next N hours or days). If the window never advances, or the refresh timer isn't running, future occurrences never get armed.\n\n5. **Timers are armed only at startup or load time.** Occurrences created or changed afterward aren't picked up unless there is an explicit reschedule on create, update, or resume.\n\n6. **The timers are cancelled or never persisted.** A cleanup path may clear all timers, for instance on a state change, or timers may be lost after a restart because they live only in memory and aren't rebuilt from storage.\n\n7. **Process or system sleep.** Timers don't fire accurately while the machine is asleep, and nothing reconciles missed ones on wake.\n\n8. **Fake or mocked clock in tests.** If this shows up in tests, the clock may not be advanced, or the timer functions may be stubbed.\n\nIf you paste the scheduler's arming and re-arming code, the recurrence calculation, and a description of what you observe (never armed, armed only once, armed only for near-term occurrences), I can point to the specific cause.",
+    "ttft_ms": 1293,
+    "type": "result",
+    "duration_ms": 7470,
+    "uuid": "307185c4-fb64-4287-a95a-1c745a2b9ee2",
+    "ttft_stream_ms": 709,
+    "time_to_request_ms": 201,
+    "first_content_frame_ms": 710,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

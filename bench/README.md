@@ -6,6 +6,16 @@ Does `wiki query` use fewer tokens than asking the same question with no wiki? T
 
 Sonnet (`claude-sonnet-5-5`), 10 questions × 2 conditions × 3 repetitions per fixture, medians.
 
+**Baseline with no tools (condition C)**: the same question, current results only.
+
+| Fixture | Cost, no tools | Facts found, no tools | Facts found, no wiki / `wiki query` |
+|---|--:|--:|--:|
+| herdr-automations | $0.010 | 25%, all from common words, not real answers | 100% / 100% |
+| Flask 3.1.3 | $0.017 | 100% | 100% / 100% |
+| herdr-automations-decisions | $0.010 | 25%, all from common words, not real answers | 25% / 100% |
+
+On the two herdr-automations fixtures, every C answer said it did not know the project. Its 25% is regular expressions matching common words in a generic answer ("lock", "skipped", "battery", "into an issue"). On Flask, the model answers every question from its training data for $0.017, a fifth of what `wiki query` costs. C shows that the wiki matters for code the model does not know, not for a popular framework.
+
 | Fixture | QUERY workflow | Input tokens, no wiki | Input tokens, `wiki query` | Cost, no wiki | Cost, `wiki query` | Facts found (no wiki / wiki) | Wiki build cost |
 |---|---|--:|--:|--:|--:|--:|--:|
 | [herdr-automations](results/herdr-automations/claude-sonnet-5-5/RESULTS.md) | current (v4) | 36,886 | 57,576 | $0.043 | $0.087 | 100% / 100% | $1.82 |
@@ -29,10 +39,11 @@ Read the Flask result with care: the model knows Flask from its training data, s
 - **Fixtures** live in [`fixtures/<name>/`](fixtures/): `fixture.json` pins a public repository to a commit, `questions.json` holds the questions, and `wiki-snapshot/` holds the wiki that `build-wiki` made. The script clones the repository into `bench/.work/`, which git ignores. Both fixtures are MIT-licensed; their wiki snapshots copy and summarise their docs and code, under the license of each project.
 - **Knowledge only in the wiki**: [`herdr-automations-decisions`](fixtures/herdr-automations-decisions/) has no snapshot of its own. With `"wiki_from": "herdr-automations"` in `fixture.json` it reuses that wiki, and adds the pages in `wiki-overlay/` on top of it: seven decision pages and four session sources, in the format of [decision capture](../prompts/06-decision-capture.md). A `<name>.append.md` file in the overlay is appended to `<name>.md`, which is how the pages get into `index.md`. The decisions are invented for the benchmark, and each page says so: they do not contradict the code, and no file in the repository records them. Each question has at most one fact, such as `tickInterval`, that condition A can also find in the code. Its wiki cost in the report is the cost of the herdr-automations wiki; the overlay is written by hand.
 - **Questions**: 10 per fixture (7 in `herdr-automations-decisions`, all `decision`), of three kinds: `lookup` (one fact in one file), `cross-cutting` (how parts fit together) and `decision` (why it was built that way). Each one lists the facts a correct answer must contain, checked against the code.
-- **Two conditions**, each in a fresh copy of the fixture:
+- **Three conditions**. A and B each run in a fresh copy of the fixture:
   - **A**: the plain question. No wiki and no pointer line.
   - **B**: `wiki query <question>`, with the wiki snapshot and the pointer line in `CLAUDE.md`.
-- Every session runs headless (`claude -p --output-format json`) with the same model and the same tools: read, search, edit, and read-only shell commands. It ignores your own settings, `CLAUDE.md`, memory, MCP servers and skills, so condition B goes through `knowledge/AGENTS.md`, not the llm-wiki skill.
+  - **C**: the plain question with no tools, in an empty temporary folder outside any git repository, and with a short system prompt in place of Claude Code's ("You have no tools and no access to any files"). It measures what the model knows by itself. Without the replacement prompt the model writes tool calls as plain text, and in a folder inside a repository it sees that repository's git status and auto memory.
+- Every session runs headless (`claude -p --output-format json`) with the same model. A and B have the same tools: read, search, edit, and read-only shell commands. It ignores your own settings, `CLAUDE.md`, memory, MCP servers and skills, so condition B goes through `knowledge/AGENTS.md`, not the llm-wiki skill.
 - For each run it records input tokens (cache reads and writes included), output tokens, cost, turns, and the share of expected facts in the answer. The report gives the median over the repetitions.
 
 ## Run it
@@ -52,11 +63,11 @@ python3 bench/run.py report
 ```
 
 - `build-wiki` runs [setup](../prompts/01-setup.md) and [bootstrap](../prompts/03-bootstrap-existing-project.md) on the fixture, unattended. If `fixture.json` lists `ingest` paths, it copies those documents into `knowledge/raw/` and ingests them in one batch session. It saves the result to `wiki-snapshot/`; its cost is the wiki's one-time cost in the report.
-- `run` skips results that already exist, so you can stop it and start it again. Use `--only <id>,<id>` for some questions, `--conds B` for one condition, `--force` to run them again.
+- `run` skips results that already exist, so you can stop it and start it again. Use `--only <id>,<id>` for some questions, `--conds B` for one condition (the default is `A,B,C`), `--force` to run them again.
 - `report` writes `results/<fixture>/<model>/RESULTS.md`, with tables by kind and by question and the break-even point.
 - Global options go before the command: `--fixture <name>` (default `herdr-automations`), `--model <id>` (default `claude-sonnet-5-5`), `--budget <usd>` to cap each session.
 
-**Cost**: one fixture is 60 sessions plus the wiki build, about $4–5 with Sonnet. Opus costs more.
+**Cost**: one fixture is 60 sessions in A and B plus the wiki build, about $4–5 with Sonnet, and 30 sessions in C, about $0.30. Opus costs more.
 
 ## Limits
 

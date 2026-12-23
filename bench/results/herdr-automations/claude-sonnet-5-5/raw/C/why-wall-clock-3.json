@@ -1,0 +1,147 @@
+{
+  "id": "why-wall-clock",
+  "kind": "decision",
+  "cond": "C",
+  "rep": 3,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 2180,
+    "output_tokens": 746,
+    "cache_read_tokens": 0,
+    "cost_usd": 0.0112168,
+    "turns": 1,
+    "duration_ms": 7551,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    false,
+    false,
+    false,
+    false,
+    true
+  ],
+  "score": 0.2,
+  "answer": "I can't tell which scheduler you mean. I don't have access to your code here, so I can't say why yours behaves this way. These are the usual causes when a scheduler only arms a timer for the next occurrence, or none at all:\n\n1. **Deliberate \"arm one at a time\" design.** Many schedulers set a single timer for the nearest occurrence and re-arm after it fires. Arming every future occurrence would waste resources and would break when the schedule changes. If it never re-arms, the re-arm step after firing is probably missing or failing.\n\n2. **Timer limits.** `setTimeout` in JavaScript overflows at about 24.8 days (2^31-1 ms) and fires immediately or misbehaves. Schedulers often cap the delay and re-check periodically, so far-future occurrences get skipped or deferred.\n\n3. **Occurrence computation.** A recurrence rule (cron, RRULE) may return only the next occurrence relative to \"now\". If the \"from\" time is wrong, such as a timezone or DST error or an exclusive vs. inclusive boundary, the next occurrence comes back in the past or as null, and nothing gets armed.\n\n4. **Past-due or \"missed run\" handling.** If the start time is already past, the scheduler may treat the job as expired rather than computing the next future slot, especially with no catch-up or misfire policy.\n\n5. **Re-arm never triggered after a state change.** Creating, updating, or resuming a job may not call the \"reschedule\" path, so only jobs loaded at startup get timers.\n\n6. **Lifecycle and persistence.** Timers are in memory. After a restart, jobs need to be reloaded and re-armed. If the reload skips future occurrences, for example by filtering on \"due now\", nothing gets scheduled.\n\n7. **Exceptions swallowed in the arm path.** An error while computing the next run (an invalid rule, a null end date) can abort arming silently.\n\nIf you share the scheduler code (or the library name and version), the rule or config you're using, and what you expect vs. observe, I can point to the specific cause.",
+  "output": {
+    "duration_api_ms": 7923,
+    "stop_reason": "end_turn",
+    "session_id": "dcbf2ea7-9f26-44a4-b85c-5fb49b564c0d",
+    "total_cost_usd": 0.0112168,
+    "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 960,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 724,
+      "output_tokens_details": {
+        "thinking_tokens": 51
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 960,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 724,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 960,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 960
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1218,
+        "outputTokens": 22,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.0001328,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 2,
+        "outputTokens": 724,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 960,
+        "webSearchRequests": 0,
+        "costUSD": 0.011084,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 51,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 960,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 1,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "I can't tell which scheduler you mean. I don't have access to your code here, so I can't say why yours behaves this way. These are the usual causes when a scheduler only arms a timer for the next occurrence, or none at all:\n\n1. **Deliberate \"arm one at a time\" design.** Many schedulers set a single timer for the nearest occurrence and re-arm after it fires. Arming every future occurrence would waste resources and would break when the schedule changes. If it never re-arms, the re-arm step after firing is probably missing or failing.\n\n2. **Timer limits.** `setTimeout` in JavaScript overflows at about 24.8 days (2^31-1 ms) and fires immediately or misbehaves. Schedulers often cap the delay and re-check periodically, so far-future occurrences get skipped or deferred.\n\n3. **Occurrence computation.** A recurrence rule (cron, RRULE) may return only the next occurrence relative to \"now\". If the \"from\" time is wrong, such as a timezone or DST error or an exclusive vs. inclusive boundary, the next occurrence comes back in the past or as null, and nothing gets armed.\n\n4. **Past-due or \"missed run\" handling.** If the start time is already past, the scheduler may treat the job as expired rather than computing the next future slot, especially with no catch-up or misfire policy.\n\n5. **Re-arm never triggered after a state change.** Creating, updating, or resuming a job may not call the \"reschedule\" path, so only jobs loaded at startup get timers.\n\n6. **Lifecycle and persistence.** Timers are in memory. After a restart, jobs need to be reloaded and re-armed. If the reload skips future occurrences, for example by filtering on \"due now\", nothing gets scheduled.\n\n7. **Exceptions swallowed in the arm path.** An error while computing the next run (an invalid rule, a null end date) can abort arming silently.\n\nIf you share the scheduler code (or the library name and version), the rule or config you're using, and what you expect vs. observe, I can point to the specific cause.",
+    "ttft_ms": 1685,
+    "type": "result",
+    "duration_ms": 7551,
+    "uuid": "301ad696-5fcb-4f5c-aa74-b59c262b01b1",
+    "ttft_stream_ms": 1066,
+    "time_to_request_ms": 189,
+    "first_content_frame_ms": 1066,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

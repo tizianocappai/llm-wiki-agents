@@ -1,0 +1,146 @@
+{
+  "id": "why-dropped-not-queued",
+  "kind": "decision",
+  "cond": "C",
+  "rep": 3,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 2223,
+    "output_tokens": 701,
+    "cache_read_tokens": 0,
+    "cost_usd": 0.0108379,
+    "turns": 1,
+    "duration_ms": 6218,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    true,
+    true,
+    true
+  ],
+  "score": 1.0,
+  "answer": "I can't tell which product you mean, and I don't want to invent specifics for it. Here is the usual behavior, which you should check against your tool's docs.\n\n**What typically happens:** The occurrence that comes due while the previous run is still active is **skipped**. It isn't run in parallel, and it usually isn't queued. The next run happens at the next scheduled time after the earlier one has finished. Some systems expose this as a concurrency policy (skip/forbid, queue, replace/cancel, or allow), and skip is the common default.\n\n**Why it's designed that way:**\n- **Avoiding conflicting work:** Two runs of the same automation can touch the same files, branches, tickets, or external state, causing races, duplicate output, or conflicting edits.\n- **Preventing backlog and pile-up:** If a run takes longer than its interval, queuing or parallelizing makes the backlog grow without bound and consumes more resources and cost.\n- **Idempotence and predictability:** One active run per automation keeps behavior easy to reason about, and the next run usually picks up whatever the skipped one would have covered.\n- **Stale triggers:** A queued run may be outdated by the time it starts, so dropping it is often better than running it late.\n\nIf you tell me which tool you're asking about (for example Claude Code scheduled tasks, Codex automations, GitHub Actions, cron, or Kubernetes CronJobs), I can be more precise about its actual behavior and any settings to change it.",
+  "output": {
+    "duration_api_ms": 6849,
+    "stop_reason": "end_turn",
+    "session_id": "515c5880-6b20-47e7-a1c0-acf3aadb8a83",
+    "total_cost_usd": 0.0108379,
+    "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 982,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 677,
+      "output_tokens_details": {
+        "thinking_tokens": 199
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 982,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 677,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 982,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 982
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1239,
+        "outputTokens": 24,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.0001359,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 2,
+        "outputTokens": 677,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 982,
+        "webSearchRequests": 0,
+        "costUSD": 0.010702,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 199,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 982,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 1,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "I can't tell which product you mean, and I don't want to invent specifics for it. Here is the usual behavior, which you should check against your tool's docs.\n\n**What typically happens:** The occurrence that comes due while the previous run is still active is **skipped**. It isn't run in parallel, and it usually isn't queued. The next run happens at the next scheduled time after the earlier one has finished. Some systems expose this as a concurrency policy (skip/forbid, queue, replace/cancel, or allow), and skip is the common default.\n\n**Why it's designed that way:**\n- **Avoiding conflicting work:** Two runs of the same automation can touch the same files, branches, tickets, or external state, causing races, duplicate output, or conflicting edits.\n- **Preventing backlog and pile-up:** If a run takes longer than its interval, queuing or parallelizing makes the backlog grow without bound and consumes more resources and cost.\n- **Idempotence and predictability:** One active run per automation keeps behavior easy to reason about, and the next run usually picks up whatever the skipped one would have covered.\n- **Stale triggers:** A queued run may be outdated by the time it starts, so dropping it is often better than running it late.\n\nIf you tell me which tool you're asking about (for example Claude Code scheduled tasks, Codex automations, GitHub Actions, cron, or Kubernetes CronJobs), I can be more precise about its actual behavior and any settings to change it.",
+    "ttft_ms": 2300,
+    "type": "result",
+    "duration_ms": 6218,
+    "uuid": "f4189c45-70a9-4725-8c99-4a1864a59206",
+    "ttft_stream_ms": 907,
+    "time_to_request_ms": 224,
+    "first_content_frame_ms": 907,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

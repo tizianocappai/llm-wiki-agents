@@ -1,0 +1,146 @@
+{
+  "id": "why-no-auto-cleanup",
+  "kind": "decision",
+  "cond": "C",
+  "rep": 2,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 2189,
+    "output_tokens": 751,
+    "cache_read_tokens": 0,
+    "cost_usd": 0.0113006,
+    "turns": 1,
+    "duration_ms": 7025,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    false,
+    false,
+    false,
+    true
+  ],
+  "score": 0.25,
+  "answer": "I can't see your codebase from here, so I can't say what this project's design doc or code says. If you point me to the repo or the relevant file, I can give you a definitive answer. In the meantime, these are the usual reasons tools avoid timer-based cleanup of per-run git worktrees:\n\n1. **Data loss risk.** A run's worktree may hold uncommitted changes, unpushed commits, or the only copy of the agent's output. A timer can't tell \"abandoned\" from \"I'm still reviewing this.\"\n\n2. **Age doesn't mean unused.** A worktree can be old but still needed: a paused run, a long-lived branch awaiting review, or a failed run someone wants to debug. Deleting by age alone makes wrong guesses.\n\n3. **Concurrency and race conditions.** A background timer could delete a worktree while a process is using it, or while the user has a shell or editor open there. Git worktree removal also has locking and metadata (`.git/worktrees`) that make unattended deletion fragile.\n\n4. **Debuggability.** Keeping old worktrees lets people inspect what happened after a failure. Silent deletion removes the evidence.\n\n5. **Surprise and trust.** Background processes that delete user files tend to be unwelcome. Explicit, user-triggered cleanup (e.g. a `clean` or `prune` command, or cleanup when a run is explicitly finished or discarded) is predictable and safer.\n\n6. **Lifecycle should be tied to state, not time.** A better trigger is an event like the run being merged, discarded, or its branch deleted, rather than a clock.\n\n7. **Operational simplicity.** A timer means a daemon or scheduler, config for retention, and handling of edge cases like the machine being asleep or the app not running. Manual or event-driven cleanup avoids all of that.\n\nIf this is a decision recorded in your project, the commit history, an ADR, or a comment near the cleanup code will likely give the actual reasoning. I can help interpret it if you paste it in.",
+  "output": {
+    "duration_api_ms": 7538,
+    "stop_reason": "end_turn",
+    "session_id": "d8b7c1ca-88c5-44ae-bda7-aedcc657ae79",
+    "total_cost_usd": 0.0113006,
+    "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 966,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 730,
+      "output_tokens_details": {
+        "thinking_tokens": 76
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 966,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 730,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 966,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 966
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1221,
+        "outputTokens": 21,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.00013260000000000002,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 2,
+        "outputTokens": 730,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 966,
+        "webSearchRequests": 0,
+        "costUSD": 0.011167999999999999,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 76,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 966,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 1,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "I can't see your codebase from here, so I can't say what this project's design doc or code says. If you point me to the repo or the relevant file, I can give you a definitive answer. In the meantime, these are the usual reasons tools avoid timer-based cleanup of per-run git worktrees:\n\n1. **Data loss risk.** A run's worktree may hold uncommitted changes, unpushed commits, or the only copy of the agent's output. A timer can't tell \"abandoned\" from \"I'm still reviewing this.\"\n\n2. **Age doesn't mean unused.** A worktree can be old but still needed: a paused run, a long-lived branch awaiting review, or a failed run someone wants to debug. Deleting by age alone makes wrong guesses.\n\n3. **Concurrency and race conditions.** A background timer could delete a worktree while a process is using it, or while the user has a shell or editor open there. Git worktree removal also has locking and metadata (`.git/worktrees`) that make unattended deletion fragile.\n\n4. **Debuggability.** Keeping old worktrees lets people inspect what happened after a failure. Silent deletion removes the evidence.\n\n5. **Surprise and trust.** Background processes that delete user files tend to be unwelcome. Explicit, user-triggered cleanup (e.g. a `clean` or `prune` command, or cleanup when a run is explicitly finished or discarded) is predictable and safer.\n\n6. **Lifecycle should be tied to state, not time.** A better trigger is an event like the run being merged, discarded, or its branch deleted, rather than a clock.\n\n7. **Operational simplicity.** A timer means a daemon or scheduler, config for retention, and handling of edge cases like the machine being asleep or the app not running. Manual or event-driven cleanup avoids all of that.\n\nIf this is a decision recorded in your project, the commit history, an ADR, or a comment near the cleanup code will likely give the actual reasoning. I can help interpret it if you paste it in.",
+    "ttft_ms": 1697,
+    "type": "result",
+    "duration_ms": 7025,
+    "uuid": "3dfab5e7-ed21-47e7-8dbc-50afa869cf6a",
+    "ttft_stream_ms": 1006,
+    "time_to_request_ms": 339,
+    "first_content_frame_ms": 1006,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

@@ -1,0 +1,148 @@
+{
+  "id": "cross-request-lifecycle",
+  "kind": "cross-cutting",
+  "cond": "C",
+  "rep": 3,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "22d924701a6ae2e4cd01e9a15bbaf3946094af65",
+  "metrics": {
+    "input_tokens": 2214,
+    "output_tokens": 1762,
+    "cache_read_tokens": 0,
+    "cost_usd": 0.021461600000000004,
+    "turns": 1,
+    "duration_ms": 11920,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "score": 1.0,
+  "answer": "Here is the flow in Flask (2.x/3.x), in order:\n\n**1. WSGI entry: `Flask.__call__(environ, start_response)`**\nJust delegates to `Flask.wsgi_app(environ, start_response)`. Middleware wrapping is done by replacing `app.wsgi_app`, which is why that split exists.\n\n**2. `Flask.wsgi_app`**\n- `ctx = self.request_context(environ)` builds a `RequestContext`, which creates a `Request` object via `app.request_class(environ)`. It also creates the URL adapter (`app.create_url_adapter`) bound to the environ.\n- Then, in a `try` block:\n  - `ctx.push()`\n  - `response = self.full_dispatch_request()`\n  - `except Exception as e:` \u2192 `response = self.handle_exception(e)`\n  - `return response(environ, start_response)`\n  - `finally:` `ctx.pop(error)` (with `should_ignore_error` considered)\n\n**3. `RequestContext.push()`**\n- Pushes an app context first (`app.app_context().push()`) if one isn't already active for this app. This sets `g`, `current_app`, and fires `appcontext_pushed`.\n- Binds the request context (`request`, `session`, `request_ctx` contextvars).\n- Opens the session: `session_interface.open_session(app, request)` (default `SecureCookieSessionInterface`), falling back to `make_null_session` if it returns `None`.\n- Calls `match_request()`, which runs `url_adapter.match(return_rule=True)` and sets `request.url_rule` and `request.view_args`. Routing exceptions (404, 405, redirect) are stored in `request.routing_exception` and raised later, not here.\n\n**4. `Flask.full_dispatch_request()`**\n- `self._got_first_request = True`\n- `request_started.send(self)`\n- `rv = self.preprocess_request()`\n- If `rv is None`: `rv = self.dispatch_request()`\n- On exception: `rv = self.handle_user_exception(e)`\n- `return self.finalize_request(rv)`\n\n**5. `Flask.preprocess_request()`**\n- Runs `url_value_preprocessor` functions (app-wide, then blueprint-specific).\n- Runs `before_request` functions (app-wide, then blueprint). If any returns non-`None`, that value becomes the response and the view is skipped.\n\n**6. `Flask.dispatch_request()`**\n- Reads `request.routing_exception` and raises it if present (404, 405, `RequestRedirect`).\n- Handles automatic `OPTIONS` if applicable (`provide_automatic_options`).\n- Looks up `self.view_functions[rule.endpoint]` and calls it with `request.view_args`, via `self.ensure_sync(...)` (which wraps async views).\n\n**7. `Flask.finalize_request(rv, from_error_handler=False)`**\n- `response = self.make_response(rv)` converts the return value (str, dict/list \u2192 `jsonify`, tuple, `Response`, or a WSGI callable) into a `Response`.\n- `response = self.process_response(response)`\n- `request_finished.send(self, response=response)`\n- Exceptions here are swallowed/logged if called from an error handler.\n\n**8. `Flask.process_response(response)`**\n- Runs `after_request` functions (blueprint-specific first, then app-wide, in reverse registration order).\n- Saves the session if it isn't null: `session_interface.save_session(app, session, response)`, which sets the cookie.\n\n**9. Back in `wsgi_app`: `response(environ, start_response)`**\n`Response.__call__` (Werkzeug) calls `get_wsgi_response` \u2192 `get_wsgi_headers` and `get_app_iter`, invokes `start_response(status, headers)`, and returns the body iterable.\n\n**10. `ctx.pop(exc)`**\n- Runs `app.do_teardown_request(exc)`: `teardown_request` functions, then `request_tearing_down` signal.\n- Closes the request (`request.close()`, which closes uploaded files).\n- Pops the app context, which runs `app.do_teardown_appcontext(exc)` (`teardown_appcontext` functions, `appcontext_tearing_down`, then `appcontext_popped`).\n\n**Error paths**\n- `handle_user_exception(e)`: `HTTPException` \u2192 `handle_http_exception(e)`; otherwise looks up a registered error handler via `_find_error_handler`. If none is found, it re-raises.\n- Unhandled exceptions reach `handle_exception(e)`: sends `got_request_exception`, and if `PROPAGATE_EXCEPTIONS` (debug/testing) is set, re-raises. Otherwise logs via `log_exception` and builds a 500 via `InternalServerError` (using a registered 500 handler if present), then passes it through `finalize_request(server_error, from_error_handler=True)`.\n\n**One subtlety:** with streamed responses (generators), the response body is iterated by the WSGI server *after* `wsgi_app` returns, but the context has already been popped. That's why `stream_with_context` exists to keep the request context alive during iteration.",
+  "output": {
+    "duration_api_ms": 12424,
+    "stop_reason": "end_turn",
+    "session_id": "49504a80-baa9-47dd-9631-572ae9d7bd0f",
+    "total_cost_usd": 0.021461600000000004,
+    "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 976,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 1742,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 976,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 1742,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 976,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 976
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1236,
+        "outputTokens": 20,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.0001336,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 2,
+        "outputTokens": 1742,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 976,
+        "webSearchRequests": 0,
+        "costUSD": 0.021328000000000003,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 976,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 1,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "Here is the flow in Flask (2.x/3.x), in order:\n\n**1. WSGI entry: `Flask.__call__(environ, start_response)`**\nJust delegates to `Flask.wsgi_app(environ, start_response)`. Middleware wrapping is done by replacing `app.wsgi_app`, which is why that split exists.\n\n**2. `Flask.wsgi_app`**\n- `ctx = self.request_context(environ)` builds a `RequestContext`, which creates a `Request` object via `app.request_class(environ)`. It also creates the URL adapter (`app.create_url_adapter`) bound to the environ.\n- Then, in a `try` block:\n  - `ctx.push()`\n  - `response = self.full_dispatch_request()`\n  - `except Exception as e:` \u2192 `response = self.handle_exception(e)`\n  - `return response(environ, start_response)`\n  - `finally:` `ctx.pop(error)` (with `should_ignore_error` considered)\n\n**3. `RequestContext.push()`**\n- Pushes an app context first (`app.app_context().push()`) if one isn't already active for this app. This sets `g`, `current_app`, and fires `appcontext_pushed`.\n- Binds the request context (`request`, `session`, `request_ctx` contextvars).\n- Opens the session: `session_interface.open_session(app, request)` (default `SecureCookieSessionInterface`), falling back to `make_null_session` if it returns `None`.\n- Calls `match_request()`, which runs `url_adapter.match(return_rule=True)` and sets `request.url_rule` and `request.view_args`. Routing exceptions (404, 405, redirect) are stored in `request.routing_exception` and raised later, not here.\n\n**4. `Flask.full_dispatch_request()`**\n- `self._got_first_request = True`\n- `request_started.send(self)`\n- `rv = self.preprocess_request()`\n- If `rv is None`: `rv = self.dispatch_request()`\n- On exception: `rv = self.handle_user_exception(e)`\n- `return self.finalize_request(rv)`\n\n**5. `Flask.preprocess_request()`**\n- Runs `url_value_preprocessor` functions (app-wide, then blueprint-specific).\n- Runs `before_request` functions (app-wide, then blueprint). If any returns non-`None`, that value becomes the response and the view is skipped.\n\n**6. `Flask.dispatch_request()`**\n- Reads `request.routing_exception` and raises it if present (404, 405, `RequestRedirect`).\n- Handles automatic `OPTIONS` if applicable (`provide_automatic_options`).\n- Looks up `self.view_functions[rule.endpoint]` and calls it with `request.view_args`, via `self.ensure_sync(...)` (which wraps async views).\n\n**7. `Flask.finalize_request(rv, from_error_handler=False)`**\n- `response = self.make_response(rv)` converts the return value (str, dict/list \u2192 `jsonify`, tuple, `Response`, or a WSGI callable) into a `Response`.\n- `response = self.process_response(response)`\n- `request_finished.send(self, response=response)`\n- Exceptions here are swallowed/logged if called from an error handler.\n\n**8. `Flask.process_response(response)`**\n- Runs `after_request` functions (blueprint-specific first, then app-wide, in reverse registration order).\n- Saves the session if it isn't null: `session_interface.save_session(app, session, response)`, which sets the cookie.\n\n**9. Back in `wsgi_app`: `response(environ, start_response)`**\n`Response.__call__` (Werkzeug) calls `get_wsgi_response` \u2192 `get_wsgi_headers` and `get_app_iter`, invokes `start_response(status, headers)`, and returns the body iterable.\n\n**10. `ctx.pop(exc)`**\n- Runs `app.do_teardown_request(exc)`: `teardown_request` functions, then `request_tearing_down` signal.\n- Closes the request (`request.close()`, which closes uploaded files).\n- Pops the app context, which runs `app.do_teardown_appcontext(exc)` (`teardown_appcontext` functions, `appcontext_tearing_down`, then `appcontext_popped`).\n\n**Error paths**\n- `handle_user_exception(e)`: `HTTPException` \u2192 `handle_http_exception(e)`; otherwise looks up a registered error handler via `_find_error_handler`. If none is found, it re-raises.\n- Unhandled exceptions reach `handle_exception(e)`: sends `got_request_exception`, and if `PROPAGATE_EXCEPTIONS` (debug/testing) is set, re-raises. Otherwise logs via `log_exception` and builds a 500 via `InternalServerError` (using a registered 500 handler if present), then passes it through `finalize_request(server_error, from_error_handler=True)`.\n\n**One subtlety:** with streamed responses (generators), the response body is iterated by the WSGI server *after* `wsgi_app` returns, but the context has already been popped. That's why `stream_with_context` exists to keep the request context alive during iteration.",
+    "ttft_ms": 11905,
+    "type": "result",
+    "duration_ms": 11920,
+    "uuid": "db30105a-b185-4d23-9a26-40c3e55330c8",
+    "ttft_stream_ms": 699,
+    "time_to_request_ms": 211,
+    "first_content_frame_ms": 700,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

@@ -1,0 +1,147 @@
+{
+  "id": "cross-catch-up",
+  "kind": "cross-cutting",
+  "cond": "C",
+  "rep": 1,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 2218,
+    "output_tokens": 760,
+    "cache_read_tokens": 0,
+    "cost_usd": 0.0114403,
+    "turns": 1,
+    "duration_ms": 7802,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    false,
+    false,
+    false,
+    true,
+    false
+  ],
+  "score": 0.2,
+  "answer": "I can't give you the exact catch-up window, default, or off switch without knowing which scheduler you mean, and I have no docs or config to check here. I'd rather not invent numbers.\n\nThe behavior varies a lot by tool:\n\n- **cron**: a run missed while the machine was asleep or off is skipped. There is no catch-up.\n- **anacron / systemd timers (`Persistent=true`)**: a missed run fires once when the machine wakes or boots. You turn it off with `Persistent=false`, or by not using anacron.\n- **launchd (macOS)**: for `StartCalendarInterval` jobs, runs missed during sleep are coalesced into one run on wake. Runs missed while the machine was powered off are dropped.\n- **Application-level schedulers** (Claude Code desktop scheduled tasks, CI tools, and so on): these usually have a \"missed run\" or \"catch-up\" setting with a lookback window, often running just one catch-up for the most recent missed slot rather than every missed one. The default window and the toggle are specific to each product.\n\nIf you tell me which tool this is (and ideally paste the relevant settings or docs section), I can tell you what happens to the missed run, what the default window is, and how to disable catch-up.",
+  "output": {
+    "duration_api_ms": 8220,
+    "stop_reason": "end_turn",
+    "session_id": "27872b15-0f1b-4feb-9b30-b51b9fd38444",
+    "total_cost_usd": 0.0114403,
+    "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 978,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 739,
+      "output_tokens_details": {
+        "thinking_tokens": 337
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 978,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 739,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 978,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 978
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1238,
+        "outputTokens": 21,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.0001343,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 2,
+        "outputTokens": 739,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 978,
+        "webSearchRequests": 0,
+        "costUSD": 0.011306,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 337,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 978,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 1,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "I can't give you the exact catch-up window, default, or off switch without knowing which scheduler you mean, and I have no docs or config to check here. I'd rather not invent numbers.\n\nThe behavior varies a lot by tool:\n\n- **cron**: a run missed while the machine was asleep or off is skipped. There is no catch-up.\n- **anacron / systemd timers (`Persistent=true`)**: a missed run fires once when the machine wakes or boots. You turn it off with `Persistent=false`, or by not using anacron.\n- **launchd (macOS)**: for `StartCalendarInterval` jobs, runs missed during sleep are coalesced into one run on wake. Runs missed while the machine was powered off are dropped.\n- **Application-level schedulers** (Claude Code desktop scheduled tasks, CI tools, and so on): these usually have a \"missed run\" or \"catch-up\" setting with a lookback window, often running just one catch-up for the most recent missed slot rather than every missed one. The default window and the toggle are specific to each product.\n\nIf you tell me which tool this is (and ideally paste the relevant settings or docs section), I can tell you what happens to the missed run, what the default window is, and how to disable catch-up.",
+    "ttft_ms": 4313,
+    "type": "result",
+    "duration_ms": 7802,
+    "uuid": "26caebf3-1168-4cbd-994a-27320d55a0b6",
+    "ttft_stream_ms": 1257,
+    "time_to_request_ms": 227,
+    "first_content_frame_ms": 1257,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

@@ -1,0 +1,148 @@
+{
+  "id": "cross-request-lifecycle",
+  "kind": "cross-cutting",
+  "cond": "C",
+  "rep": 2,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "22d924701a6ae2e4cd01e9a15bbaf3946094af65",
+  "metrics": {
+    "input_tokens": 2213,
+    "output_tokens": 1796,
+    "cache_read_tokens": 0,
+    "cost_usd": 0.021797600000000004,
+    "turns": 1,
+    "duration_ms": 12594,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "score": 1.0,
+  "answer": "Here is the flow in Flask (Werkzeug-based, 2.x/3.x), in order:\n\n1. **`Flask.__call__(environ, start_response)`**: the WSGI entry point. It simply returns `self.wsgi_app(environ, start_response)`.\n\n2. **`Flask.wsgi_app(environ, start_response)`**: the real orchestrator.\n   - `ctx = self.request_context(environ)` builds a `RequestContext`, which creates a `Request` object (`self.request_class(environ)`) and a URL adapter (`self.create_url_adapter(request)`).\n   - `ctx.push()` is called inside a `try`.\n\n3. **`RequestContext.push()`**:\n   - Pushes an app context if none is active (`app.app_context()` \u2192 `AppContext.push()`), which fires `appcontext_pushed`.\n   - Binds the request context to the context var (`_cv_request`).\n   - Opens the session: `session_interface.open_session(app, request)` (by default `SecureCookieSessionInterface`), falling back to `make_null_session` if that returns `None`.\n   - Matches the URL: `self.match_request()` calls `url_adapter.match(return_rule=True)`, storing `request.url_rule` and `request.view_args`, or storing a routing exception (e.g. `NotFound`) to raise later.\n\n4. **`Flask.full_dispatch_request()`**: called from `wsgi_app` inside the `try`.\n   - `self._got_first_request = True` is set, and `request_started` signal is sent.\n   - `self.preprocess_request()`:\n     - Runs `url_value_preprocessors` (app-level and blueprint-level).\n     - Runs `before_request_funcs`. If any returns a non-`None` value, that becomes the response and the view is skipped.\n   - If no early response: `self.dispatch_request()`.\n\n5. **`Flask.dispatch_request()`**:\n   - Raises any routing exception stored on the request (`req.routing_exception`).\n   - Handles automatic `OPTIONS` if applicable (`provide_automatic_options`).\n   - Looks up `self.view_functions[rule.endpoint]` and calls it via `self.ensure_sync(view_func)(**view_args)`.\n   - Returns the view's return value.\n\n6. **Error handling (if an exception was raised in steps 4\u20135)**: `full_dispatch_request` catches it and calls `self.handle_user_exception(e)`:\n   - `HTTPException` \u2192 `handle_http_exception(e)`.\n   - Otherwise it finds a registered handler via `_find_error_handler`; if none, re-raises.\n   - Unhandled errors reach `wsgi_app`'s `except`, which calls `self.handle_exception(e)`. This logs, sends `got_request_exception`, and produces a 500 (or re-raises if `PROPAGATE_EXCEPTIONS`/debug).\n\n7. **`Flask.finalize_request(rv)`**:\n   - `response = self.make_response(rv)` converts the return value (str, dict, tuple, `Response`, generator, or WSGI callable) into a `Response`. Dicts/lists go through `self.json.response()`.\n   - `self.process_response(response)`:\n     - Runs `after_request_funcs` (in reverse registration order).\n     - Saves the session: `session_interface.save_session(...)`, which sets the `Set-Cookie` header if needed.\n   - Sends the `request_finished` signal.\n\n8. **Back in `wsgi_app`**: `return response(environ, start_response)`.\n   - `Response.__call__` (Werkzeug) calls `get_wsgi_response(environ)` \u2192 `get_wsgi_headers` and `get_app_iter`, then `start_response(status, headers)` and returns the body iterable.\n\n9. **`finally` block in `wsgi_app`**:\n   - `ctx.auto_pop(error)` \u2192 `RequestContext.pop(exc)`.\n   - `self.do_teardown_request(exc)` runs `teardown_request_funcs` and sends `request_tearing_down`.\n   - The app context is popped: `AppContext.pop()` \u2192 `self.app.do_teardown_appcontext(exc)` runs `teardown_appcontext_funcs`, then sends `appcontext_popped`.\n   - If `preserve_context`/`flask run` debugging keeps the context (e.g., with `test_client` `with` blocks), the pop is deferred.\n\n**Compact summary:**\n\n```\n__call__ \u2192 wsgi_app\n  \u2192 request_context() \u2192 ctx.push()  [app ctx, session open, URL match]\n  \u2192 full_dispatch_request()\n      \u2192 preprocess_request()   [url_value_preprocessors, before_request]\n      \u2192 dispatch_request()     [view function]\n      \u2192 (handle_user_exception on error)\n      \u2192 finalize_request()\n          \u2192 make_response()\n          \u2192 process_response() [after_request, save_session]\n  \u2192 response(environ, start_response)\n  \u2192 ctx.auto_pop() \u2192 do_teardown_request() \u2192 do_teardown_appcontext()\n```\n\nA few details vary by version. For example, in older Flask (1.x) the contexts used `_request_ctx_stack` rather than context vars, and `request_started` was sent in `full_dispatch_request` in all versions. If you tell me which version you're on, I can tighten the specifics.",
+  "output": {
+    "duration_api_ms": 13070,
+    "stop_reason": "end_turn",
+    "session_id": "d52edab5-2a0f-4e87-b825-db4bf9f6c133",
+    "total_cost_usd": 0.021797600000000004,
+    "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 975,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 1776,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 975,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 1776,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 975,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 975
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1236,
+        "outputTokens": 20,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.0001336,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 2,
+        "outputTokens": 1776,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 975,
+        "webSearchRequests": 0,
+        "costUSD": 0.021664000000000003,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 975,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 1,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "Here is the flow in Flask (Werkzeug-based, 2.x/3.x), in order:\n\n1. **`Flask.__call__(environ, start_response)`**: the WSGI entry point. It simply returns `self.wsgi_app(environ, start_response)`.\n\n2. **`Flask.wsgi_app(environ, start_response)`**: the real orchestrator.\n   - `ctx = self.request_context(environ)` builds a `RequestContext`, which creates a `Request` object (`self.request_class(environ)`) and a URL adapter (`self.create_url_adapter(request)`).\n   - `ctx.push()` is called inside a `try`.\n\n3. **`RequestContext.push()`**:\n   - Pushes an app context if none is active (`app.app_context()` \u2192 `AppContext.push()`), which fires `appcontext_pushed`.\n   - Binds the request context to the context var (`_cv_request`).\n   - Opens the session: `session_interface.open_session(app, request)` (by default `SecureCookieSessionInterface`), falling back to `make_null_session` if that returns `None`.\n   - Matches the URL: `self.match_request()` calls `url_adapter.match(return_rule=True)`, storing `request.url_rule` and `request.view_args`, or storing a routing exception (e.g. `NotFound`) to raise later.\n\n4. **`Flask.full_dispatch_request()`**: called from `wsgi_app` inside the `try`.\n   - `self._got_first_request = True` is set, and `request_started` signal is sent.\n   - `self.preprocess_request()`:\n     - Runs `url_value_preprocessors` (app-level and blueprint-level).\n     - Runs `before_request_funcs`. If any returns a non-`None` value, that becomes the response and the view is skipped.\n   - If no early response: `self.dispatch_request()`.\n\n5. **`Flask.dispatch_request()`**:\n   - Raises any routing exception stored on the request (`req.routing_exception`).\n   - Handles automatic `OPTIONS` if applicable (`provide_automatic_options`).\n   - Looks up `self.view_functions[rule.endpoint]` and calls it via `self.ensure_sync(view_func)(**view_args)`.\n   - Returns the view's return value.\n\n6. **Error handling (if an exception was raised in steps 4\u20135)**: `full_dispatch_request` catches it and calls `self.handle_user_exception(e)`:\n   - `HTTPException` \u2192 `handle_http_exception(e)`.\n   - Otherwise it finds a registered handler via `_find_error_handler`; if none, re-raises.\n   - Unhandled errors reach `wsgi_app`'s `except`, which calls `self.handle_exception(e)`. This logs, sends `got_request_exception`, and produces a 500 (or re-raises if `PROPAGATE_EXCEPTIONS`/debug).\n\n7. **`Flask.finalize_request(rv)`**:\n   - `response = self.make_response(rv)` converts the return value (str, dict, tuple, `Response`, generator, or WSGI callable) into a `Response`. Dicts/lists go through `self.json.response()`.\n   - `self.process_response(response)`:\n     - Runs `after_request_funcs` (in reverse registration order).\n     - Saves the session: `session_interface.save_session(...)`, which sets the `Set-Cookie` header if needed.\n   - Sends the `request_finished` signal.\n\n8. **Back in `wsgi_app`**: `return response(environ, start_response)`.\n   - `Response.__call__` (Werkzeug) calls `get_wsgi_response(environ)` \u2192 `get_wsgi_headers` and `get_app_iter`, then `start_response(status, headers)` and returns the body iterable.\n\n9. **`finally` block in `wsgi_app`**:\n   - `ctx.auto_pop(error)` \u2192 `RequestContext.pop(exc)`.\n   - `self.do_teardown_request(exc)` runs `teardown_request_funcs` and sends `request_tearing_down`.\n   - The app context is popped: `AppContext.pop()` \u2192 `self.app.do_teardown_appcontext(exc)` runs `teardown_appcontext_funcs`, then sends `appcontext_popped`.\n   - If `preserve_context`/`flask run` debugging keeps the context (e.g., with `test_client` `with` blocks), the pop is deferred.\n\n**Compact summary:**\n\n```\n__call__ \u2192 wsgi_app\n  \u2192 request_context() \u2192 ctx.push()  [app ctx, session open, URL match]\n  \u2192 full_dispatch_request()\n      \u2192 preprocess_request()   [url_value_preprocessors, before_request]\n      \u2192 dispatch_request()     [view function]\n      \u2192 (handle_user_exception on error)\n      \u2192 finalize_request()\n          \u2192 make_response()\n          \u2192 process_response() [after_request, save_session]\n  \u2192 response(environ, start_response)\n  \u2192 ctx.auto_pop() \u2192 do_teardown_request() \u2192 do_teardown_appcontext()\n```\n\nA few details vary by version. For example, in older Flask (1.x) the contexts used `_request_ctx_stack` rather than context vars, and `request_started` was sent in `full_dispatch_request` in all versions. If you tell me which version you're on, I can tighten the specifics.",
+    "ttft_ms": 12582,
+    "type": "result",
+    "duration_ms": 12594,
+    "uuid": "e5d7628b-434c-4eba-8b91-c3af08a0d0bc",
+    "ttft_stream_ms": 1056,
+    "time_to_request_ms": 114,
+    "first_content_frame_ms": 1056,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

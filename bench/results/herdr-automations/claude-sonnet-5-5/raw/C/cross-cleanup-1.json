@@ -1,0 +1,147 @@
+{
+  "id": "cross-cleanup",
+  "kind": "cross-cutting",
+  "cond": "C",
+  "rep": 1,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 2199,
+    "output_tokens": 543,
+    "cache_read_tokens": 0,
+    "cost_usd": 0.0092277,
+    "turns": 1,
+    "duration_ms": 5642,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    false,
+    false,
+    false,
+    false
+  ],
+  "score": 0.2,
+  "answer": "I can't answer this reliably because I don't know which project's cleanup command you mean, and I have no tools or file access here to look at the code. \"Run worktrees\" and a \"cleanup command\" could belong to several tools, and any specific rules I gave would be a guess.\n\nThere are two ways to get a real answer:\n\n1. **Paste the relevant code.** The cleanup command's source, or the function that picks worktrees to delete, would be enough. I can then walk through the logic: which conditions mark a worktree as removable, which protect it, and any age, status, or branch-merge checks.\n2. **Tell me the project or tool.** If it's a public tool, I may know how it works. If it's internal, I'd still need the code.\n\nIf you want to look yourself, these are the usual places to check:\n- The command's handler, often named something like `cleanup`, `clean`, `prune`, or `gc`.\n- Any filter on run status (completed, failed, running), age or last-modified time, or whether the branch is merged.\n- Checks for uncommitted changes or unpushed commits that would make it keep a worktree.\n- Flags such as `--force`, `--dry-run`, or `--older-than` that change what gets removed.\n- How it relates to `git worktree list` and `git worktree prune`, since stale worktree metadata is often handled separately from the directories.\n\nIf you send the code, I'll give you a precise explanation.",
+  "output": {
+    "duration_api_ms": 5981,
+    "stop_reason": "end_turn",
+    "session_id": "6a145d54-80ec-4ba4-a6f7-c31fc0dbe928",
+    "total_cost_usd": 0.0092277,
+    "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 970,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 521,
+      "output_tokens_details": {
+        "thinking_tokens": 75
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 970,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 521,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 970,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 970
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1227,
+        "outputTokens": 22,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.0001337,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 2,
+        "outputTokens": 521,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 970,
+        "webSearchRequests": 0,
+        "costUSD": 0.009094,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 75,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 970,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 1,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "I can't answer this reliably because I don't know which project's cleanup command you mean, and I have no tools or file access here to look at the code. \"Run worktrees\" and a \"cleanup command\" could belong to several tools, and any specific rules I gave would be a guess.\n\nThere are two ways to get a real answer:\n\n1. **Paste the relevant code.** The cleanup command's source, or the function that picks worktrees to delete, would be enough. I can then walk through the logic: which conditions mark a worktree as removable, which protect it, and any age, status, or branch-merge checks.\n2. **Tell me the project or tool.** If it's a public tool, I may know how it works. If it's internal, I'd still need the code.\n\nIf you want to look yourself, these are the usual places to check:\n- The command's handler, often named something like `cleanup`, `clean`, `prune`, or `gc`.\n- Any filter on run status (completed, failed, running), age or last-modified time, or whether the branch is merged.\n- Checks for uncommitted changes or unpushed commits that would make it keep a worktree.\n- Flags such as `--force`, `--dry-run`, or `--older-than` that change what gets removed.\n- How it relates to `git worktree list` and `git worktree prune`, since stale worktree metadata is often handled separately from the directories.\n\nIf you send the code, I'll give you a precise explanation.",
+    "ttft_ms": 1692,
+    "type": "result",
+    "duration_ms": 5642,
+    "uuid": "eccf9a2a-0c3b-4d21-83f1-7d5d4f6aeee1",
+    "ttft_stream_ms": 830,
+    "time_to_request_ms": 230,
+    "first_content_frame_ms": 830,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

@@ -1,0 +1,147 @@
+{
+  "id": "lookup-model-kinds",
+  "kind": "lookup",
+  "cond": "C",
+  "rep": 2,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 2185,
+    "output_tokens": 700,
+    "cache_read_tokens": 0,
+    "cost_usd": 0.010768999999999999,
+    "turns": 1,
+    "duration_ms": 5498,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    false,
+    false,
+    false,
+    true,
+    false
+  ],
+  "score": 0.2,
+  "answer": "I can't tell which codebase \"agent kinds\" refers to, and I have no file access here, so I can't point you to where the list is defined. Here is what I know about Claude Code and the Claude Agent SDK, in case that's what you mean.\n\n**Subagents (Claude Code / Agent SDK)**\n- Custom subagents, defined as Markdown files with YAML frontmatter in `.claude/agents/` or `~/.claude/agents/`, accept an optional `model` field. Its value can be an alias (`sonnet`, `opus`, `haiku`), a full model ID, or `inherit` to use the main conversation's model. If omitted, the default is typically the configured subagent model or the inherited one.\n- In the Agent SDK, programmatic agent definitions (the `agents` option) have a similar `model` field.\n- The model can also be overridden through the `CLAUDE_CODE_SUBAGENT_MODEL` environment variable, which takes precedence.\n\n**Where it's defined**\nFor these, the allowed values are documented in the Claude Code subagents docs and in the SDK's agent definition type. I don't know the exact source file in a given implementation.\n\nIf you're asking about a specific repo, such as an internal agent framework, tell me the name or paste the relevant code. Or search for the setting yourself with something like `grep -rn \"model\" --include=*.ts` near the agent definition or schema, or look for an enum or union such as `AgentKind` or `AgentType`. I can then help you read through it.",
+  "output": {
+    "duration_api_ms": 5975,
+    "stop_reason": "end_turn",
+    "session_id": "4f8d6192-0fa4-4f83-8c1c-629a892f4a9a",
+    "total_cost_usd": 0.010768999999999999,
+    "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 963,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 678,
+      "output_tokens_details": {
+        "thinking_tokens": 189
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 963,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 678,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 963,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 963
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1220,
+        "outputTokens": 22,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.000133,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 2,
+        "outputTokens": 678,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 963,
+        "webSearchRequests": 0,
+        "costUSD": 0.010636,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 189,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 963,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 1,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "I can't tell which codebase \"agent kinds\" refers to, and I have no file access here, so I can't point you to where the list is defined. Here is what I know about Claude Code and the Claude Agent SDK, in case that's what you mean.\n\n**Subagents (Claude Code / Agent SDK)**\n- Custom subagents, defined as Markdown files with YAML frontmatter in `.claude/agents/` or `~/.claude/agents/`, accept an optional `model` field. Its value can be an alias (`sonnet`, `opus`, `haiku`), a full model ID, or `inherit` to use the main conversation's model. If omitted, the default is typically the configured subagent model or the inherited one.\n- In the Agent SDK, programmatic agent definitions (the `agents` option) have a similar `model` field.\n- The model can also be overridden through the `CLAUDE_CODE_SUBAGENT_MODEL` environment variable, which takes precedence.\n\n**Where it's defined**\nFor these, the allowed values are documented in the Claude Code subagents docs and in the SDK's agent definition type. I don't know the exact source file in a given implementation.\n\nIf you're asking about a specific repo, such as an internal agent framework, tell me the name or paste the relevant code. Or search for the setting yourself with something like `grep -rn \"model\" --include=*.ts` near the agent definition or schema, or look for an enum or union such as `AgentKind` or `AgentType`. I can then help you read through it.",
+    "ttft_ms": 1978,
+    "type": "result",
+    "duration_ms": 5498,
+    "uuid": "5fdadf1c-340a-4d21-8952-40fe73886ec9",
+    "ttft_stream_ms": 690,
+    "time_to_request_ms": 209,
+    "first_content_frame_ms": 691,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

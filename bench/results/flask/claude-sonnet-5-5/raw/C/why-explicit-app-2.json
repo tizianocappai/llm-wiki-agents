@@ -1,0 +1,146 @@
+{
+  "id": "why-explicit-app",
+  "kind": "decision",
+  "cond": "C",
+  "rep": 2,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "22d924701a6ae2e4cd01e9a15bbaf3946094af65",
+  "metrics": {
+    "input_tokens": 2217,
+    "output_tokens": 710,
+    "cache_read_tokens": 0,
+    "cost_usd": 0.010972599999999999,
+    "turns": 1,
+    "duration_ms": 7151,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    false,
+    true,
+    true,
+    true
+  ],
+  "score": 0.75,
+  "answer": "Flask's docs give several reasons, and they all trace back to a design choice: the application is a first-class object you create, not a singleton that exists by import.\n\n**1. Multiple instances**\nWith an implicit global, you can only have one app per process. An explicit object lets you create several, which is useful for testing (a fresh app per test with different config), for running multiple apps side by side, or for the application factory pattern (`create_app(config)`).\n\n**2. Configuration before creation**\nThe app often needs to be configured differently depending on context (dev, test, prod). If the object were created at import time, config would have to be applied after the fact, and anything that reads config during import would see the wrong state. Creating it explicitly lets you control when and how it is built.\n\n**3. The `__name__` argument gives Flask a anchor point**\nFlask needs to know where your application lives so it can locate resources: templates, static files, and `instance` folders. Passing `__name__` tells it which module or package is the root, so it can resolve those paths relative to it. An implicit global would have no reliable way to know that. It also helps with error messages and debugging tools that need to name the app's origin.\n\n**4. Avoiding import-time side effects and global state**\nImplicit globals make code order-dependent and hard to reason about. With an explicit object, dependencies are visible: you import or receive the `app` rather than relying on hidden module state. This also reduces circular-import problems when you structure things well (e.g., using blueprints and extensions initialized with `init_app`).\n\n**5. Explicit over implicit (Python's philosophy)**\nIt fits \"explicit is better than implicit\". Extensions, blueprints, and request handling all bind to a specific app, so it's clear what belongs to what.\n\n**The tradeoff**\nFlask does provide proxies such as `current_app`, `request`, and `g`, which look global but resolve to the active app and request through context. That gives you convenience inside request handling while keeping the app itself an ordinary object. The Flask docs openly acknowledge the downside of the single-object approach: it can cause import cycles in larger projects, which is why blueprints and application factories are the recommended structure as projects grow.",
+  "output": {
+    "duration_api_ms": 7509,
+    "stop_reason": "end_turn",
+    "session_id": "2c95c1b8-f292-4e38-bca8-dc4b3143b2ee",
+    "total_cost_usd": 0.010972599999999999,
+    "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 979,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 692,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 979,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 692,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 979,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 979
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1236,
+        "outputTokens": 18,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.0001326,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 2,
+        "outputTokens": 692,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 979,
+        "webSearchRequests": 0,
+        "costUSD": 0.010839999999999999,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 979,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 1,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "Flask's docs give several reasons, and they all trace back to a design choice: the application is a first-class object you create, not a singleton that exists by import.\n\n**1. Multiple instances**\nWith an implicit global, you can only have one app per process. An explicit object lets you create several, which is useful for testing (a fresh app per test with different config), for running multiple apps side by side, or for the application factory pattern (`create_app(config)`).\n\n**2. Configuration before creation**\nThe app often needs to be configured differently depending on context (dev, test, prod). If the object were created at import time, config would have to be applied after the fact, and anything that reads config during import would see the wrong state. Creating it explicitly lets you control when and how it is built.\n\n**3. The `__name__` argument gives Flask a anchor point**\nFlask needs to know where your application lives so it can locate resources: templates, static files, and `instance` folders. Passing `__name__` tells it which module or package is the root, so it can resolve those paths relative to it. An implicit global would have no reliable way to know that. It also helps with error messages and debugging tools that need to name the app's origin.\n\n**4. Avoiding import-time side effects and global state**\nImplicit globals make code order-dependent and hard to reason about. With an explicit object, dependencies are visible: you import or receive the `app` rather than relying on hidden module state. This also reduces circular-import problems when you structure things well (e.g., using blueprints and extensions initialized with `init_app`).\n\n**5. Explicit over implicit (Python's philosophy)**\nIt fits \"explicit is better than implicit\". Extensions, blueprints, and request handling all bind to a specific app, so it's clear what belongs to what.\n\n**The tradeoff**\nFlask does provide proxies such as `current_app`, `request`, and `g`, which look global but resolve to the active app and request through context. That gives you convenience inside request handling while keeping the app itself an ordinary object. The Flask docs openly acknowledge the downside of the single-object approach: it can cause import cycles in larger projects, which is why blueprints and application factories are the recommended structure as projects grow.",
+    "ttft_ms": 7140,
+    "type": "result",
+    "duration_ms": 7151,
+    "uuid": "5c0d8a37-d04f-4d58-b139-2a53aaef95c9",
+    "ttft_stream_ms": 1087,
+    "time_to_request_ms": 224,
+    "first_content_frame_ms": 1087,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

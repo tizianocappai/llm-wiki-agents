@@ -1,0 +1,146 @@
+{
+  "id": "session-no-global-cap",
+  "kind": "decision",
+  "cond": "C",
+  "rep": 2,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 2176,
+    "output_tokens": 639,
+    "cache_read_tokens": 0,
+    "cost_usd": 0.0101403,
+    "turns": 1,
+    "duration_ms": 6200,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    false,
+    false,
+    false,
+    false
+  ],
+  "score": 0.0,
+  "answer": "I don't know which product you mean by \"automations\" (GitHub Actions, Home Assistant, Zapier, Power Automate, Claude Code hooks, something internal?), so I can't say why that tool lacks a global concurrency cap. Here are the usual reasons such a setting is missing, and some common workarounds.\n\n**Why tools often omit a global cap**\n- **Concurrency is controlled per automation, not globally.** Many tools offer a per-workflow mode instead, such as \"single,\" \"queued,\" \"parallel,\" or `max_runs`. Home Assistant's `mode: queued` with `max:` is an example.\n- **The limit lives at the platform or plan level.** Hosted services often enforce quotas through pricing tiers, rate limits, or runner/worker capacity, so there's no user-facing knob.\n- **A global cap is hard to make fair.** A single limit can starve important automations behind trivial ones unless priorities, queues, and timeouts are also added, which makes the feature much bigger than it looks.\n- **Triggers are event-driven.** The system can't always delay or drop an event safely, so it leaves that decision to each automation.\n- **It just hasn't been requested or prioritized.** Sometimes it's simply a missing feature.\n\n**Common workarounds**\n- Use per-automation concurrency settings or groups (for example, GitHub Actions' `concurrency:` key).\n- Put a queue or semaphore in front, such as a job queue with a fixed worker count.\n- Limit the worker pool, runner count, or container resources.\n- Add a lock or \"in progress\" flag that automations check before starting.\n\nIf you tell me which tool you're using, I can give a more specific answer and the best way to approximate a cap there.",
+  "output": {
+    "duration_api_ms": 6602,
+    "stop_reason": "end_turn",
+    "session_id": "cd74c82d-768a-40ca-b291-8fe525840d34",
+    "total_cost_usd": 0.0101403,
+    "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 956,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 618,
+      "output_tokens_details": {
+        "thinking_tokens": 57
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 956,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 618,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 956,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 956
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1218,
+        "outputTokens": 21,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.0001323,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 2,
+        "outputTokens": 618,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 956,
+        "webSearchRequests": 0,
+        "costUSD": 0.010008,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 57,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 956,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 1,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "I don't know which product you mean by \"automations\" (GitHub Actions, Home Assistant, Zapier, Power Automate, Claude Code hooks, something internal?), so I can't say why that tool lacks a global concurrency cap. Here are the usual reasons such a setting is missing, and some common workarounds.\n\n**Why tools often omit a global cap**\n- **Concurrency is controlled per automation, not globally.** Many tools offer a per-workflow mode instead, such as \"single,\" \"queued,\" \"parallel,\" or `max_runs`. Home Assistant's `mode: queued` with `max:` is an example.\n- **The limit lives at the platform or plan level.** Hosted services often enforce quotas through pricing tiers, rate limits, or runner/worker capacity, so there's no user-facing knob.\n- **A global cap is hard to make fair.** A single limit can starve important automations behind trivial ones unless priorities, queues, and timeouts are also added, which makes the feature much bigger than it looks.\n- **Triggers are event-driven.** The system can't always delay or drop an event safely, so it leaves that decision to each automation.\n- **It just hasn't been requested or prioritized.** Sometimes it's simply a missing feature.\n\n**Common workarounds**\n- Use per-automation concurrency settings or groups (for example, GitHub Actions' `concurrency:` key).\n- Put a queue or semaphore in front, such as a job queue with a fixed worker count.\n- Limit the worker pool, runner count, or container resources.\n- Add a lock or \"in progress\" flag that automations check before starting.\n\nIf you tell me which tool you're using, I can give a more specific answer and the best way to approximate a cap there.",
+    "ttft_ms": 1483,
+    "type": "result",
+    "duration_ms": 6200,
+    "uuid": "24efd23c-e3ea-4421-955d-57bf85a3a196",
+    "ttft_stream_ms": 1080,
+    "time_to_request_ms": 220,
+    "first_content_frame_ms": 1080,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

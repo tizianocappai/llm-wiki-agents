@@ -1,0 +1,146 @@
+{
+  "id": "session-config-split",
+  "kind": "decision",
+  "cond": "C",
+  "rep": 1,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 2183,
+    "output_tokens": 814,
+    "cache_read_tokens": 0,
+    "cost_usd": 0.0118971,
+    "turns": 1,
+    "duration_ms": 6967,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    false,
+    false,
+    true,
+    false
+  ],
+  "score": 0.25,
+  "answer": "Assuming you mean Home Assistant's `automations.yaml`, yes, you can split it. I'm not sure what you mean by \"per repo\", so tell me if you meant something else.\n\n**Split into a directory of files**\n\nIn `configuration.yaml`:\n\n```yaml\nautomation: !include_dir_merge_list automations/\n```\n\nEach file in `automations/` then contains a YAML list of automations, so you can have `automations/repo_a.yaml`, `automations/repo_b.yaml`, and so on. Use `!include_dir_list` instead if you want one automation per file, where each file is a single mapping rather than a list.\n\n**Keep the UI editor working**\n\nThe UI editor reads and writes only `automations.yaml`. If you replace that include, UI-created automations stop being saved or loaded. To keep both:\n\n```yaml\nautomation manual: !include_dir_merge_list automations/\nautomation ui: !include automations.yaml\n```\n\n**Caveats**\n\n- Automations from the split directory show up in the UI, but you can't edit them there. You edit them in the files.\n- Each automation should have a unique `id` so it's manageable from the UI and doesn't collide with others.\n- Reload with Developer Tools \u2192 YAML \u2192 Automations, or restart, after changes.\n- Subdirectories are scanned recursively, so you can group them in folders.\n\nIf \"repo\" means something else, such as one file per Git repository, per integration, or per area, tell me and I'll adjust the layout.",
+  "output": {
+    "duration_api_ms": 7189,
+    "stop_reason": "end_turn",
+    "session_id": "4ef1cba9-23b5-4fb3-af04-0beb99697492",
+    "total_cost_usd": 0.0118971,
+    "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 960,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 792,
+      "output_tokens_details": {
+        "thinking_tokens": 318
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 960,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 792,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 960,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 960
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1221,
+        "outputTokens": 22,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.0001331,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 2,
+        "outputTokens": 792,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 960,
+        "webSearchRequests": 0,
+        "costUSD": 0.011764,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 318,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 960,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 1,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "Assuming you mean Home Assistant's `automations.yaml`, yes, you can split it. I'm not sure what you mean by \"per repo\", so tell me if you meant something else.\n\n**Split into a directory of files**\n\nIn `configuration.yaml`:\n\n```yaml\nautomation: !include_dir_merge_list automations/\n```\n\nEach file in `automations/` then contains a YAML list of automations, so you can have `automations/repo_a.yaml`, `automations/repo_b.yaml`, and so on. Use `!include_dir_list` instead if you want one automation per file, where each file is a single mapping rather than a list.\n\n**Keep the UI editor working**\n\nThe UI editor reads and writes only `automations.yaml`. If you replace that include, UI-created automations stop being saved or loaded. To keep both:\n\n```yaml\nautomation manual: !include_dir_merge_list automations/\nautomation ui: !include automations.yaml\n```\n\n**Caveats**\n\n- Automations from the split directory show up in the UI, but you can't edit them there. You edit them in the files.\n- Each automation should have a unique `id` so it's manageable from the UI and doesn't collide with others.\n- Reload with Developer Tools \u2192 YAML \u2192 Automations, or restart, after changes.\n- Subdirectories are scanned recursively, so you can group them in folders.\n\nIf \"repo\" means something else, such as one file per Git repository, per integration, or per area, tell me and I'll adjust the layout.",
+    "ttft_ms": 3510,
+    "type": "result",
+    "duration_ms": 6967,
+    "uuid": "6fd8c628-9006-45ae-b15c-ad135e79c991",
+    "ttft_stream_ms": 1058,
+    "time_to_request_ms": 319,
+    "first_content_frame_ms": 1058,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

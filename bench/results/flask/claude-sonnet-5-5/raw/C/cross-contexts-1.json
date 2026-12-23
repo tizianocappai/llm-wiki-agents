@@ -1,0 +1,146 @@
+{
+  "id": "cross-contexts",
+  "kind": "cross-cutting",
+  "cond": "C",
+  "rep": 1,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "22d924701a6ae2e4cd01e9a15bbaf3946094af65",
+  "metrics": {
+    "input_tokens": 2192,
+    "output_tokens": 2228,
+    "cache_read_tokens": 0,
+    "cost_usd": 0.026099400000000002,
+    "turns": 1,
+    "duration_ms": 17228,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    true,
+    true,
+    true
+  ],
+  "score": 1.0,
+  "answer": "# Flask application and request contexts\n\n## The core idea\n\nFlask needs to make \"the current app\" and \"the current request\" available as globals without being truly global, since multiple apps, threads, or async tasks may run at once. It does this with **context objects** plus **context variables** (`contextvars.ContextVar`), and exposes the proxies `current_app`, `g`, `request`, and `session` through `werkzeug.local.LocalProxy`.\n\n## The two contexts\n\n**`AppContext`** (`flask.ctx.AppContext`)\n- Created from a Flask app: `app.app_context()`.\n- Holds: `app`, `url_adapter` (bound to `SERVER_NAME` if configured), and `g` (a fresh `_AppCtxGlobals` instance).\n- Represents \"which app am I working with\", independent of any request. It's what CLI commands, background jobs, and tests need for things like DB access.\n\n**`RequestContext`** (`flask.ctx.RequestContext`)\n- Created from a WSGI environ: `app.request_context(environ)` or `app.test_request_context(...)`.\n- Holds: `request` (a `Request` object built from the environ), `session` (lazily opened), `url_adapter` (bound to the request), and matched `url_rule`/`view_args` (or a routing exception).\n- Also holds a reference to its app, and on push it ensures an app context exists.\n\n## Push and pop\n\nEach context uses `push()` / `pop()` (or `with`):\n\n1. `RequestContext.push()`:\n   - Checks the current app context. If none exists, or it belongs to a different app, it creates a new one with `app.app_context()` and pushes it. \n   - Sets its own `ContextVar` to this context (saving the token for later reset).\n   - Opens the session (via the session interface) if not already set, and does URL matching if not already done.\n2. `AppContext.push()`:\n   - Sets the `_cv_app` ContextVar to `self`, saving the token.\n   - Fires the `appcontext_pushed` signal.\n3. `pop()` reverses this:\n   - Request context: runs `teardown_request` functions, then resets `_cv_request` via the token, and pops the app context it implicitly pushed.\n   - App context: runs `teardown_appcontext` functions, resets `_cv_app`, and fires `appcontext_popped`.\n\nDuring a normal request, `wsgi_app` does `ctx = self.request_context(environ)`, `ctx.push()`, dispatches the request, and finally `ctx.pop(error)`.\n\nIn Flask 2.2+/3.x the module-level variables are:\n\n```python\n_cv_app: ContextVar[AppContext] = ContextVar(\"flask.app_ctx\")\n_cv_request: ContextVar[RequestContext] = ContextVar(\"flask.request_ctx\")\n```\n\nOlder versions (<2.2) used werkzeug's `LocalStack` (`_app_ctx_stack`, `_request_ctx_stack`). Same idea, but a stack stored in a `Local`, which is now itself built on contextvars.\n\n## How the proxies are bound\n\nIn `flask/globals.py`:\n\n```python\ncurrent_app = LocalProxy(_cv_app, \"app\", unbound_message=...)\ng           = LocalProxy(_cv_app, \"g\", unbound_message=...)\nrequest     = LocalProxy(_cv_request, \"request\", unbound_message=...)\nsession     = LocalProxy(_cv_request, \"session\", unbound_message=...)\n```\n\nEach `LocalProxy` is given a ContextVar and an attribute name. When you touch it (`request.args`, `current_app.config`, `g.user`), the proxy:\n\n1. Reads the ContextVar's current value (the active `AppContext` or `RequestContext`).\n2. Gets the named attribute from it (`.app`, `.g`, `.request`, `.session`).\n3. Forwards the operation (attribute access, item access, calls, etc.) to that real object.\n\nIf the ContextVar isn't set, it raises `RuntimeError: Working outside of application context` (or `request context`).\n\nSo:\n\n| Proxy | Backed by | Resolves to |\n|---|---|---|\n| `current_app` | app context | `ctx.app` (the real `Flask` instance) |\n| `g` | app context | `ctx.g` (per-app-context namespace) |\n| `request` | request context | `ctx.request` |\n| `session` | request context | `ctx.session` |\n\n## Why this works with concurrency\n\n`ContextVar` values are isolated per thread and per asyncio task/greenlet (with greenlet-aware setups). Two simultaneous requests each push their own contexts into their own context, so `request` in one never sees the other's data. The proxies are the same objects everywhere; only what they resolve to changes.\n\n## Practical consequences\n\n- **`g` lives on the app context, not the request.** It lasts as long as the app context. Normally that's one request, but if you push your own app context (`with app.app_context():`), `g` is separate and fresh. Since Flask 0.10 a new app context is created per request if none is there for that app, so `g` is reset per request in the usual case.\n- **`current_app` vs `app`:** use `current_app` in blueprints, extensions, and factories, where you don't have an import of the app instance. It's the app handling the current context.\n- **Outside a request:** `with app.app_context():` gives you `current_app` and `g`, but `request` and `session` will raise, because no request context exists. Use `app.test_request_context()` when you need those.\n- **Getting the real object:** `current_app._get_current_object()` returns the actual `Flask` instance, which is useful when passing it to another thread or storing it, because the proxy would resolve against the wrong (or no) context there.\n- **Threads and tasks:** a new thread doesn't inherit the contexts. Either push a context inside the thread, or use `flask.copy_current_request_context` / `flask.stream_with_context` to carry one over.\n- **Teardown:** `teardown_request` runs on request context pop, and `teardown_appcontext` on app context pop. The latter is the right place to close DB connections stored on `g`.\n- **Testing:** `app.test_client()` pushes contexts per request. With `with client:` the context is preserved after the request so you can inspect `request` or `g` afterward.\n\n## Minimal mental model\n\n```python\nwith app.app_context():            # sets _cv_app  -> current_app, g work\n    with app.test_request_context(\"/x\"):   # sets _cv_request -> request, session work\n        current_app.name\n        request.path\n        g.foo = 1\n```\n\nPushing a request context implicitly pushes an app context if needed, so inside a view function both sets of proxies are always available.",
+  "output": {
+    "duration_api_ms": 17565,
+    "stop_reason": "end_turn",
+    "session_id": "ac205bbf-a7dc-4b32-a9bb-a5752f956cba",
+    "total_cost_usd": 0.026099400000000002,
+    "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 966,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 2210,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 966,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 2210,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 966,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 966
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1224,
+        "outputTokens": 18,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.00013140000000000002,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 2,
+        "outputTokens": 2210,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 966,
+        "webSearchRequests": 0,
+        "costUSD": 0.025968,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 966,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 1,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "# Flask application and request contexts\n\n## The core idea\n\nFlask needs to make \"the current app\" and \"the current request\" available as globals without being truly global, since multiple apps, threads, or async tasks may run at once. It does this with **context objects** plus **context variables** (`contextvars.ContextVar`), and exposes the proxies `current_app`, `g`, `request`, and `session` through `werkzeug.local.LocalProxy`.\n\n## The two contexts\n\n**`AppContext`** (`flask.ctx.AppContext`)\n- Created from a Flask app: `app.app_context()`.\n- Holds: `app`, `url_adapter` (bound to `SERVER_NAME` if configured), and `g` (a fresh `_AppCtxGlobals` instance).\n- Represents \"which app am I working with\", independent of any request. It's what CLI commands, background jobs, and tests need for things like DB access.\n\n**`RequestContext`** (`flask.ctx.RequestContext`)\n- Created from a WSGI environ: `app.request_context(environ)` or `app.test_request_context(...)`.\n- Holds: `request` (a `Request` object built from the environ), `session` (lazily opened), `url_adapter` (bound to the request), and matched `url_rule`/`view_args` (or a routing exception).\n- Also holds a reference to its app, and on push it ensures an app context exists.\n\n## Push and pop\n\nEach context uses `push()` / `pop()` (or `with`):\n\n1. `RequestContext.push()`:\n   - Checks the current app context. If none exists, or it belongs to a different app, it creates a new one with `app.app_context()` and pushes it. \n   - Sets its own `ContextVar` to this context (saving the token for later reset).\n   - Opens the session (via the session interface) if not already set, and does URL matching if not already done.\n2. `AppContext.push()`:\n   - Sets the `_cv_app` ContextVar to `self`, saving the token.\n   - Fires the `appcontext_pushed` signal.\n3. `pop()` reverses this:\n   - Request context: runs `teardown_request` functions, then resets `_cv_request` via the token, and pops the app context it implicitly pushed.\n   - App context: runs `teardown_appcontext` functions, resets `_cv_app`, and fires `appcontext_popped`.\n\nDuring a normal request, `wsgi_app` does `ctx = self.request_context(environ)`, `ctx.push()`, dispatches the request, and finally `ctx.pop(error)`.\n\nIn Flask 2.2+/3.x the module-level variables are:\n\n```python\n_cv_app: ContextVar[AppContext] = ContextVar(\"flask.app_ctx\")\n_cv_request: ContextVar[RequestContext] = ContextVar(\"flask.request_ctx\")\n```\n\nOlder versions (<2.2) used werkzeug's `LocalStack` (`_app_ctx_stack`, `_request_ctx_stack`). Same idea, but a stack stored in a `Local`, which is now itself built on contextvars.\n\n## How the proxies are bound\n\nIn `flask/globals.py`:\n\n```python\ncurrent_app = LocalProxy(_cv_app, \"app\", unbound_message=...)\ng           = LocalProxy(_cv_app, \"g\", unbound_message=...)\nrequest     = LocalProxy(_cv_request, \"request\", unbound_message=...)\nsession     = LocalProxy(_cv_request, \"session\", unbound_message=...)\n```\n\nEach `LocalProxy` is given a ContextVar and an attribute name. When you touch it (`request.args`, `current_app.config`, `g.user`), the proxy:\n\n1. Reads the ContextVar's current value (the active `AppContext` or `RequestContext`).\n2. Gets the named attribute from it (`.app`, `.g`, `.request`, `.session`).\n3. Forwards the operation (attribute access, item access, calls, etc.) to that real object.\n\nIf the ContextVar isn't set, it raises `RuntimeError: Working outside of application context` (or `request context`).\n\nSo:\n\n| Proxy | Backed by | Resolves to |\n|---|---|---|\n| `current_app` | app context | `ctx.app` (the real `Flask` instance) |\n| `g` | app context | `ctx.g` (per-app-context namespace) |\n| `request` | request context | `ctx.request` |\n| `session` | request context | `ctx.session` |\n\n## Why this works with concurrency\n\n`ContextVar` values are isolated per thread and per asyncio task/greenlet (with greenlet-aware setups). Two simultaneous requests each push their own contexts into their own context, so `request` in one never sees the other's data. The proxies are the same objects everywhere; only what they resolve to changes.\n\n## Practical consequences\n\n- **`g` lives on the app context, not the request.** It lasts as long as the app context. Normally that's one request, but if you push your own app context (`with app.app_context():`), `g` is separate and fresh. Since Flask 0.10 a new app context is created per request if none is there for that app, so `g` is reset per request in the usual case.\n- **`current_app` vs `app`:** use `current_app` in blueprints, extensions, and factories, where you don't have an import of the app instance. It's the app handling the current context.\n- **Outside a request:** `with app.app_context():` gives you `current_app` and `g`, but `request` and `session` will raise, because no request context exists. Use `app.test_request_context()` when you need those.\n- **Getting the real object:** `current_app._get_current_object()` returns the actual `Flask` instance, which is useful when passing it to another thread or storing it, because the proxy would resolve against the wrong (or no) context there.\n- **Threads and tasks:** a new thread doesn't inherit the contexts. Either push a context inside the thread, or use `flask.copy_current_request_context` / `flask.stream_with_context` to carry one over.\n- **Teardown:** `teardown_request` runs on request context pop, and `teardown_appcontext` on app context pop. The latter is the right place to close DB connections stored on `g`.\n- **Testing:** `app.test_client()` pushes contexts per request. With `with client:` the context is preserved after the request so you can inspect `request` or `g` afterward.\n\n## Minimal mental model\n\n```python\nwith app.app_context():            # sets _cv_app  -> current_app, g work\n    with app.test_request_context(\"/x\"):   # sets _cv_request -> request, session work\n        current_app.name\n        request.path\n        g.foo = 1\n```\n\nPushing a request context implicitly pushes an app context if needed, so inside a view function both sets of proxies are always available.",
+    "ttft_ms": 17217,
+    "type": "result",
+    "duration_ms": 17228,
+    "uuid": "5fbfe738-57d1-44eb-b21f-f4a8bbc5413c",
+    "ttft_stream_ms": 872,
+    "time_to_request_ms": 227,
+    "first_content_frame_ms": 872,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

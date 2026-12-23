@@ -1,0 +1,146 @@
+{
+  "id": "why-no-auto-cleanup",
+  "kind": "decision",
+  "cond": "C",
+  "rep": 1,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 2182,
+    "output_tokens": 817,
+    "cache_read_tokens": 0,
+    "cost_usd": 0.011932600000000002,
+    "turns": 1,
+    "duration_ms": 8114,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    false,
+    false,
+    false,
+    true
+  ],
+  "score": 0.25,
+  "answer": "I don't have access to your codebase here, and I don't know which tool \"run worktrees\" refers to, so I can't tell you the actual reason in this project. Here are the reasons tools like this usually give for not deleting them on a timer:\n\n1. **Data loss risk.** A run's worktree can hold uncommitted changes, unpushed commits, or generated artifacts that exist nowhere else. A timer can't tell whether anything valuable is still in there, and deletion is irreversible.\n\n2. **Age is a poor proxy for \"done.\"** An old worktree may belong to a paused, long-running, or failed run someone still wants to inspect, resume, or debug. Failed runs are often the ones you most want to keep.\n\n3. **Race conditions.** A background timer could delete a worktree that's still in use, for example a run that is idle but alive, or a process that has the directory open. Safe automatic cleanup needs reliable liveness tracking.\n\n4. **Git state consistency.** Worktrees are registered in the parent repo's `.git/worktrees` metadata. Removing the directory without `git worktree remove` or `prune` leaves stale entries. Doing it correctly also means handling locked worktrees and checked-out branches, which is risky to do unattended.\n\n5. **Surprising side effects.** Silent background deletion is hard to notice and debug. An explicit action (such as a `clean` or `prune` command, or a prompt on startup) keeps the user in control and makes the behavior predictable.\n\n6. **Retention policy varies.** Disk-space tolerance and how long people want to keep runs differ a lot between users, so a hardcoded timer would be wrong for many of them.\n\nIf you point me to the relevant code, docs, or a commit or issue discussing this, I can help work out the specific reasoning, or sketch a safe opt-in cleanup, such as a manual prune command that only removes worktrees that are clean, fully pushed, and past a configurable age.",
+  "output": {
+    "duration_api_ms": 8151,
+    "stop_reason": "end_turn",
+    "session_id": "bb82c077-4d00-402e-9707-22bd67baa9df",
+    "total_cost_usd": 0.011932600000000002,
+    "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 959,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 796,
+      "output_tokens_details": {
+        "thinking_tokens": 166
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 959,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 796,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 959,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 959
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1221,
+        "outputTokens": 21,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.00013260000000000002,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 2,
+        "outputTokens": 796,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 959,
+        "webSearchRequests": 0,
+        "costUSD": 0.011800000000000001,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 166,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 959,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 1,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "I don't have access to your codebase here, and I don't know which tool \"run worktrees\" refers to, so I can't tell you the actual reason in this project. Here are the reasons tools like this usually give for not deleting them on a timer:\n\n1. **Data loss risk.** A run's worktree can hold uncommitted changes, unpushed commits, or generated artifacts that exist nowhere else. A timer can't tell whether anything valuable is still in there, and deletion is irreversible.\n\n2. **Age is a poor proxy for \"done.\"** An old worktree may belong to a paused, long-running, or failed run someone still wants to inspect, resume, or debug. Failed runs are often the ones you most want to keep.\n\n3. **Race conditions.** A background timer could delete a worktree that's still in use, for example a run that is idle but alive, or a process that has the directory open. Safe automatic cleanup needs reliable liveness tracking.\n\n4. **Git state consistency.** Worktrees are registered in the parent repo's `.git/worktrees` metadata. Removing the directory without `git worktree remove` or `prune` leaves stale entries. Doing it correctly also means handling locked worktrees and checked-out branches, which is risky to do unattended.\n\n5. **Surprising side effects.** Silent background deletion is hard to notice and debug. An explicit action (such as a `clean` or `prune` command, or a prompt on startup) keeps the user in control and makes the behavior predictable.\n\n6. **Retention policy varies.** Disk-space tolerance and how long people want to keep runs differ a lot between users, so a hardcoded timer would be wrong for many of them.\n\nIf you point me to the relevant code, docs, or a commit or issue discussing this, I can help work out the specific reasoning, or sketch a safe opt-in cleanup, such as a manual prune command that only removes worktrees that are clean, fully pushed, and past a configurable age.",
+    "ttft_ms": 2923,
+    "type": "result",
+    "duration_ms": 8114,
+    "uuid": "eaea254e-bf99-4863-953f-bdda7971189b",
+    "ttft_stream_ms": 1526,
+    "time_to_request_ms": 637,
+    "first_content_frame_ms": 1526,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

@@ -1,0 +1,144 @@
+{
+  "id": "lookup-session-lifetime",
+  "kind": "lookup",
+  "cond": "C",
+  "rep": 2,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "22d924701a6ae2e4cd01e9a15bbaf3946094af65",
+  "metrics": {
+    "input_tokens": 2213,
+    "output_tokens": 420,
+    "cache_read_tokens": 0,
+    "cost_usd": 0.0079275,
+    "turns": 1,
+    "duration_ms": 3491,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    true
+  ],
+  "score": 1.0,
+  "answer": "The default value of `PERMANENT_SESSION_LIFETIME` in Flask is **31 days**, i.e. `timedelta(days=31)`.\n\nIt is set in **`flask/app.py`**, in the `Flask` class's `default_config` attribute (an `ImmutableDict`):\n\n```python\ndefault_config = ImmutableDict(\n    {\n        \"DEBUG\": None,\n        \"TESTING\": False,\n        \"PROPAGATE_EXCEPTIONS\": None,\n        \"SECRET_KEY\": None,\n        \"PERMANENT_SESSION_LIFETIME\": timedelta(days=31),\n        \"USE_X_SENDFILE\": False,\n        ...\n    }\n)\n```\n\nThe `Flask` class also declares it with a `ConfigAttribute`, `permanent_session_lifetime = ConfigAttribute(\"PERMANENT_SESSION_LIFETIME\", get_converter=_make_timedelta)`, which lets you set the value as either an `int` (seconds) or a `timedelta`.\n\nNote that it only applies to sessions marked as permanent (`session.permanent = True`). Non-permanent sessions expire when the browser closes.",
+  "output": {
+    "duration_api_ms": 3741,
+    "stop_reason": "end_turn",
+    "session_id": "89aa70ae-5e50-47ac-8694-f4174b58863b",
+    "total_cost_usd": 0.0079275,
+    "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 976,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 388,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 976,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 388,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 976,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 976
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1235,
+        "outputTokens": 32,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.0001395,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 2,
+        "outputTokens": 388,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 976,
+        "webSearchRequests": 0,
+        "costUSD": 0.007788,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 976,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 1,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "The default value of `PERMANENT_SESSION_LIFETIME` in Flask is **31 days**, i.e. `timedelta(days=31)`.\n\nIt is set in **`flask/app.py`**, in the `Flask` class's `default_config` attribute (an `ImmutableDict`):\n\n```python\ndefault_config = ImmutableDict(\n    {\n        \"DEBUG\": None,\n        \"TESTING\": False,\n        \"PROPAGATE_EXCEPTIONS\": None,\n        \"SECRET_KEY\": None,\n        \"PERMANENT_SESSION_LIFETIME\": timedelta(days=31),\n        \"USE_X_SENDFILE\": False,\n        ...\n    }\n)\n```\n\nThe `Flask` class also declares it with a `ConfigAttribute`, `permanent_session_lifetime = ConfigAttribute(\"PERMANENT_SESSION_LIFETIME\", get_converter=_make_timedelta)`, which lets you set the value as either an `int` (seconds) or a `timedelta`.\n\nNote that it only applies to sessions marked as permanent (`session.permanent = True`). Non-permanent sessions expire when the browser closes.",
+    "ttft_ms": 3476,
+    "type": "result",
+    "duration_ms": 3491,
+    "uuid": "e51138de-2f7a-4e9d-b59b-2dc1c1994ed6",
+    "ttft_stream_ms": 1191,
+    "time_to_request_ms": 342,
+    "first_content_frame_ms": 1191,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

@@ -1,0 +1,146 @@
+{
+  "id": "why-explicit-app",
+  "kind": "decision",
+  "cond": "C",
+  "rep": 3,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "22d924701a6ae2e4cd01e9a15bbaf3946094af65",
+  "metrics": {
+    "input_tokens": 2207,
+    "output_tokens": 841,
+    "cache_read_tokens": 0,
+    "cost_usd": 0.0122426,
+    "turns": 1,
+    "duration_ms": 7378,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    true,
+    true,
+    true
+  ],
+  "score": 1.0,
+  "answer": "Flask's creator, Armin Ronacher, addressed this directly in the Flask design docs (\"Design Decisions in Flask\"). The main reasons:\n\n**1. Multiple applications in one process**\nAn implicit global means exactly one app per process. With an explicit object you can create several independent apps, which is valuable for testing (a fresh app with different config per test), for running multiple apps side by side (e.g., via `DispatcherMiddleware`), and for the application factory pattern (`create_app(config)`).\n\n**2. Flask needs to know where the app lives**\nThe first argument (`__name__`) tells Flask the import name of the module/package. It uses this to:\n- Locate resources relative to the app: `templates/`, `static/`, and files opened via `app.open_resource`.\n- Derive sensible names for things like the logger and endpoint naming.\n- Give better error messages and debugging info (the debugger/reloader can map back to the code).\n\nWith an implicit global, Flask would have to guess the root path via stack inspection or other magic, which is fragile.\n\n**3. Explicit is better than implicit**\nFlask favors the Python philosophy of explicitness. An implicit global makes it unclear where configuration, routes, and extensions are attached. The explicit object makes the dependency visible: `@app.route`, `app.config`, `app.register_blueprint`, etc.\n\n**4. Avoiding import-time side effects and circular-import pain**\nA global app created at import time of the framework would be configured before the user's code could influence it. Explicit creation lets you control when and how the app is built, which also helps with extensions that use `init_app(app)` to bind to an app later.\n\n**5. WSGI fit**\nThe app object *is* the WSGI callable. Having it be a concrete object you instantiate makes it straightforward to hand to any WSGI server (`gunicorn module:app`), wrap in middleware, or subclass to customize behavior.\n\n**The trade-off, and how Flask mitigates it**\nExplicit objects make it awkward to access the app from deep inside code (you'd have to pass it around or import it, risking circular imports). Flask solves this with **context-local proxies**: `current_app`, `g`, `request`, and `session`, which resolve to the right app/request via the application and request contexts. So you get the convenience of \"global-like\" access at runtime, while still supporting multiple apps and explicit construction.\n\nIn short: the explicit object enables multiple instances, testability, correct resource location, and clear configuration, while context locals recover most of the convenience of a global.",
+  "output": {
+    "duration_api_ms": 7883,
+    "stop_reason": "end_turn",
+    "session_id": "651f68ec-e658-42af-914c-16a569db044f",
+    "total_cost_usd": 0.0122426,
+    "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 969,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 823,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 969,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 823,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 969,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 969
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1236,
+        "outputTokens": 18,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.0001326,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 2,
+        "outputTokens": 823,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 969,
+        "webSearchRequests": 0,
+        "costUSD": 0.01211,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 969,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 1,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "Flask's creator, Armin Ronacher, addressed this directly in the Flask design docs (\"Design Decisions in Flask\"). The main reasons:\n\n**1. Multiple applications in one process**\nAn implicit global means exactly one app per process. With an explicit object you can create several independent apps, which is valuable for testing (a fresh app with different config per test), for running multiple apps side by side (e.g., via `DispatcherMiddleware`), and for the application factory pattern (`create_app(config)`).\n\n**2. Flask needs to know where the app lives**\nThe first argument (`__name__`) tells Flask the import name of the module/package. It uses this to:\n- Locate resources relative to the app: `templates/`, `static/`, and files opened via `app.open_resource`.\n- Derive sensible names for things like the logger and endpoint naming.\n- Give better error messages and debugging info (the debugger/reloader can map back to the code).\n\nWith an implicit global, Flask would have to guess the root path via stack inspection or other magic, which is fragile.\n\n**3. Explicit is better than implicit**\nFlask favors the Python philosophy of explicitness. An implicit global makes it unclear where configuration, routes, and extensions are attached. The explicit object makes the dependency visible: `@app.route`, `app.config`, `app.register_blueprint`, etc.\n\n**4. Avoiding import-time side effects and circular-import pain**\nA global app created at import time of the framework would be configured before the user's code could influence it. Explicit creation lets you control when and how the app is built, which also helps with extensions that use `init_app(app)` to bind to an app later.\n\n**5. WSGI fit**\nThe app object *is* the WSGI callable. Having it be a concrete object you instantiate makes it straightforward to hand to any WSGI server (`gunicorn module:app`), wrap in middleware, or subclass to customize behavior.\n\n**The trade-off, and how Flask mitigates it**\nExplicit objects make it awkward to access the app from deep inside code (you'd have to pass it around or import it, risking circular imports). Flask solves this with **context-local proxies**: `current_app`, `g`, `request`, and `session`, which resolve to the right app/request via the application and request contexts. So you get the convenience of \"global-like\" access at runtime, while still supporting multiple apps and explicit construction.\n\nIn short: the explicit object enables multiple instances, testability, correct resource location, and clear configuration, while context locals recover most of the convenience of a global.",
+    "ttft_ms": 7363,
+    "type": "result",
+    "duration_ms": 7378,
+    "uuid": "f834af4d-91be-49a5-9af4-e92f3ac87103",
+    "ttft_stream_ms": 816,
+    "time_to_request_ms": 213,
+    "first_content_frame_ms": 817,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

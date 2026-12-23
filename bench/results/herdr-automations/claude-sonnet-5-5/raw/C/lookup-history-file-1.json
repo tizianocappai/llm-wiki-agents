@@ -1,0 +1,145 @@
+{
+  "id": "lookup-history-file",
+  "kind": "lookup",
+  "cond": "C",
+  "rep": 1,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 2180,
+    "output_tokens": 401,
+    "cache_read_tokens": 0,
+    "cost_usd": 0.0078182,
+    "turns": 1,
+    "duration_ms": 4383,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    false,
+    false,
+    false
+  ],
+  "score": 0.0,
+  "answer": "I can't tell from here. I have no file or repository access in this session, and you haven't said which project or tool \"run history\" refers to. Anything I named would be a guess.\n\nIf you tell me which project or tool you mean, I can help work it out. A few ways to get the answer yourself:\n\n- **Search for the writer:** grep the codebase for terms like `history`, `runs`, `run_log`, `append`, `json.dump`, `sqlite3`, or `open(..., \"a\")`. The code that creates or appends to the file is usually close to where a run finishes or is recorded.\n- **Search for the path:** look for constants or config entries such as `HISTORY_DIR`, `data_dir`, `~/.config/<app>`, `~/.local/share/<app>`, or `~/Library/Application Support/<app>` (on macOS).\n- **Check the disk:** after a run, find recently modified files with `find ~ -mmin -5 -type f 2>/dev/null` or look in the project's working directory for new `.json`, `.jsonl`, `.db`, or `.log` files.\n\nIf you paste the relevant code, config, or directory listing, I can point to exactly where the history is written and which function does it.",
+  "output": {
+    "duration_api_ms": 4716,
+    "stop_reason": "end_turn",
+    "session_id": "6b493861-fa3a-488b-b1ab-ecf4e4718cb9",
+    "total_cost_usd": 0.0078182,
+    "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 961,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 384,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 961,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 384,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 961,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 961
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1217,
+        "outputTokens": 17,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.0001302,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 2,
+        "outputTokens": 384,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 961,
+        "webSearchRequests": 0,
+        "costUSD": 0.007688,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 961,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 1,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "I can't tell from here. I have no file or repository access in this session, and you haven't said which project or tool \"run history\" refers to. Anything I named would be a guess.\n\nIf you tell me which project or tool you mean, I can help work it out. A few ways to get the answer yourself:\n\n- **Search for the writer:** grep the codebase for terms like `history`, `runs`, `run_log`, `append`, `json.dump`, `sqlite3`, or `open(..., \"a\")`. The code that creates or appends to the file is usually close to where a run finishes or is recorded.\n- **Search for the path:** look for constants or config entries such as `HISTORY_DIR`, `data_dir`, `~/.config/<app>`, `~/.local/share/<app>`, or `~/Library/Application Support/<app>` (on macOS).\n- **Check the disk:** after a run, find recently modified files with `find ~ -mmin -5 -type f 2>/dev/null` or look in the project's working directory for new `.json`, `.jsonl`, `.db`, or `.log` files.\n\nIf you paste the relevant code, config, or directory listing, I can point to exactly where the history is written and which function does it.",
+    "ttft_ms": 4370,
+    "type": "result",
+    "duration_ms": 4383,
+    "uuid": "2b671038-49fd-46eb-bea7-96c37227d85e",
+    "ttft_stream_ms": 1053,
+    "time_to_request_ms": 239,
+    "first_content_frame_ms": 1053,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

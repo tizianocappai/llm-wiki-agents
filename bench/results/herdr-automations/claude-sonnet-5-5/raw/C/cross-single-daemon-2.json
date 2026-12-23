@@ -1,0 +1,145 @@
+{
+  "id": "cross-single-daemon",
+  "kind": "cross-cutting",
+  "cond": "C",
+  "rep": 2,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 2213,
+    "output_tokens": 660,
+    "cache_read_tokens": 0,
+    "cost_usd": 0.0104225,
+    "turns": 1,
+    "duration_ms": 6400,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    true,
+    true
+  ],
+  "score": 1.0,
+  "answer": "I don't have reliable knowledge of how Herdr handles this, and I can't read the project's code here, so I'd rather not guess and risk giving you a made-up answer.\n\nProjects like this usually enforce a single daemon per machine in one of these ways:\n\n- **Lock file with `flock`:** the daemon takes an exclusive lock on a file in a per-user directory (e.g. `~/.config/<app>/daemon.lock` or `$XDG_RUNTIME_DIR`). A second instance fails to get the lock and exits or connects to the existing one.\n- **PID file:** the daemon writes its PID and new instances check whether that process is alive. This is more fragile because of stale PIDs.\n- **Unix domain socket:** the daemon binds a well-known socket path. If the bind fails and a connection to the socket succeeds, another daemon is running. If the connection is refused, the socket is stale and gets removed.\n\nWhat happens when a session stops is also project-specific. Common designs are:\n\n- The daemon outlives sessions and keeps running in the background.\n- It's reference-counted and shuts down when the last session disconnects, possibly after an idle timeout.\n- It's tied to the session that spawned it and exits with it.\n\nTo get the actual answer, you could point me at the relevant code by pasting it here. Useful places to look are the daemon startup code, anything mentioning `lock`, `pid`, or `socket`, and the session teardown or shutdown handler. Or, if you're in the repo, searching for `flock`, `.lock`, `.pid`, `.sock`, or `shutdown` should find it quickly. I'm happy to walk through what you find.",
+  "output": {
+    "duration_api_ms": 6751,
+    "stop_reason": "end_turn",
+    "session_id": "51000624-d2f2-4f3d-b91e-ac95508d9d9c",
+    "total_cost_usd": 0.0104225,
+    "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 976,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 638,
+      "output_tokens_details": {
+        "thinking_tokens": 100
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 976,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 638,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 976,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 976
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1235,
+        "outputTokens": 22,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.0001345,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 2,
+        "outputTokens": 638,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 976,
+        "webSearchRequests": 0,
+        "costUSD": 0.010288,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 100,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 976,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 1,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "I don't have reliable knowledge of how Herdr handles this, and I can't read the project's code here, so I'd rather not guess and risk giving you a made-up answer.\n\nProjects like this usually enforce a single daemon per machine in one of these ways:\n\n- **Lock file with `flock`:** the daemon takes an exclusive lock on a file in a per-user directory (e.g. `~/.config/<app>/daemon.lock` or `$XDG_RUNTIME_DIR`). A second instance fails to get the lock and exits or connects to the existing one.\n- **PID file:** the daemon writes its PID and new instances check whether that process is alive. This is more fragile because of stale PIDs.\n- **Unix domain socket:** the daemon binds a well-known socket path. If the bind fails and a connection to the socket succeeds, another daemon is running. If the connection is refused, the socket is stale and gets removed.\n\nWhat happens when a session stops is also project-specific. Common designs are:\n\n- The daemon outlives sessions and keeps running in the background.\n- It's reference-counted and shuts down when the last session disconnects, possibly after an idle timeout.\n- It's tied to the session that spawned it and exits with it.\n\nTo get the actual answer, you could point me at the relevant code by pasting it here. Useful places to look are the daemon startup code, anything mentioning `lock`, `pid`, or `socket`, and the session teardown or shutdown handler. Or, if you're in the repo, searching for `flock`, `.lock`, `.pid`, `.sock`, or `shutdown` should find it quickly. I'm happy to walk through what you find.",
+    "ttft_ms": 1960,
+    "type": "result",
+    "duration_ms": 6400,
+    "uuid": "2b0835fc-4f0f-47b0-9aae-2e6c7a19c58e",
+    "ttft_stream_ms": 1072,
+    "time_to_request_ms": 331,
+    "first_content_frame_ms": 1072,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

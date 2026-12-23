@@ -1,0 +1,147 @@
+{
+  "id": "session-history-rotation",
+  "kind": "decision",
+  "cond": "C",
+  "rep": 2,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 2206,
+    "output_tokens": 647,
+    "cache_read_tokens": 0,
+    "cost_usd": 0.0102706,
+    "turns": 1,
+    "duration_ms": 6013,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    false,
+    false,
+    true,
+    false,
+    false
+  ],
+  "score": 0.2,
+  "answer": "I don't have a record of that decision. This conversation is the first I can see, and I have no tools here to look at your repository, notes, or past sessions. Anything I told you about what \"we\" decided would be invented.\n\nTo recover it, you could check:\n\n- **Commit history or PRs**, if the project is tracked somewhere. The working directory isn't a git repo, so the history may live elsewhere.\n- **Design docs, ADRs, or a NOTES/TODO file** in the project.\n- **Earlier session transcripts**, if you discussed it in a previous Claude Code session. You may be able to resume that session.\n\nIf you paste the relevant notes or transcript, I can summarize what was chosen and what was rejected.\n\nIf you want to decide now, these are the usual options for an unbounded append-only `history.jsonl`:\n\n1. **Size- or count-based rotation**: roll to `history.jsonl.1` (optionally gzipped) past a threshold and keep N files. It's simple and predictable, but older history becomes harder to search.\n2. **Time-based retention**: prune entries older than N days. It's easy to reason about, but needs a rewrite or compaction step.\n3. **Truncate to the last N entries**: this bounds size, but it loses history permanently and needs an atomic rewrite (write temp file, then rename).\n4. **Compaction or dedup**: collapse repeated or superseded entries. It preserves meaning but is more complex and can be lossy.\n5. **Move to SQLite or another indexed store**: this gives you queries and deletion, but adds a dependency and a migration.\n6. **Leave it unbounded and document it**: this is reasonable if growth is slow.\n\nTell me about the file's growth rate, who reads it, and whether you need old entries. I can then recommend one.",
+  "output": {
+    "duration_api_ms": 6542,
+    "stop_reason": "end_turn",
+    "session_id": "8d5a99e2-a382-48bd-8575-e55904e26a8a",
+    "total_cost_usd": 0.0102706,
+    "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 973,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 624,
+      "output_tokens_details": {
+        "thinking_tokens": 47
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 973,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 624,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 973,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 973
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1231,
+        "outputTokens": 23,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.00013460000000000002,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 2,
+        "outputTokens": 624,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 973,
+        "webSearchRequests": 0,
+        "costUSD": 0.010136,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 47,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 973,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 1,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "I don't have a record of that decision. This conversation is the first I can see, and I have no tools here to look at your repository, notes, or past sessions. Anything I told you about what \"we\" decided would be invented.\n\nTo recover it, you could check:\n\n- **Commit history or PRs**, if the project is tracked somewhere. The working directory isn't a git repo, so the history may live elsewhere.\n- **Design docs, ADRs, or a NOTES/TODO file** in the project.\n- **Earlier session transcripts**, if you discussed it in a previous Claude Code session. You may be able to resume that session.\n\nIf you paste the relevant notes or transcript, I can summarize what was chosen and what was rejected.\n\nIf you want to decide now, these are the usual options for an unbounded append-only `history.jsonl`:\n\n1. **Size- or count-based rotation**: roll to `history.jsonl.1` (optionally gzipped) past a threshold and keep N files. It's simple and predictable, but older history becomes harder to search.\n2. **Time-based retention**: prune entries older than N days. It's easy to reason about, but needs a rewrite or compaction step.\n3. **Truncate to the last N entries**: this bounds size, but it loses history permanently and needs an atomic rewrite (write temp file, then rename).\n4. **Compaction or dedup**: collapse repeated or superseded entries. It preserves meaning but is more complex and can be lossy.\n5. **Move to SQLite or another indexed store**: this gives you queries and deletion, but adds a dependency and a migration.\n6. **Leave it unbounded and document it**: this is reasonable if growth is slow.\n\nTell me about the file's growth rate, who reads it, and whether you need old entries. I can then recommend one.",
+    "ttft_ms": 1206,
+    "type": "result",
+    "duration_ms": 6013,
+    "uuid": "0b5a24a2-e5c7-4fbe-950e-1fe036607cd8",
+    "ttft_stream_ms": 830,
+    "time_to_request_ms": 224,
+    "first_content_frame_ms": 830,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

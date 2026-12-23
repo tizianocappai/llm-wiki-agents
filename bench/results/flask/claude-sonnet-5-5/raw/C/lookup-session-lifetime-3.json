@@ -1,0 +1,144 @@
+{
+  "id": "lookup-session-lifetime",
+  "kind": "lookup",
+  "cond": "C",
+  "rep": 3,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "22d924701a6ae2e4cd01e9a15bbaf3946094af65",
+  "metrics": {
+    "input_tokens": 2205,
+    "output_tokens": 387,
+    "cache_read_tokens": 0,
+    "cost_usd": 0.007575,
+    "turns": 1,
+    "duration_ms": 3783,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    true
+  ],
+  "score": 1.0,
+  "answer": "In Flask, `PERMANENT_SESSION_LIFETIME` defaults to **31 days**, i.e. `timedelta(days=31)`.\n\nIt is set in **`flask/app.py`**, in the `Flask` class's `default_config` attribute:\n\n```python\ndefault_config = ImmutableDict(\n    {\n        ...\n        \"PERMANENT_SESSION_LIFETIME\": timedelta(days=31),\n        ...\n    }\n)\n```\n\nA few notes:\n\n- It only applies to sessions marked permanent (`session.permanent = True`). Otherwise the session cookie is a browser-session cookie that expires when the browser closes.\n- You can override it with `app.config[\"PERMANENT_SESSION_LIFETIME\"] = timedelta(...)`, or with an integer number of seconds.\n- In recent Flask versions the `Flask` class lives in `src/flask/app.py` in the repository, which is installed as `flask/app.py`. If a future release has moved or restructured this, check `default_config` in the `Flask` class (or `flask.config`) to confirm.",
+  "output": {
+    "duration_api_ms": 4159,
+    "stop_reason": "end_turn",
+    "session_id": "c420a888-314f-4b01-b833-4da78c5d31af",
+    "total_cost_usd": 0.007575,
+    "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 968,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 356,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 968,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 356,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 968,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 968
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1235,
+        "outputTokens": 31,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.000139,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 2,
+        "outputTokens": 356,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 968,
+        "webSearchRequests": 0,
+        "costUSD": 0.007436,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 968,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 1,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "In Flask, `PERMANENT_SESSION_LIFETIME` defaults to **31 days**, i.e. `timedelta(days=31)`.\n\nIt is set in **`flask/app.py`**, in the `Flask` class's `default_config` attribute:\n\n```python\ndefault_config = ImmutableDict(\n    {\n        ...\n        \"PERMANENT_SESSION_LIFETIME\": timedelta(days=31),\n        ...\n    }\n)\n```\n\nA few notes:\n\n- It only applies to sessions marked permanent (`session.permanent = True`). Otherwise the session cookie is a browser-session cookie that expires when the browser closes.\n- You can override it with `app.config[\"PERMANENT_SESSION_LIFETIME\"] = timedelta(...)`, or with an integer number of seconds.\n- In recent Flask versions the `Flask` class lives in `src/flask/app.py` in the repository, which is installed as `flask/app.py`. If a future release has moved or restructured this, check `default_config` in the `Flask` class (or `flask.config`) to confirm.",
+    "ttft_ms": 3767,
+    "type": "result",
+    "duration_ms": 3783,
+    "uuid": "69026251-84bc-470a-b567-554167c5b1ab",
+    "ttft_stream_ms": 1467,
+    "time_to_request_ms": 289,
+    "first_content_frame_ms": 1467,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

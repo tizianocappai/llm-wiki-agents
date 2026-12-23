@@ -1,0 +1,148 @@
+{
+  "id": "cross-run-flow",
+  "kind": "cross-cutting",
+  "cond": "C",
+  "rep": 1,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 2218,
+    "output_tokens": 751,
+    "cache_read_tokens": 0,
+    "cost_usd": 0.0113352,
+    "turns": 1,
+    "duration_ms": 7366,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    false,
+    false,
+    true,
+    false,
+    false,
+    true
+  ],
+  "score": 0.3333333333333333,
+  "answer": "I can't give you the real function names, because I have no access to the codebase here. The working directory isn't a repository I can read, and I don't know which project you mean. Any names I gave would be invented, and a made-up call chain is worse than none.\n\nI can describe the stages that scheduled-agent systems usually go through. Each stage is a place to look for the actual function:\n\n1. **Timer or poll tick.** A scheduler loop wakes up, either from a `setTimeout`/interval or a periodic poll, and checks which jobs are due against the current time.\n2. **Due-occurrence computation.** A cron-expression parser (often a `nextRun`/`getNextOccurrence` function) works out whether a job's next fire time is at or before now. It also handles missed runs and catch-up rules.\n3. **Claim or lock.** The scheduler marks the occurrence as claimed or running, so it doesn't fire twice. This might be a DB update, a lock, or an in-memory flag.\n4. **Dispatch.** A handler such as `runJob`, `fire`, or `enqueue` takes the job and builds the work item: the prompt, the target session or agent, and the parameters.\n5. **Session or agent resolution.** The system finds an existing session or creates a new one, then loads config, tools, and permissions.\n6. **Prompt injection or start.** The scheduled prompt is submitted to the agent loop, for example as a synthetic user message, and the agent begins its first turn.\n7. **Reschedule.** The next occurrence is computed and armed, usually right after the claim or after the run finishes.\n\nIf you paste the scheduler module, or tell me the project and the file paths, I'll trace the exact call order with the real function names. If you have a shell in that repo, searching for terms like `cron`, `schedule`, `nextRun`, or `due` is a good way to find the entry point.",
+  "output": {
+    "duration_api_ms": 7687,
+    "stop_reason": "end_turn",
+    "session_id": "4e0d3444-1304-4a85-bd09-c57cb030eb98",
+    "total_cost_usd": 0.0113352,
+    "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 979,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 728,
+      "output_tokens_details": {
+        "thinking_tokens": 125
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 979,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 728,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 979,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 979
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1237,
+        "outputTokens": 23,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.0001352,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 2,
+        "outputTokens": 728,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 979,
+        "webSearchRequests": 0,
+        "costUSD": 0.0112,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 125,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 979,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 1,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "I can't give you the real function names, because I have no access to the codebase here. The working directory isn't a repository I can read, and I don't know which project you mean. Any names I gave would be invented, and a made-up call chain is worse than none.\n\nI can describe the stages that scheduled-agent systems usually go through. Each stage is a place to look for the actual function:\n\n1. **Timer or poll tick.** A scheduler loop wakes up, either from a `setTimeout`/interval or a periodic poll, and checks which jobs are due against the current time.\n2. **Due-occurrence computation.** A cron-expression parser (often a `nextRun`/`getNextOccurrence` function) works out whether a job's next fire time is at or before now. It also handles missed runs and catch-up rules.\n3. **Claim or lock.** The scheduler marks the occurrence as claimed or running, so it doesn't fire twice. This might be a DB update, a lock, or an in-memory flag.\n4. **Dispatch.** A handler such as `runJob`, `fire`, or `enqueue` takes the job and builds the work item: the prompt, the target session or agent, and the parameters.\n5. **Session or agent resolution.** The system finds an existing session or creates a new one, then loads config, tools, and permissions.\n6. **Prompt injection or start.** The scheduled prompt is submitted to the agent loop, for example as a synthetic user message, and the agent begins its first turn.\n7. **Reschedule.** The next occurrence is computed and armed, usually right after the claim or after the run finishes.\n\nIf you paste the scheduler module, or tell me the project and the file paths, I'll trace the exact call order with the real function names. If you have a shell in that repo, searching for terms like `cron`, `schedule`, `nextRun`, or `due` is a good way to find the entry point.",
+    "ttft_ms": 1960,
+    "type": "result",
+    "duration_ms": 7366,
+    "uuid": "1beeeb81-7f22-489d-9028-040d47368273",
+    "ttft_stream_ms": 854,
+    "time_to_request_ms": 229,
+    "first_content_frame_ms": 854,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

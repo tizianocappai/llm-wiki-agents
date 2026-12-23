@@ -1,0 +1,147 @@
+{
+  "id": "cross-errors",
+  "kind": "cross-cutting",
+  "cond": "C",
+  "rep": 2,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "22d924701a6ae2e4cd01e9a15bbaf3946094af65",
+  "metrics": {
+    "input_tokens": 2212,
+    "output_tokens": 2070,
+    "cache_read_tokens": 0,
+    "cost_usd": 0.0245526,
+    "turns": 1,
+    "duration_ms": 15138,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "score": 1.0,
+  "answer": "# How Flask turns view exceptions into responses\n\nThe flow lives in `flask.app.Flask`, mainly in `wsgi_app`, `full_dispatch_request`, `handle_user_exception`, `handle_http_exception`, and `handle_exception`.\n\n## 1. Entry point\n\n`Flask.wsgi_app` builds the request context and calls `full_dispatch_request()` inside a `try`:\n\n```python\ntry:\n    ctx.push()\n    response = self.full_dispatch_request()\nexcept Exception as e:\n    error = e\n    response = self.handle_exception(e)\n```\n\n`full_dispatch_request` itself wraps the actual view call:\n\n```python\ntry:\n    request_started.send(self)\n    rv = self.preprocess_request()\n    if rv is None:\n        rv = self.dispatch_request()\nexcept Exception as e:\n    rv = self.handle_user_exception(e)\nreturn self.finalize_request(rv)\n```\n\nSo there are two layers:\n- **Inner layer** (`handle_user_exception`): handles anything raised during preprocessing or the view, including HTTP exceptions and registered handlers.\n- **Outer layer** (`handle_exception`): the last resort for errors that were not handled by the inner layer, producing a 500.\n\n## 2. `handle_user_exception`\n\nThis function routes the exception:\n\n1. If it's a `BadRequestKeyError`, and debug mode is on, it adds extra info to the message.\n2. If it's an `werkzeug.exceptions.HTTPException` (and not a routing-related one that should propagate with `trap_http_exception`), it goes to `handle_http_exception`.\n3. Otherwise it looks up a registered handler with `_find_error_handler`. If none is found, it **re-raises** the exception, which then lands in the outer `except` in `wsgi_app` and goes to `handle_exception`.\n4. If a handler is found, it's called and its return value becomes the response (after `make_response`).\n\n## 3. HTTP exceptions\n\n`abort(404)` or `raise NotFound()` raises a Werkzeug `HTTPException`. In `handle_http_exception`:\n\n- If the exception has no code (a rare case, e.g. a `RoutingException` like `RequestRedirect`), it's returned as-is.\n- If `trap_http_exception(e)` is true (via `TRAP_HTTP_EXCEPTIONS` or `TRAP_BAD_REQUEST_ERRORS`, which is on in debug for bad request key errors), it is re-raised instead of handled.\n- Otherwise `_find_error_handler(e, request.blueprints)` finds a handler. If none exists, the exception itself is returned.\n\nAn `HTTPException` is a valid WSGI response: it implements `get_response()` and is callable. When it's returned as `rv`, `make_response` sees it's an `HTTPException`/WSGI callable and converts it into a response with the default HTML body (for example, the standard \"404 Not Found\" page) and the right status code.\n\nIf you registered a handler via `@app.errorhandler(404)` or `@app.errorhandler(NotFound)`, that function is called with the exception and its return value is turned into the response with the usual rules (string, tuple, dict, `Response`).\n\n## 4. Handler lookup\n\n`_find_error_handler` searches in this order:\n\n- For each of `(code, None)` the exception's HTTP code (if any), and then `None` (the generic class lookup)\n- For each blueprint name from the most specific to the app (`request.blueprints`, then `None` for app-level)\n- Within the handler map, it walks the exception's MRO (`type(e).__mro__`), so a handler for a base class catches subclasses.\n\nSo blueprint handlers beat app handlers, code-specific handlers beat class-only ones, and more specific classes beat base classes.\n\n## 5. Unhandled errors\n\nWhen a non-HTTP exception has no registered handler, `handle_user_exception` re-raises and `wsgi_app` calls `handle_exception(e)`:\n\n1. Sends the `got_request_exception` signal (useful for Sentry-style reporting).\n2. If `PROPAGATE_EXCEPTIONS` is true (the default when `testing` or `debug` is on), it re-raises. This is why the debugger shows a traceback in debug mode and why tests see the actual exception.\n3. Otherwise it logs the exception with `log_exception` (via `app.logger.error(..., exc_info=...)`).\n4. Wraps it in `InternalServerError(original_exception=e)`.\n5. Looks for a handler for `500` / `InternalServerError`. If one is registered, it's called with the `InternalServerError` (the original is available as `e.original_exception`).\n6. The result goes through `finalize_request(server_error, from_error_handler=True)`, which makes the response and runs post-processing, ignoring errors in `after_request` functions so that they don't mask the original error.\n\nWithout a custom 500 handler, the response is Werkzeug's generic \"500 Internal Server Error\" HTML page.\n\n## 6. Finalization\n\n`finalize_request` calls `make_response(rv)`, then `process_response` (running `after_request` functions and saving the session). With `from_error_handler=True`, failures there are logged rather than raised.\n\nNote that `teardown_request` functions run when the context pops, regardless of whether there was an error, and receive the exception as an argument.\n\n## Summary\n\n| Case | Path | Result |\n|---|---|---|\n| `abort(404)` / `HTTPException`, no handler | `handle_http_exception` returns exception | Default Werkzeug HTML response |\n| HTTP exception with handler | handler called | Handler's response |\n| Other exception with handler | `handle_user_exception` finds handler | Handler's response |\n| Other exception, no handler | re-raised \u2192 `handle_exception` | Logged; 500 page (or propagates in debug/testing) |\n\nA few things worth remembering: a handler for `Exception` catches everything non-HTTP (and HTTP too, if no more specific one exists), while a 500 handler only sees unhandled errors as `InternalServerError`. Also, errors raised inside error handlers themselves fall through to the outer layer and become a 500.",
+  "output": {
+    "duration_api_ms": 15444,
+    "stop_reason": "end_turn",
+    "session_id": "40e1ba96-cfcb-4d12-b972-cdd66d1b904f",
+    "total_cost_usd": 0.0245526,
+    "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 974,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 2052,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 974,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 2052,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 974,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 974
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1236,
+        "outputTokens": 18,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.0001326,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 2,
+        "outputTokens": 2052,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 974,
+        "webSearchRequests": 0,
+        "costUSD": 0.02442,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 974,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 1,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "# How Flask turns view exceptions into responses\n\nThe flow lives in `flask.app.Flask`, mainly in `wsgi_app`, `full_dispatch_request`, `handle_user_exception`, `handle_http_exception`, and `handle_exception`.\n\n## 1. Entry point\n\n`Flask.wsgi_app` builds the request context and calls `full_dispatch_request()` inside a `try`:\n\n```python\ntry:\n    ctx.push()\n    response = self.full_dispatch_request()\nexcept Exception as e:\n    error = e\n    response = self.handle_exception(e)\n```\n\n`full_dispatch_request` itself wraps the actual view call:\n\n```python\ntry:\n    request_started.send(self)\n    rv = self.preprocess_request()\n    if rv is None:\n        rv = self.dispatch_request()\nexcept Exception as e:\n    rv = self.handle_user_exception(e)\nreturn self.finalize_request(rv)\n```\n\nSo there are two layers:\n- **Inner layer** (`handle_user_exception`): handles anything raised during preprocessing or the view, including HTTP exceptions and registered handlers.\n- **Outer layer** (`handle_exception`): the last resort for errors that were not handled by the inner layer, producing a 500.\n\n## 2. `handle_user_exception`\n\nThis function routes the exception:\n\n1. If it's a `BadRequestKeyError`, and debug mode is on, it adds extra info to the message.\n2. If it's an `werkzeug.exceptions.HTTPException` (and not a routing-related one that should propagate with `trap_http_exception`), it goes to `handle_http_exception`.\n3. Otherwise it looks up a registered handler with `_find_error_handler`. If none is found, it **re-raises** the exception, which then lands in the outer `except` in `wsgi_app` and goes to `handle_exception`.\n4. If a handler is found, it's called and its return value becomes the response (after `make_response`).\n\n## 3. HTTP exceptions\n\n`abort(404)` or `raise NotFound()` raises a Werkzeug `HTTPException`. In `handle_http_exception`:\n\n- If the exception has no code (a rare case, e.g. a `RoutingException` like `RequestRedirect`), it's returned as-is.\n- If `trap_http_exception(e)` is true (via `TRAP_HTTP_EXCEPTIONS` or `TRAP_BAD_REQUEST_ERRORS`, which is on in debug for bad request key errors), it is re-raised instead of handled.\n- Otherwise `_find_error_handler(e, request.blueprints)` finds a handler. If none exists, the exception itself is returned.\n\nAn `HTTPException` is a valid WSGI response: it implements `get_response()` and is callable. When it's returned as `rv`, `make_response` sees it's an `HTTPException`/WSGI callable and converts it into a response with the default HTML body (for example, the standard \"404 Not Found\" page) and the right status code.\n\nIf you registered a handler via `@app.errorhandler(404)` or `@app.errorhandler(NotFound)`, that function is called with the exception and its return value is turned into the response with the usual rules (string, tuple, dict, `Response`).\n\n## 4. Handler lookup\n\n`_find_error_handler` searches in this order:\n\n- For each of `(code, None)` the exception's HTTP code (if any), and then `None` (the generic class lookup)\n- For each blueprint name from the most specific to the app (`request.blueprints`, then `None` for app-level)\n- Within the handler map, it walks the exception's MRO (`type(e).__mro__`), so a handler for a base class catches subclasses.\n\nSo blueprint handlers beat app handlers, code-specific handlers beat class-only ones, and more specific classes beat base classes.\n\n## 5. Unhandled errors\n\nWhen a non-HTTP exception has no registered handler, `handle_user_exception` re-raises and `wsgi_app` calls `handle_exception(e)`:\n\n1. Sends the `got_request_exception` signal (useful for Sentry-style reporting).\n2. If `PROPAGATE_EXCEPTIONS` is true (the default when `testing` or `debug` is on), it re-raises. This is why the debugger shows a traceback in debug mode and why tests see the actual exception.\n3. Otherwise it logs the exception with `log_exception` (via `app.logger.error(..., exc_info=...)`).\n4. Wraps it in `InternalServerError(original_exception=e)`.\n5. Looks for a handler for `500` / `InternalServerError`. If one is registered, it's called with the `InternalServerError` (the original is available as `e.original_exception`).\n6. The result goes through `finalize_request(server_error, from_error_handler=True)`, which makes the response and runs post-processing, ignoring errors in `after_request` functions so that they don't mask the original error.\n\nWithout a custom 500 handler, the response is Werkzeug's generic \"500 Internal Server Error\" HTML page.\n\n## 6. Finalization\n\n`finalize_request` calls `make_response(rv)`, then `process_response` (running `after_request` functions and saving the session). With `from_error_handler=True`, failures there are logged rather than raised.\n\nNote that `teardown_request` functions run when the context pops, regardless of whether there was an error, and receive the exception as an argument.\n\n## Summary\n\n| Case | Path | Result |\n|---|---|---|\n| `abort(404)` / `HTTPException`, no handler | `handle_http_exception` returns exception | Default Werkzeug HTML response |\n| HTTP exception with handler | handler called | Handler's response |\n| Other exception with handler | `handle_user_exception` finds handler | Handler's response |\n| Other exception, no handler | re-raised \u2192 `handle_exception` | Logged; 500 page (or propagates in debug/testing) |\n\nA few things worth remembering: a handler for `Exception` catches everything non-HTTP (and HTTP too, if no more specific one exists), while a 500 handler only sees unhandled errors as `InternalServerError`. Also, errors raised inside error handlers themselves fall through to the outer layer and become a 500.",
+    "ttft_ms": 15128,
+    "type": "result",
+    "duration_ms": 15138,
+    "uuid": "f25dafff-7f55-40d6-b1f0-a2a5358ca391",
+    "ttft_stream_ms": 855,
+    "time_to_request_ms": 243,
+    "first_content_frame_ms": 855,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

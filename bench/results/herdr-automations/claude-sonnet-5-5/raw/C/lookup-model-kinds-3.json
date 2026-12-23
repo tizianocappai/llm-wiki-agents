@@ -1,0 +1,147 @@
+{
+  "id": "lookup-model-kinds",
+  "kind": "lookup",
+  "cond": "C",
+  "rep": 3,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 2183,
+    "output_tokens": 640,
+    "cache_read_tokens": 0,
+    "cost_usd": 0.010170499999999999,
+    "turns": 1,
+    "duration_ms": 5419,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    false,
+    false,
+    false,
+    true,
+    false
+  ],
+  "score": 0.2,
+  "answer": "I can't see any repository from here, so I can't point you to a file and line in your codebase. Your question also reads like it's about a specific project, and I don't want to guess at its internals.\n\nIf you mean **Claude Code subagents**, this is what I know:\n\n- **Where `model` is set:** in the YAML frontmatter of a subagent's markdown file, in `.claude/agents/` (project) or `~/.claude/agents/` (user). The Task/Agent tool call can also take a model override.\n- **Accepted values:** the aliases `sonnet`, `opus`, and `haiku`, a full model ID, or `inherit` to use the main conversation's model. If it's omitted, the subagent typically defaults to inheriting or to a configured default subagent model.\n- **Where it's documented:** the subagents page of the Claude Code docs. The authoritative list of valid values lives in the Claude Code source, which isn't public, so I can't cite a file for it.\n\nIf you mean a different codebase, such as your own agent framework or an SDK, tell me which one. If you paste the relevant code, or run something like `grep -rn \"model\" <agents dir>` and share the output, I can help find where the list of agent kinds is defined.",
+  "output": {
+    "duration_api_ms": 6020,
+    "stop_reason": "end_turn",
+    "session_id": "af97f3b4-2dc5-49c0-b76c-96e2a1bb4221",
+    "total_cost_usd": 0.010170499999999999,
+    "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 961,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 619,
+      "output_tokens_details": {
+        "thinking_tokens": 228
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 961,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 619,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 961,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 961
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1220,
+        "outputTokens": 21,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.0001325,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 2,
+        "outputTokens": 619,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 961,
+        "webSearchRequests": 0,
+        "costUSD": 0.010037999999999998,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 228,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 961,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 1,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "I can't see any repository from here, so I can't point you to a file and line in your codebase. Your question also reads like it's about a specific project, and I don't want to guess at its internals.\n\nIf you mean **Claude Code subagents**, this is what I know:\n\n- **Where `model` is set:** in the YAML frontmatter of a subagent's markdown file, in `.claude/agents/` (project) or `~/.claude/agents/` (user). The Task/Agent tool call can also take a model override.\n- **Accepted values:** the aliases `sonnet`, `opus`, and `haiku`, a full model ID, or `inherit` to use the main conversation's model. If it's omitted, the subagent typically defaults to inheriting or to a configured default subagent model.\n- **Where it's documented:** the subagents page of the Claude Code docs. The authoritative list of valid values lives in the Claude Code source, which isn't public, so I can't cite a file for it.\n\nIf you mean a different codebase, such as your own agent framework or an SDK, tell me which one. If you paste the relevant code, or run something like `grep -rn \"model\" <agents dir>` and share the output, I can help find where the list of agent kinds is defined.",
+    "ttft_ms": 2260,
+    "type": "result",
+    "duration_ms": 5419,
+    "uuid": "e5296664-a689-4b3a-84f0-c11c5ee8b455",
+    "ttft_stream_ms": 756,
+    "time_to_request_ms": 213,
+    "first_content_frame_ms": 756,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

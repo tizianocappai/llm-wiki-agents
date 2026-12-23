@@ -1,0 +1,146 @@
+{
+  "id": "session-no-global-cap",
+  "kind": "decision",
+  "cond": "C",
+  "rep": 3,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 2178,
+    "output_tokens": 697,
+    "cache_read_tokens": 0,
+    "cost_usd": 0.0107283,
+    "turns": 1,
+    "duration_ms": 6736,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    false,
+    false,
+    false,
+    false
+  ],
+  "score": 0.0,
+  "answer": "I can't tell which product you mean, and I can't see any code or docs here, so I can't give the actual reason for that tool. Here are the usual reasons a platform lacks a global concurrency cap on automations:\n\n1. **It's treated as a scaling concern, not a user setting.** Many platforms (Zapier, Power Automate, GitHub Actions, and others) manage concurrency through plan limits, quotas, or infrastructure autoscaling rather than a user-facing knob.\n\n2. **Caps are often per-automation rather than global.** Some tools offer \"max concurrent runs\" or \"run one at a time\" on a single workflow or queue (Power Automate's concurrency control, GitHub Actions' `concurrency:` groups, Jenkins' \"disable concurrent builds\"). A global cap is harder to reason about because it can starve unrelated automations.\n\n3. **Global caps cause surprising behavior.** Once you limit total concurrency, you need decisions about queueing, priority, fairness, timeouts, and what happens to triggers that fire while the cap is full. Dropping events or delaying them can break workflows, so vendors sometimes avoid the feature.\n\n4. **Event-driven triggers are hard to throttle.** If automations fire from webhooks or events, a cap means buffering or rejecting them, which requires durable queues and retry semantics.\n\n5. **It simply hasn't been prioritized.** Sometimes there's no deeper reason: the feature wasn't requested often enough or wasn't on the roadmap.\n\nIf you tell me which tool you're using (Home Assistant, Power Automate, Jira, GitHub Actions, Claude Code hooks, something internal), I can be more specific. I can also suggest workarounds such as per-automation concurrency modes, queues, semaphores or locks, rate limiting at the trigger, or a worker pool with a fixed size.",
+  "output": {
+    "duration_api_ms": 7113,
+    "stop_reason": "end_turn",
+    "session_id": "8c366327-6554-440c-9d01-ccbe16b8f6b6",
+    "total_cost_usd": 0.0107283,
+    "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 958,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 676,
+      "output_tokens_details": {
+        "thinking_tokens": 64
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 958,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 676,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 958,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 958
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1218,
+        "outputTokens": 21,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.0001323,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 2,
+        "outputTokens": 676,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 958,
+        "webSearchRequests": 0,
+        "costUSD": 0.010596,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 64,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 958,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 1,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "I can't tell which product you mean, and I can't see any code or docs here, so I can't give the actual reason for that tool. Here are the usual reasons a platform lacks a global concurrency cap on automations:\n\n1. **It's treated as a scaling concern, not a user setting.** Many platforms (Zapier, Power Automate, GitHub Actions, and others) manage concurrency through plan limits, quotas, or infrastructure autoscaling rather than a user-facing knob.\n\n2. **Caps are often per-automation rather than global.** Some tools offer \"max concurrent runs\" or \"run one at a time\" on a single workflow or queue (Power Automate's concurrency control, GitHub Actions' `concurrency:` groups, Jenkins' \"disable concurrent builds\"). A global cap is harder to reason about because it can starve unrelated automations.\n\n3. **Global caps cause surprising behavior.** Once you limit total concurrency, you need decisions about queueing, priority, fairness, timeouts, and what happens to triggers that fire while the cap is full. Dropping events or delaying them can break workflows, so vendors sometimes avoid the feature.\n\n4. **Event-driven triggers are hard to throttle.** If automations fire from webhooks or events, a cap means buffering or rejecting them, which requires durable queues and retry semantics.\n\n5. **It simply hasn't been prioritized.** Sometimes there's no deeper reason: the feature wasn't requested often enough or wasn't on the roadmap.\n\nIf you tell me which tool you're using (Home Assistant, Power Automate, Jira, GitHub Actions, Claude Code hooks, something internal), I can be more specific. I can also suggest workarounds such as per-automation concurrency modes, queues, semaphores or locks, rate limiting at the trigger, or a worker pool with a fixed size.",
+    "ttft_ms": 1927,
+    "type": "result",
+    "duration_ms": 6736,
+    "uuid": "831014d8-2ab9-4df2-aa82-9c0ea4f44c8b",
+    "ttft_stream_ms": 1368,
+    "time_to_request_ms": 242,
+    "first_content_frame_ms": 1368,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

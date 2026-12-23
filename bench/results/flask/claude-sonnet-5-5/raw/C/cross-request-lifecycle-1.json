@@ -1,0 +1,148 @@
+{
+  "id": "cross-request-lifecycle",
+  "kind": "cross-cutting",
+  "cond": "C",
+  "rep": 1,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "22d924701a6ae2e4cd01e9a15bbaf3946094af65",
+  "metrics": {
+    "input_tokens": 2213,
+    "output_tokens": 2011,
+    "cache_read_tokens": 0,
+    "cost_usd": 0.023947600000000003,
+    "turns": 1,
+    "duration_ms": 14861,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "score": 1.0,
+  "answer": "Here is the flow in Flask (roughly 2.x/3.x), in order:\n\n1. **`Flask.__call__(environ, start_response)`**: the WSGI entry point. It simply returns `self.wsgi_app(environ, start_response)`. This indirection lets middleware wrap `wsgi_app` without replacing the app object.\n\n2. **`Flask.wsgi_app(environ, start_response)`**: the real orchestrator. It does the following:\n   - **`self.request_context(environ)`** creates a `RequestContext`. Its constructor builds the `Request` object via `app.request_class(environ)` and creates a `url_adapter` through `app.create_url_adapter(request)`.\n   - **`ctx.push()`**: pushes the request context (and an app context if none exists for this app). This is what makes `request`, `g`, `current_app`, and `session` available. During the push:\n     - The app context is pushed (`app.app_context().push()`), which fires `appcontext_pushed`.\n     - The session is opened: `session_interface.open_session(app, request)` (default `SecureCookieSessionInterface`), falling back to `make_null_session` if that returns `None`.\n     - **`ctx.match_request()`** runs URL matching (`url_adapter.match(return_rule=True)`) and stores `request.url_rule` and `request.view_args`, or stores a routing exception (e.g. `NotFound`) on `request.routing_exception` to be raised later.\n\n3. **`Flask.full_dispatch_request()`**: called inside a `try` block. It does the following:\n   - Sets `_got_first_request` and, on the first call, nothing else special in recent versions.\n   - Sends the **`request_started`** signal.\n   - **`preprocess_request()`**: runs `url_value_preprocessors`, then `before_request_funcs` (blueprint-specific and app-wide, with app-wide first). If any `before_request` function returns a non-`None` value, that value becomes the response and the view is skipped.\n   - **`dispatch_request()`**: if there's a routing exception, it's raised here via `raise_routing_exception`. It also handles automatic `OPTIONS`. Otherwise it looks up the view in `view_functions[rule.endpoint]` and calls it with `view_args` through `ensure_sync`. The return value is the \"raw\" result of the view.\n\n4. **Error handling during dispatch**: if an exception is raised anywhere in step 3, **`handle_user_exception(e)`** takes over:\n   - `HTTPException` goes to `handle_http_exception`.\n   - Other exceptions look up a registered handler through `_find_error_handler`.\n   - If no handler is found, the exception is re-raised and ends up in **`handle_exception(e)`** (in `wsgi_app`), which sends `got_request_exception`, logs it, and returns a 500 response (or re-raises when `PROPAGATE_EXCEPTIONS`/debug/testing applies).\n\n5. **`finalize_request(rv)`**: called with the view's return value (or the error handler's). It does the following:\n   - **`make_response(rv)`** converts the return value into a `Response`. It handles `str`/`bytes`, `dict`/`list` (through `app.json.response`), tuples `(body, status, headers)`, an existing `Response`, or a WSGI callable. Anything else raises `TypeError`.\n   - **`process_response(response)`** runs `after_request_funcs` (blueprint ones first, then app-wide, in reverse registration order), and then saves the session via `session_interface.save_session(...)`.\n   - Sends the **`request_finished`** signal.\n\n6. **Back in `wsgi_app`: `response(environ, start_response)`**: the `Response` object is itself a WSGI callable (Werkzeug's `BaseResponse.__call__`). It does the following:\n   - Calls `get_wsgi_response(environ)`, which uses `get_wsgi_headers` (fixes `Location`, `Content-Length`, and so on) and `get_app_iter` (empty for `HEAD`/204/304 and similar).\n   - Calls `start_response(status, headers)`.\n   - Returns the iterable body to the WSGI server.\n\n7. **`finally` block in `wsgi_app`: `ctx.pop(error)`**: cleanup, which includes:\n   - **`do_teardown_request(exc)`**: runs `teardown_request_funcs` and sends `request_tearing_down`.\n   - Closes the request (`request.close()`, which cleans up uploaded files).\n   - Pops the app context, which calls **`do_teardown_appcontext(exc)`** and sends `appcontext_tearing_down` and `appcontext_popped`.\n\n**Condensed call chain:**\n\n```\nFlask.__call__\n \u2514\u2500 wsgi_app\n     \u251c\u2500 request_context() \u2192 RequestContext(app, environ)\n     \u251c\u2500 ctx.push()  \u2192 app_context push, open_session, match_request\n     \u251c\u2500 full_dispatch_request()\n     \u2502    \u251c\u2500 request_started signal\n     \u2502    \u251c\u2500 preprocess_request()\n     \u2502    \u251c\u2500 dispatch_request()  \u2192 your view\n     \u2502    \u251c\u2500 (on error) handle_user_exception()\n     \u2502    \u2514\u2500 finalize_request()\n     \u2502         \u251c\u2500 make_response()\n     \u2502         \u251c\u2500 process_response()  \u2192 after_request, save_session\n     \u2502         \u2514\u2500 request_finished signal\n     \u251c\u2500 (on unhandled error) handle_exception()\n     \u251c\u2500 response(environ, start_response)\n     \u2514\u2500 ctx.pop()  \u2192 do_teardown_request, do_teardown_appcontext\n```\n\nA few caveats:\n- Exact internals shift between versions. For example, newer releases (2.2+/3.x) use `contextvars` and slightly reorganize the context push logic, and `ensure_sync` supports async views.\n- Teardown runs after the response is built but before the WSGI server has necessarily finished iterating the body. For streamed responses, use `stream_with_context` if the generator needs `request`.",
+  "output": {
+    "duration_api_ms": 15368,
+    "stop_reason": "end_turn",
+    "session_id": "18cc172c-7a3c-46ab-b1a5-0aed5a3c4082",
+    "total_cost_usd": 0.023947600000000003,
+    "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 975,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 1991,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 975,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 1991,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 975,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 975
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1236,
+        "outputTokens": 20,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.0001336,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 2,
+        "outputTokens": 1991,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 975,
+        "webSearchRequests": 0,
+        "costUSD": 0.023814000000000002,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 975,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 1,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "Here is the flow in Flask (roughly 2.x/3.x), in order:\n\n1. **`Flask.__call__(environ, start_response)`**: the WSGI entry point. It simply returns `self.wsgi_app(environ, start_response)`. This indirection lets middleware wrap `wsgi_app` without replacing the app object.\n\n2. **`Flask.wsgi_app(environ, start_response)`**: the real orchestrator. It does the following:\n   - **`self.request_context(environ)`** creates a `RequestContext`. Its constructor builds the `Request` object via `app.request_class(environ)` and creates a `url_adapter` through `app.create_url_adapter(request)`.\n   - **`ctx.push()`**: pushes the request context (and an app context if none exists for this app). This is what makes `request`, `g`, `current_app`, and `session` available. During the push:\n     - The app context is pushed (`app.app_context().push()`), which fires `appcontext_pushed`.\n     - The session is opened: `session_interface.open_session(app, request)` (default `SecureCookieSessionInterface`), falling back to `make_null_session` if that returns `None`.\n     - **`ctx.match_request()`** runs URL matching (`url_adapter.match(return_rule=True)`) and stores `request.url_rule` and `request.view_args`, or stores a routing exception (e.g. `NotFound`) on `request.routing_exception` to be raised later.\n\n3. **`Flask.full_dispatch_request()`**: called inside a `try` block. It does the following:\n   - Sets `_got_first_request` and, on the first call, nothing else special in recent versions.\n   - Sends the **`request_started`** signal.\n   - **`preprocess_request()`**: runs `url_value_preprocessors`, then `before_request_funcs` (blueprint-specific and app-wide, with app-wide first). If any `before_request` function returns a non-`None` value, that value becomes the response and the view is skipped.\n   - **`dispatch_request()`**: if there's a routing exception, it's raised here via `raise_routing_exception`. It also handles automatic `OPTIONS`. Otherwise it looks up the view in `view_functions[rule.endpoint]` and calls it with `view_args` through `ensure_sync`. The return value is the \"raw\" result of the view.\n\n4. **Error handling during dispatch**: if an exception is raised anywhere in step 3, **`handle_user_exception(e)`** takes over:\n   - `HTTPException` goes to `handle_http_exception`.\n   - Other exceptions look up a registered handler through `_find_error_handler`.\n   - If no handler is found, the exception is re-raised and ends up in **`handle_exception(e)`** (in `wsgi_app`), which sends `got_request_exception`, logs it, and returns a 500 response (or re-raises when `PROPAGATE_EXCEPTIONS`/debug/testing applies).\n\n5. **`finalize_request(rv)`**: called with the view's return value (or the error handler's). It does the following:\n   - **`make_response(rv)`** converts the return value into a `Response`. It handles `str`/`bytes`, `dict`/`list` (through `app.json.response`), tuples `(body, status, headers)`, an existing `Response`, or a WSGI callable. Anything else raises `TypeError`.\n   - **`process_response(response)`** runs `after_request_funcs` (blueprint ones first, then app-wide, in reverse registration order), and then saves the session via `session_interface.save_session(...)`.\n   - Sends the **`request_finished`** signal.\n\n6. **Back in `wsgi_app`: `response(environ, start_response)`**: the `Response` object is itself a WSGI callable (Werkzeug's `BaseResponse.__call__`). It does the following:\n   - Calls `get_wsgi_response(environ)`, which uses `get_wsgi_headers` (fixes `Location`, `Content-Length`, and so on) and `get_app_iter` (empty for `HEAD`/204/304 and similar).\n   - Calls `start_response(status, headers)`.\n   - Returns the iterable body to the WSGI server.\n\n7. **`finally` block in `wsgi_app`: `ctx.pop(error)`**: cleanup, which includes:\n   - **`do_teardown_request(exc)`**: runs `teardown_request_funcs` and sends `request_tearing_down`.\n   - Closes the request (`request.close()`, which cleans up uploaded files).\n   - Pops the app context, which calls **`do_teardown_appcontext(exc)`** and sends `appcontext_tearing_down` and `appcontext_popped`.\n\n**Condensed call chain:**\n\n```\nFlask.__call__\n \u2514\u2500 wsgi_app\n     \u251c\u2500 request_context() \u2192 RequestContext(app, environ)\n     \u251c\u2500 ctx.push()  \u2192 app_context push, open_session, match_request\n     \u251c\u2500 full_dispatch_request()\n     \u2502    \u251c\u2500 request_started signal\n     \u2502    \u251c\u2500 preprocess_request()\n     \u2502    \u251c\u2500 dispatch_request()  \u2192 your view\n     \u2502    \u251c\u2500 (on error) handle_user_exception()\n     \u2502    \u2514\u2500 finalize_request()\n     \u2502         \u251c\u2500 make_response()\n     \u2502         \u251c\u2500 process_response()  \u2192 after_request, save_session\n     \u2502         \u2514\u2500 request_finished signal\n     \u251c\u2500 (on unhandled error) handle_exception()\n     \u251c\u2500 response(environ, start_response)\n     \u2514\u2500 ctx.pop()  \u2192 do_teardown_request, do_teardown_appcontext\n```\n\nA few caveats:\n- Exact internals shift between versions. For example, newer releases (2.2+/3.x) use `contextvars` and slightly reorganize the context push logic, and `ensure_sync` supports async views.\n- Teardown runs after the response is built but before the WSGI server has necessarily finished iterating the body. For streamed responses, use `stream_with_context` if the generator needs `request`.",
+    "ttft_ms": 14842,
+    "type": "result",
+    "duration_ms": 14861,
+    "uuid": "b3e9a163-0087-4a20-8cc6-11beeea93a0c",
+    "ttft_stream_ms": 995,
+    "time_to_request_ms": 227,
+    "first_content_frame_ms": 996,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

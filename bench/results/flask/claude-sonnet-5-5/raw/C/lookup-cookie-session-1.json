@@ -1,0 +1,145 @@
+{
+  "id": "lookup-cookie-session",
+  "kind": "lookup",
+  "cond": "C",
+  "rep": 1,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "22d924701a6ae2e4cd01e9a15bbaf3946094af65",
+  "metrics": {
+    "input_tokens": 2203,
+    "output_tokens": 500,
+    "cache_read_tokens": 0,
+    "cost_usd": 0.0088361,
+    "turns": 1,
+    "duration_ms": 4050,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    true,
+    true
+  ],
+  "score": 1.0,
+  "answer": "Flask's default cookie-based session is implemented by **`SecureCookieSessionInterface`** (in `flask.sessions`). It's the default value of `Flask.session_interface`. It creates and manages sessions of type **`SecureCookieSession`**, a dict-like object that tracks modifications.\n\n**Serializer / signing:** The interface uses **`itsdangerous.URLSafeTimedSerializer`** to sign the cookie. Details:\n\n- The serializer is built in `get_signing_serializer()`, using the app's `SECRET_KEY`, with a salt of `\"cookie-session\"` (`SecureCookieSessionInterface.salt`).\n- The signing uses HMAC with SHA-1 by default (`digest_method = hashlib.sha1`, `key_derivation = \"hmac\"`).\n- The payload is serialized with Flask's **`TaggedJSONSerializer`** (`flask.json.tag`), which extends JSON to handle types like `tuple`, `bytes`, `UUID`, `datetime`, and `Markup`.\n- `URLSafeTimedSerializer` then base64-encodes (and optionally zlib-compresses) the data and adds a timestamp, so the cookie can be checked for tampering and expiry (via `PERMANENT_SESSION_LIFETIME`).\n\nNote that the cookie is **signed, not encrypted**: clients can read its contents but cannot modify them without invalidating the signature.",
+  "output": {
+    "duration_api_ms": 4415,
+    "stop_reason": "end_turn",
+    "session_id": "1689a369-9c3e-4923-b7a0-3cefe9ce2287",
+    "total_cost_usd": 0.0088361,
+    "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 970,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 482,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 970,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 482,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 970,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 970
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1231,
+        "outputTokens": 18,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.0001321,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 2,
+        "outputTokens": 482,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 970,
+        "webSearchRequests": 0,
+        "costUSD": 0.008704,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 970,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 1,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "Flask's default cookie-based session is implemented by **`SecureCookieSessionInterface`** (in `flask.sessions`). It's the default value of `Flask.session_interface`. It creates and manages sessions of type **`SecureCookieSession`**, a dict-like object that tracks modifications.\n\n**Serializer / signing:** The interface uses **`itsdangerous.URLSafeTimedSerializer`** to sign the cookie. Details:\n\n- The serializer is built in `get_signing_serializer()`, using the app's `SECRET_KEY`, with a salt of `\"cookie-session\"` (`SecureCookieSessionInterface.salt`).\n- The signing uses HMAC with SHA-1 by default (`digest_method = hashlib.sha1`, `key_derivation = \"hmac\"`).\n- The payload is serialized with Flask's **`TaggedJSONSerializer`** (`flask.json.tag`), which extends JSON to handle types like `tuple`, `bytes`, `UUID`, `datetime`, and `Markup`.\n- `URLSafeTimedSerializer` then base64-encodes (and optionally zlib-compresses) the data and adds a timestamp, so the cookie can be checked for tampering and expiry (via `PERMANENT_SESSION_LIFETIME`).\n\nNote that the cookie is **signed, not encrypted**: clients can read its contents but cannot modify them without invalidating the signature.",
+    "ttft_ms": 4038,
+    "type": "result",
+    "duration_ms": 4050,
+    "uuid": "f3f1f444-77b9-4c13-8729-55f0843bfe51",
+    "ttft_stream_ms": 970,
+    "time_to_request_ms": 209,
+    "first_content_frame_ms": 970,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

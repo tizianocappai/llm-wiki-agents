@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Token benchmark: the same questions about a pinned public repo, asked to
-Claude Code with `wiki query` (condition B) and without a wiki (condition A).
+Claude Code with `wiki query` (condition B), without a wiki (condition A), and
+with no tools and no repo at all (condition C, what the model knows by itself).
 
     python3 bench/run.py build-wiki      # setup + bootstrap (+ ingest) on the fixture, once
-    python3 bench/run.py run --reps 3    # ask every question in A and B
+    python3 bench/run.py run --reps 3    # ask every question in A, B and C
     python3 bench/run.py report          # write bench/results/<fixture>/<model>/RESULTS.md
 
 Each fixture lives in bench/fixtures/<name>/: fixture.json, questions.json and
@@ -21,6 +22,7 @@ import shutil
 import statistics
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 BENCH = Path(__file__).resolve().parent
@@ -45,6 +47,11 @@ READ_ONLY_BASH = [
 # Same tools in both conditions. Condition B needs Edit/Write to append to log.md.
 QUERY_ALLOWED = ["Read", "Glob", "Grep", "Edit", "Write"] + READ_ONLY_BASH
 BUILD_ALLOWED = QUERY_ALLOWED + ["Bash(mkdir:*)", "Bash(touch:*)"]
+
+# Condition C replaces Claude Code's system prompt, which describes tools that C
+# does not have: without this the model writes tool calls as plain text.
+PLAIN_SYSTEM = ("You are a helpful assistant. You have no tools and no access to any "
+                "files or repository. Answer the question from what you know.")
 
 INGEST = """wiki ingest knowledge/raw/
 
@@ -138,7 +145,8 @@ class Fixture:
 
 
 def claude(prompt: str, cwd: Path, model: str, allowed: list[str],
-           budget: float | None) -> dict:
+           budget: float | None, tools: str = "Read,Glob,Grep,Edit,Write,Bash",
+           system: str | None = None) -> dict:
     """Run one headless session, isolated from the user's own settings,
     CLAUDE.md, memory, MCP servers and skills. Returns the CLI's JSON."""
     cmd = [
@@ -146,9 +154,12 @@ def claude(prompt: str, cwd: Path, model: str, allowed: list[str],
         "--no-session-persistence", "--setting-sources", "project",
         "--strict-mcp-config", "--disable-slash-commands",
         "--permission-mode", "acceptEdits",
-        "--tools", "Read,Glob,Grep,Edit,Write,Bash",
-        "--allowedTools", *allowed,
+        "--tools", tools,
     ]
+    if allowed:
+        cmd += ["--allowedTools", *allowed]
+    if system:
+        cmd += ["--system-prompt", system]
     if budget:
         cmd += ["--max-budget-usd", str(budget)]
     proc = subprocess.run(cmd, input=prompt, cwd=cwd, text=True,
@@ -256,10 +267,18 @@ def cmd_run(args) -> None:
                 if path.exists() and not args.force:
                     continue
                 dest = WORK / "runs" / f.name / cond / f"{q['id']}-{rep}"
-                f.fresh_copy(dest, with_wiki=(cond == "B"))
-                prompt = q["question"] if cond == "A" else f"wiki query {q['question']}"
+                prompt = f"wiki query {q['question']}" if cond == "B" else q["question"]
+                if cond == "C":
+                    # Baseline: no tools, in an empty temporary folder outside any git
+                    # repository, so neither the folder name, git status nor the auto
+                    # memory of this repo reaches the session.
+                    dest = Path(tempfile.mkdtemp(prefix="bench-"))
+                    tools, allowed, system = "", [], PLAIN_SYSTEM
+                else:
+                    f.fresh_copy(dest, with_wiki=(cond == "B"))
+                    tools, allowed, system = "Read,Glob,Grep,Edit,Write,Bash", QUERY_ALLOWED, None
                 print(f"[rep {rep}] {cond} {q['id']}…", end=" ", flush=True)
-                out = claude(prompt, dest, args.model, QUERY_ALLOWED, args.budget)
+                out = claude(prompt, dest, args.model, allowed, args.budget, tools, system)
                 m = metrics(out)
                 hits = score(out.get("result") or "", q["facts"])
                 rec = {"id": q["id"], "kind": q["kind"], "cond": cond, "rep": rep,
@@ -297,18 +316,25 @@ def cmd_report(args) -> None:
                 and (kind is None or r["kind"] == kind)
                 and (qid is None or r["id"] == qid)]
 
-    def row(label, a, b):
-        ai, bi = med([r["metrics"]["input_tokens"] for r in a]), med([r["metrics"]["input_tokens"] for r in b])
-        ac, bc = med([r["metrics"]["cost_usd"] for r in a]), med([r["metrics"]["cost_usd"] for r in b])
-        at, bt = med([r["metrics"]["turns"] for r in a]), med([r["metrics"]["turns"] for r in b])
-        asc, bsc = med([r["score"] for r in a]), med([r["score"] for r in b])
-        ratio = f"{ai / bi:.1f}×" if bi else "–"
-        return (f"| {label} | {ai:,.0f} | {bi:,.0f} | {ratio} | ${ac:.3f} | ${bc:.3f} "
-                f"| {at:g} | {bt:g} | {asc:.0%} | {bsc:.0%} |")
+    conds = [c for c in "ABC" if pick(c)]
 
-    head = ("| | Input tokens A | Input tokens B | A ÷ B | Cost A | Cost B "
-            "| Turns A | Turns B | Facts A | Facts B |\n"
-            "|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|")
+    def row(label, kind=None, qid=None):
+        runs = {c: pick(c, kind=kind, qid=qid) for c in conds}
+        m = lambda c, k: med([r["metrics"][k] for r in runs[c]])
+        cells = [f"{m(c, 'input_tokens'):,.0f}" for c in conds]
+        if "A" in conds and "B" in conds:
+            cells.append(f"{m('A', 'input_tokens') / m('B', 'input_tokens'):.1f}×"
+                         if m("B", "input_tokens") else "–")
+        cells += [f"${m(c, 'cost_usd'):.3f}" for c in conds]
+        cells += [f"{m(c, 'turns'):g}" for c in conds]
+        cells += [f"{med([r['score'] for r in runs[c]]):.0%}" for c in conds]
+        return f"| {label} | " + " | ".join(cells) + " |"
+
+    cols = ([f"Input tokens {c}" for c in conds]
+            + (["A ÷ B"] if "A" in conds and "B" in conds else [])
+            + [f"Cost {c}" for c in conds] + [f"Turns {c}" for c in conds]
+            + [f"Facts {c}" for c in conds])
+    head = "| | " + " | ".join(cols) + " |\n|---|" + "--:|" * len(cols)
     kinds = ["lookup", "cross-cutting", "decision"]
     lines = [
         f"# Benchmark results — {fx['name']} · {args.model}",
@@ -321,6 +347,7 @@ def cmd_report(args) -> None:
         f"- Runs: {len(recs)} (repetitions per question and condition: "
         f"{max(r['rep'] for r in recs)})",
         "- A = plain question, no wiki. B = `wiki query <question>` with the wiki snapshot.",
+        "  C = plain question with no tools and no repository: what the model knows by itself.",
         "- Every figure is the median over runs. Input tokens include cache reads and writes.",
         "  Facts = share of the expected facts the answer contains.",
         "",
@@ -328,11 +355,10 @@ def cmd_report(args) -> None:
         "",
         head,
     ]
-    lines += [row(k, pick("A", kind=k), pick("B", kind=k)) for k in kinds
-              if pick("A", kind=k) or pick("B", kind=k)]
-    lines += [row("**all**", pick("A"), pick("B")), "", "## By question", "", head]
-    lines += [row(f"`{q['id']}`", pick("A", qid=q["id"]), pick("B", qid=q["id"]))
-              for q in qs if pick("A", qid=q["id"]) or pick("B", qid=q["id"])]
+    lines += [row(k, kind=k) for k in kinds if any(pick(c, kind=k) for c in conds)]
+    lines += [row("**all**"), "", "## By question", "", head]
+    lines += [row(f"`{q['id']}`", qid=q["id"]) for q in qs
+              if any(pick(c, qid=q["id"]) for c in conds)]
 
     build = [load_json(p) for p in sorted(f.build_dir(args.model).glob("*.json"))]
     if build:
@@ -371,10 +397,10 @@ def main() -> None:
                    help="max USD per Claude session (--max-budget-usd)")
     sub = p.add_subparsers(dest="cmd", required=True)
     sub.add_parser("build-wiki", help="run setup, bootstrap and ingest on the fixture")
-    r = sub.add_parser("run", help="ask the questions in conditions A and B")
+    r = sub.add_parser("run", help="ask the questions in conditions A, B and C")
     r.add_argument("--reps", type=int, default=3)
     r.add_argument("--only", help="comma-separated question ids")
-    r.add_argument("--conds", default="A,B")
+    r.add_argument("--conds", default="A,B,C")
     r.add_argument("--force", action="store_true", help="rerun existing results")
     sub.add_parser("report", help="write RESULTS.md from the saved runs")
     args = p.parse_args()

@@ -1,0 +1,146 @@
+{
+  "id": "why-dropped-not-queued",
+  "kind": "decision",
+  "cond": "C",
+  "rep": 2,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 2221,
+    "output_tokens": 750,
+    "cache_read_tokens": 0,
+    "cost_usd": 0.0113294,
+    "turns": 1,
+    "duration_ms": 7102,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    true,
+    true,
+    false
+  ],
+  "score": 0.75,
+  "answer": "I don't know which product's automations you mean, so I can't quote its exact documented behavior. Most schedulers handle this case the same way, though.\n\n**What usually happens:** the new occurrence is skipped. It isn't queued, run in parallel, or allowed to cancel the run in progress. The next occurrence then fires on its normal schedule. Cron-style systems often call this an \"overlap policy\" or \"concurrency policy\" (for example, Kubernetes CronJob's `Forbid` and Temporal's `Skip`).\n\n**Why it's designed that way:**\n\n- **Avoiding conflicting work.** Two runs of the same automation can touch the same files, branches, PRs, or external state. Parallel runs risk races, duplicate output, and merge conflicts.\n- **Preventing backlog pile-up.** If runs take longer than the interval, queuing would grow without bound. The system would fall further behind and eventually fire a burst of stale runs.\n- **Cost and resource control.** For agent-based automations, each run consumes model usage and compute, so overlapping runs can multiply spend unexpectedly.\n- **Predictability.** A skipped tick is easy to reason about: at most one run is active, and the next run starts from the latest state rather than a stale trigger.\n- **Staleness.** A queued run would often do work based on a trigger that no longer matters by the time it starts.\n\n**What to do if you need different behavior:** lengthen the schedule interval, make runs shorter or incremental, or use a platform that offers explicit options such as queue, replace, or allow-concurrent.\n\nIf you tell me which tool you're asking about (Claude Code scheduled tasks, Codex automations, GitHub Actions, and so on), I can say what I know about its specific behavior. For exact guarantees, check its docs.",
+  "output": {
+    "duration_api_ms": 7666,
+    "stop_reason": "end_turn",
+    "session_id": "507b0c88-c8b5-4ebd-9fe1-8ef5bb64fb20",
+    "total_cost_usd": 0.0113294,
+    "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 980,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 727,
+      "output_tokens_details": {
+        "thinking_tokens": 142
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 980,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 727,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 980,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 980
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1239,
+        "outputTokens": 23,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.0001354,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 2,
+        "outputTokens": 727,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 980,
+        "webSearchRequests": 0,
+        "costUSD": 0.011193999999999999,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 142,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 980,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 1,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "I don't know which product's automations you mean, so I can't quote its exact documented behavior. Most schedulers handle this case the same way, though.\n\n**What usually happens:** the new occurrence is skipped. It isn't queued, run in parallel, or allowed to cancel the run in progress. The next occurrence then fires on its normal schedule. Cron-style systems often call this an \"overlap policy\" or \"concurrency policy\" (for example, Kubernetes CronJob's `Forbid` and Temporal's `Skip`).\n\n**Why it's designed that way:**\n\n- **Avoiding conflicting work.** Two runs of the same automation can touch the same files, branches, PRs, or external state. Parallel runs risk races, duplicate output, and merge conflicts.\n- **Preventing backlog pile-up.** If runs take longer than the interval, queuing would grow without bound. The system would fall further behind and eventually fire a burst of stale runs.\n- **Cost and resource control.** For agent-based automations, each run consumes model usage and compute, so overlapping runs can multiply spend unexpectedly.\n- **Predictability.** A skipped tick is easy to reason about: at most one run is active, and the next run starts from the latest state rather than a stale trigger.\n- **Staleness.** A queued run would often do work based on a trigger that no longer matters by the time it starts.\n\n**What to do if you need different behavior:** lengthen the schedule interval, make runs shorter or incremental, or use a platform that offers explicit options such as queue, replace, or allow-concurrent.\n\nIf you tell me which tool you're asking about (Claude Code scheduled tasks, Codex automations, GitHub Actions, and so on), I can say what I know about its specific behavior. For exact guarantees, check its docs.",
+    "ttft_ms": 2122,
+    "type": "result",
+    "duration_ms": 7102,
+    "uuid": "9496ea0d-8903-48f0-b20b-9fb1332f034f",
+    "ttft_stream_ms": 1000,
+    "time_to_request_ms": 210,
+    "first_content_frame_ms": 1000,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

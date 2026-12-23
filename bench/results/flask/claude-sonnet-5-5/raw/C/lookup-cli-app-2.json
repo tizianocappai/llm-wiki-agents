@@ -1,0 +1,145 @@
+{
+  "id": "lookup-cli-app",
+  "kind": "lookup",
+  "cond": "C",
+  "rep": 2,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "22d924701a6ae2e4cd01e9a15bbaf3946094af65",
+  "metrics": {
+    "input_tokens": 2166,
+    "output_tokens": 984,
+    "cache_read_tokens": 0,
+    "cost_usd": 0.0135849,
+    "turns": 1,
+    "duration_ms": 7502,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    true,
+    true
+  ],
+  "score": 1.0,
+  "answer": "The `flask` CLI locates the app through `FlaskGroup` and `ScriptInfo` (in `flask/cli.py`), using this order of precedence:\n\n## 1. The `--app` / `-A` option (or `FLASK_APP` env var)\n\nThe `--app` option is checked first. If it isn't given, the `FLASK_APP` environment variable is used. The value can take several forms:\n\n- **A module name**: `--app hello` imports `hello` (or `hello/__init__.py`).\n- **A module with an explicit app or factory**: `--app hello:app2` uses the attribute `app2`. A factory can be called with arguments, e.g. `--app \"hello:create_app('dev')\"`.\n- **A file path**: `--app path/to/hello.py` is converted to a module name by finding the package root.\n- **A dotted path to a package**: `--app package.module`.\n\n## 2. Auto-discovery by name (when only a module is given)\n\nOnce the module is imported, Flask looks for an app in this order:\n\n1. A module attribute named **`app`** or **`application`** that is a `Flask` instance.\n2. If none is found, any module attribute that is a single `Flask` instance (if exactly one exists).\n3. A factory function named **`create_app`** or **`make_app`**, which is called with no arguments to get the app.\n\nIf it finds none, or finds multiple candidate instances, it raises a `NoAppException`.\n\n## 3. Default modules when nothing is specified\n\nIf neither `--app` nor `FLASK_APP` is set, Flask tries to import **`wsgi.py`**, then **`app.py`**, from the current working directory. It uses the first one it finds, then applies the discovery rules above.\n\n## Related details\n\n- **`.env` / `.flaskenv` files**: If `python-dotenv` is installed, `flask` loads `.env` and `.flaskenv` files from the current directory (or parents), so `FLASK_APP` can be set there. Use `--env-file` / `-e` to load a specific file.\n- **Import path**: The current working directory is part of the import path, so local modules are importable. Flask also adjusts `sys.path` when you give a file path.\n- **Error behavior**: Import errors inside your app are reported clearly. For commands like `flask --help`, failure to load the app is tolerated, so you only see app-specific commands when loading succeeds.\n- **Custom CLIs**: You can bypass this discovery by building your own `FlaskGroup(create_app=...)` and exposing it as an entry point.\n\n## Example\n\n```bash\n# Any of these work\nflask --app hello run\nflask --app hello:app run\nflask --app \"hello:create_app(debug=True)\" run\nFLASK_APP=hello flask run\n```\n\nIn short: `--app` \u2192 `FLASK_APP` \u2192 `wsgi.py` / `app.py` in the current directory, then within the module: `app`/`application` \u2192 a lone `Flask` instance \u2192 `create_app`/`make_app`.",
+  "output": {
+    "duration_api_ms": 7743,
+    "stop_reason": "end_turn",
+    "session_id": "21574731-cc26-4c35-aa0b-f60e20950a94",
+    "total_cost_usd": 0.0135849,
+    "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 950,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 965,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 950,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 965,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 950,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 950
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1214,
+        "outputTokens": 19,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.0001309,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 2,
+        "outputTokens": 965,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 950,
+        "webSearchRequests": 0,
+        "costUSD": 0.013454,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 950,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 1,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "The `flask` CLI locates the app through `FlaskGroup` and `ScriptInfo` (in `flask/cli.py`), using this order of precedence:\n\n## 1. The `--app` / `-A` option (or `FLASK_APP` env var)\n\nThe `--app` option is checked first. If it isn't given, the `FLASK_APP` environment variable is used. The value can take several forms:\n\n- **A module name**: `--app hello` imports `hello` (or `hello/__init__.py`).\n- **A module with an explicit app or factory**: `--app hello:app2` uses the attribute `app2`. A factory can be called with arguments, e.g. `--app \"hello:create_app('dev')\"`.\n- **A file path**: `--app path/to/hello.py` is converted to a module name by finding the package root.\n- **A dotted path to a package**: `--app package.module`.\n\n## 2. Auto-discovery by name (when only a module is given)\n\nOnce the module is imported, Flask looks for an app in this order:\n\n1. A module attribute named **`app`** or **`application`** that is a `Flask` instance.\n2. If none is found, any module attribute that is a single `Flask` instance (if exactly one exists).\n3. A factory function named **`create_app`** or **`make_app`**, which is called with no arguments to get the app.\n\nIf it finds none, or finds multiple candidate instances, it raises a `NoAppException`.\n\n## 3. Default modules when nothing is specified\n\nIf neither `--app` nor `FLASK_APP` is set, Flask tries to import **`wsgi.py`**, then **`app.py`**, from the current working directory. It uses the first one it finds, then applies the discovery rules above.\n\n## Related details\n\n- **`.env` / `.flaskenv` files**: If `python-dotenv` is installed, `flask` loads `.env` and `.flaskenv` files from the current directory (or parents), so `FLASK_APP` can be set there. Use `--env-file` / `-e` to load a specific file.\n- **Import path**: The current working directory is part of the import path, so local modules are importable. Flask also adjusts `sys.path` when you give a file path.\n- **Error behavior**: Import errors inside your app are reported clearly. For commands like `flask --help`, failure to load the app is tolerated, so you only see app-specific commands when loading succeeds.\n- **Custom CLIs**: You can bypass this discovery by building your own `FlaskGroup(create_app=...)` and exposing it as an entry point.\n\n## Example\n\n```bash\n# Any of these work\nflask --app hello run\nflask --app hello:app run\nflask --app \"hello:create_app(debug=True)\" run\nFLASK_APP=hello flask run\n```\n\nIn short: `--app` \u2192 `FLASK_APP` \u2192 `wsgi.py` / `app.py` in the current directory, then within the module: `app`/`application` \u2192 a lone `Flask` instance \u2192 `create_app`/`make_app`.",
+    "ttft_ms": 7490,
+    "type": "result",
+    "duration_ms": 7502,
+    "uuid": "1fd4abd4-7c91-42d2-b163-850b1174d8d3",
+    "ttft_stream_ms": 865,
+    "time_to_request_ms": 319,
+    "first_content_frame_ms": 865,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

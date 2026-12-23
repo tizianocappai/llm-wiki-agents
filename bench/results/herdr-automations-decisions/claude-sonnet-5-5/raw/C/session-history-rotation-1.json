@@ -1,0 +1,147 @@
+{
+  "id": "session-history-rotation",
+  "kind": "decision",
+  "cond": "C",
+  "rep": 1,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 2205,
+    "output_tokens": 421,
+    "cache_read_tokens": 0,
+    "cost_usd": 0.008006600000000001,
+    "turns": 1,
+    "duration_ms": 4050,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    false,
+    false,
+    true,
+    false,
+    false
+  ],
+  "score": 0.2,
+  "answer": "I don't have any record of that decision. This conversation starts fresh for me, and I have no tools here to look at files or past sessions, so I can't see earlier discussions about history.jsonl or what was decided and rejected.\n\nIf you paste in the relevant notes, commit message, or conversation excerpt, I can help summarize the decision and the alternatives that were ruled out.\n\nIf you'd like to think it through again, here are the usual options for an unbounded append-only log like this:\n\n- **Size-based rotation**: roll to history.jsonl.1, .2, etc. once a size threshold is hit, and delete the oldest.\n- **Time-based rotation**: one file per day/week/month, with old files pruned or archived.\n- **Truncate to last N entries**: periodically rewrite the file keeping only the most recent N lines.\n- **Compression/archiving**: gzip older segments rather than deleting them.\n- **Move to SQLite or another store**: better for querying and retention policies, at the cost of a heavier dependency and losing easy grep/tail.\n- **Do nothing / manual cleanup**: acceptable if growth is slow.\n\nTell me which of these you landed on, or share the context, and I can help write up the rationale or implement it.",
+  "output": {
+    "duration_api_ms": 4410,
+    "stop_reason": "end_turn",
+    "session_id": "1e9772db-9afe-4981-bb1a-0f6669aca325",
+    "total_cost_usd": 0.008006600000000001,
+    "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 972,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 398,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 972,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 398,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 972,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 972
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1231,
+        "outputTokens": 23,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.00013460000000000002,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 2,
+        "outputTokens": 398,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 972,
+        "webSearchRequests": 0,
+        "costUSD": 0.007872,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 972,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 1,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "I don't have any record of that decision. This conversation starts fresh for me, and I have no tools here to look at files or past sessions, so I can't see earlier discussions about history.jsonl or what was decided and rejected.\n\nIf you paste in the relevant notes, commit message, or conversation excerpt, I can help summarize the decision and the alternatives that were ruled out.\n\nIf you'd like to think it through again, here are the usual options for an unbounded append-only log like this:\n\n- **Size-based rotation**: roll to history.jsonl.1, .2, etc. once a size threshold is hit, and delete the oldest.\n- **Time-based rotation**: one file per day/week/month, with old files pruned or archived.\n- **Truncate to last N entries**: periodically rewrite the file keeping only the most recent N lines.\n- **Compression/archiving**: gzip older segments rather than deleting them.\n- **Move to SQLite or another store**: better for querying and retention policies, at the cost of a heavier dependency and losing easy grep/tail.\n- **Do nothing / manual cleanup**: acceptable if growth is slow.\n\nTell me which of these you landed on, or share the context, and I can help write up the rationale or implement it.",
+    "ttft_ms": 4023,
+    "type": "result",
+    "duration_ms": 4050,
+    "uuid": "6d2a4d0f-cdaa-4de9-a447-b591f1efa9d7",
+    "ttft_stream_ms": 806,
+    "time_to_request_ms": 314,
+    "first_content_frame_ms": 806,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

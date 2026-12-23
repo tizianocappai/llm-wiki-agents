@@ -1,0 +1,146 @@
+{
+  "id": "session-v1-criteria",
+  "kind": "decision",
+  "cond": "C",
+  "rep": 3,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 2165,
+    "output_tokens": 655,
+    "cache_read_tokens": 0,
+    "cost_usd": 0.0102836,
+    "turns": 1,
+    "duration_ms": 5651,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    false,
+    false,
+    false
+  ],
+  "score": 0.25,
+  "answer": "I don't have access to your project, so I can't tell you what's specific to your v1.0. I can't see your repo, issue tracker, or roadmap. Here's a general checklist you can adapt, and if you share details about the project, I can make it concrete.\n\n**Functionality**\n- Core features that define the v1.0 scope are complete and working end to end.\n- No known critical or high-severity bugs remain open.\n- Scope is frozen: anything not done is explicitly deferred to a later release.\n\n**API and compatibility**\n- Public APIs, CLI flags, config formats, and data schemas are stable, since v1.0 usually signals a semver commitment.\n- Deprecated or experimental surfaces are removed or clearly marked.\n- Migration or upgrade paths exist for existing users and data.\n\n**Quality**\n- Automated tests pass in CI, with meaningful coverage of critical paths.\n- Integration and end-to-end tests have been run on all supported platforms.\n- Performance and load meet agreed targets.\n- Security review done: dependency audit, secrets handling, auth, and input validation.\n\n**Documentation**\n- README, install and quickstart guides, and API reference are accurate.\n- Changelog and release notes are written, with breaking changes called out.\n- Known limitations are documented.\n\n**Release mechanics**\n- Version numbers are bumped and the release is tagged.\n- The build and packaging process is reproducible and tested (a dry run or release candidate).\n- Licensing and third-party attributions are correct.\n- Rollback plan and support or ownership for post-release issues are defined.\n\n**Operations (if it's a service)**\n- Monitoring, logging, and alerting are in place.\n- Backups and disaster recovery are tested.\n- Stakeholder sign-off is obtained.\n\nIf you tell me what the project is (library, service, app), who the users are, and what your current open issues or milestones look like, I can turn this into a go/no-go list specific to your situation.",
+  "output": {
+    "duration_api_ms": 6037,
+    "stop_reason": "end_turn",
+    "session_id": "769d78a7-6d8a-4def-a4b2-655ee8b95af9",
+    "total_cost_usd": 0.0102836,
+    "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 952,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 634,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 952,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 634,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 952,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 952
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1211,
+        "outputTokens": 21,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.00013160000000000003,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 2,
+        "outputTokens": 634,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 952,
+        "webSearchRequests": 0,
+        "costUSD": 0.010152,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 952,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 1,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "I don't have access to your project, so I can't tell you what's specific to your v1.0. I can't see your repo, issue tracker, or roadmap. Here's a general checklist you can adapt, and if you share details about the project, I can make it concrete.\n\n**Functionality**\n- Core features that define the v1.0 scope are complete and working end to end.\n- No known critical or high-severity bugs remain open.\n- Scope is frozen: anything not done is explicitly deferred to a later release.\n\n**API and compatibility**\n- Public APIs, CLI flags, config formats, and data schemas are stable, since v1.0 usually signals a semver commitment.\n- Deprecated or experimental surfaces are removed or clearly marked.\n- Migration or upgrade paths exist for existing users and data.\n\n**Quality**\n- Automated tests pass in CI, with meaningful coverage of critical paths.\n- Integration and end-to-end tests have been run on all supported platforms.\n- Performance and load meet agreed targets.\n- Security review done: dependency audit, secrets handling, auth, and input validation.\n\n**Documentation**\n- README, install and quickstart guides, and API reference are accurate.\n- Changelog and release notes are written, with breaking changes called out.\n- Known limitations are documented.\n\n**Release mechanics**\n- Version numbers are bumped and the release is tagged.\n- The build and packaging process is reproducible and tested (a dry run or release candidate).\n- Licensing and third-party attributions are correct.\n- Rollback plan and support or ownership for post-release issues are defined.\n\n**Operations (if it's a service)**\n- Monitoring, logging, and alerting are in place.\n- Backups and disaster recovery are tested.\n- Stakeholder sign-off is obtained.\n\nIf you tell me what the project is (library, service, app), who the users are, and what your current open issues or milestones look like, I can turn this into a go/no-go list specific to your situation.",
+    "ttft_ms": 5638,
+    "type": "result",
+    "duration_ms": 5651,
+    "uuid": "a1eea32a-e6f4-4a0f-8429-d7450fbc3bc7",
+    "ttft_stream_ms": 675,
+    "time_to_request_ms": 210,
+    "first_content_frame_ms": 675,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}
