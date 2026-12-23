@@ -1,0 +1,206 @@
+{
+  "id": "why-dropped-not-queued",
+  "kind": "decision",
+  "cond": "B",
+  "rep": 3,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 41378,
+    "output_tokens": 1474,
+    "cache_read_tokens": 31162,
+    "cost_usd": 0.0587082,
+    "turns": 6,
+    "duration_ms": 10246,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    true,
+    true,
+    true
+  ],
+  "score": 1.0,
+  "answer": "**The occurrence is dropped, not queued.** The daemon records it in history as `skipped`, and it never runs. This is [ADR 0006](knowledge/wiki/sources/adr-0006-occurrences-are-dropped-not-queued.md), accepted 2026-08-25.\n\n**How it works**\n- The in-flight set is per automation. A long nightly job blocks only its own next occurrence, so it never blocks other automations ([ADR 0006](knowledge/wiki/sources/adr-0006-occurrences-are-dropped-not-queued.md)).\n- Automations that come due in the same minute all start. Nothing is serialised across automations ([ADR 0006](knowledge/wiki/sources/adr-0006-occurrences-are-dropped-not-queued.md)).\n- `skipped` has a second cause: a `gate:` that exits 75. A run holds its in-flight slot while its gate runs ([run-lifecycle](knowledge/wiki/concepts/run-lifecycle.md)).\n- `list` and the wizard report overlaps while the cron can still be changed ([ADR 0006](knowledge/wiki/sources/adr-0006-occurrences-are-dropped-not-queued.md)).\n\n**Why it was designed this way**\n- A queue of unattended runs would create a backlog. After a sleep or a long run, the backlog would all start at once when the machine wakes.\n- Herdr honours the cron literally. A queue would silently disagree with what the schedule says.\n- Dropping is acceptable only because the `skipped` record keeps it visible ([ADR 0006](knowledge/wiki/sources/adr-0006-occurrences-are-dropped-not-queued.md)).\n\n**Consequences**\n- An automation slower than its period runs less often than its cron says ([ADR 0006](knowledge/wiki/sources/adr-0006-occurrences-are-dropped-not-queued.md)).\n- `runner.Busy()` is what the daemon checks before it re-execs on an upgrade ([daemon](knowledge/wiki/entities/daemon.md)).\n\n**Not in the wiki:** I didn't find the code path that makes the skip decision, or whether a `skipped` run raises a toast. [failure-notifications](knowledge/wiki/concepts/failure-notifications.md) covers which statuses toast. I haven't read it or the code.\n\nDo you want me to file this as a synthesis in `wiki/syntheses/`?",
+  "output": {
+    "duration_api_ms": 9948,
+    "stop_reason": "end_turn",
+    "session_id": "97d6388c-825c-4c2b-a286-a887c067fc55",
+    "total_cost_usd": 0.0587082,
+    "usage": {
+      "input_tokens": 6,
+      "cache_creation_input_tokens": 10210,
+      "cache_read_input_tokens": 31162,
+      "output_tokens": 1474,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 10210,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 815,
+          "cache_read_input_tokens": 14620,
+          "cache_creation_input_tokens": 2889,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 2889
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-sonnet-5-5": {
+        "inputTokens": 6,
+        "outputTokens": 1474,
+        "cacheReadInputTokens": 31162,
+        "cacheCreationInputTokens": 10210,
+        "webSearchRequests": 0,
+        "costUSD": 0.0587082,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 10210,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 6,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "**The occurrence is dropped, not queued.** The daemon records it in history as `skipped`, and it never runs. This is [ADR 0006](knowledge/wiki/sources/adr-0006-occurrences-are-dropped-not-queued.md), accepted 2026-08-25.\n\n**How it works**\n- The in-flight set is per automation. A long nightly job blocks only its own next occurrence, so it never blocks other automations ([ADR 0006](knowledge/wiki/sources/adr-0006-occurrences-are-dropped-not-queued.md)).\n- Automations that come due in the same minute all start. Nothing is serialised across automations ([ADR 0006](knowledge/wiki/sources/adr-0006-occurrences-are-dropped-not-queued.md)).\n- `skipped` has a second cause: a `gate:` that exits 75. A run holds its in-flight slot while its gate runs ([run-lifecycle](knowledge/wiki/concepts/run-lifecycle.md)).\n- `list` and the wizard report overlaps while the cron can still be changed ([ADR 0006](knowledge/wiki/sources/adr-0006-occurrences-are-dropped-not-queued.md)).\n\n**Why it was designed this way**\n- A queue of unattended runs would create a backlog. After a sleep or a long run, the backlog would all start at once when the machine wakes.\n- Herdr honours the cron literally. A queue would silently disagree with what the schedule says.\n- Dropping is acceptable only because the `skipped` record keeps it visible ([ADR 0006](knowledge/wiki/sources/adr-0006-occurrences-are-dropped-not-queued.md)).\n\n**Consequences**\n- An automation slower than its period runs less often than its cron says ([ADR 0006](knowledge/wiki/sources/adr-0006-occurrences-are-dropped-not-queued.md)).\n- `runner.Busy()` is what the daemon checks before it re-execs on an upgrade ([daemon](knowledge/wiki/entities/daemon.md)).\n\n**Not in the wiki:** I didn't find the code path that makes the skip decision, or whether a `skipped` run raises a toast. [failure-notifications](knowledge/wiki/concepts/failure-notifications.md) covers which statuses toast. I haven't read it or the code.\n\nDo you want me to file this as a synthesis in `wiki/syntheses/`?",
+    "ttft_ms": 1464,
+    "type": "result",
+    "duration_ms": 10246,
+    "uuid": "c9c309bb-cd51-4175-96c7-ce339c4c8202",
+    "ttft_stream_ms": 912,
+    "time_to_request_ms": 224,
+    "time_to_request_phases_ms": {
+      "other": 1,
+      "system_prompt": 35,
+      "resume_other": 0,
+      "process_user_input": 0,
+      "input_attachments": 1,
+      "input_hooks": 0,
+      "conversation_append": 1,
+      "tool_pool_refresh": 0,
+      "init_message": 0,
+      "init_frame_send": 0,
+      "engine_pickup": 0,
+      "loop_entry": 3,
+      "message_prep": 0,
+      "model_config_wait": 1,
+      "autocompact": 0,
+      "request_announcements": 180,
+      "query_setup": 0,
+      "model_gates": 0,
+      "tool_schema_build": 1,
+      "message_normalization": 0,
+      "client_creation": 0,
+      "request_build": 1
+    },
+    "turn_start_resume_kind": "none",
+    "process_turn_index": 0,
+    "time_to_request_loop_lag_ms": 0,
+    "time_to_request_cpu_ms": 62,
+    "time_to_request_major_faults": 2,
+    "input_attachments_detail": {
+      "slowest_producer": "deferred_tools_delta",
+      "slowest_producer_ms": 0,
+      "cpu_ms": 1,
+      "major_faults": 0,
+      "setup_ms": 0,
+      "prompt_producers_ms": 0,
+      "ambient_start_ms": 0,
+      "ambient_wait_ms": 0,
+      "render_ms": 0,
+      "producers": 42,
+      "token_counts": 0
+    },
+    "tool_schema_build_detail": {
+      "betas_ms": 0,
+      "waits_ms": 0,
+      "placement_ms": 0,
+      "render_ms": 1,
+      "after_ms": 0,
+      "other_ms": 0,
+      "tools": 6,
+      "new_schemas": 6
+    },
+    "message_normalization_detail": {
+      "before_ms": 0,
+      "normalize_ms": 0,
+      "images_ms": 0,
+      "post_process_ms": 0,
+      "after_ms": 0,
+      "other_ms": 0,
+      "messages": 10,
+      "wire_messages": 2
+    },
+    "request_build_detail": {
+      "records_ms": 0,
+      "system_ms": 0,
+      "headers_ms": 0,
+      "cache_break_record_ms": 1,
+      "plans_ms": 0,
+      "retry_setup_ms": 0,
+      "sent_build_ms": 0,
+      "record_attempt_ms": 0,
+      "other_ms": 0,
+      "sent_build_safety_context_ms": 0,
+      "sent_build_cache_breakpoints_ms": 0,
+      "sent_build_surrogate_scan_ms": 0
+    },
+    "first_content_frame_ms": 913,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

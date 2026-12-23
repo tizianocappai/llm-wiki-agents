@@ -1,0 +1,205 @@
+{
+  "id": "cross-blueprints",
+  "kind": "cross-cutting",
+  "cond": "B",
+  "rep": 2,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.353 (Claude Code)",
+  "date": "2026-12-22",
+  "fixture": "22d924701a6ae2e4cd01e9a15bbaf3946094af65",
+  "metrics": {
+    "input_tokens": 66480,
+    "output_tokens": 1952,
+    "cache_read_tokens": 55945,
+    "cost_usd": 0.0672345,
+    "turns": 8,
+    "duration_ms": 29612,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    true,
+    true
+  ],
+  "score": 1.0,
+  "answer": "The wiki only partly answers this. It covers how blueprints are structured, but not what happens when one is registered.\n\n**What the wiki covers**\n- `Blueprint` in `src/flask/blueprints.py` (128 lines) subclasses the sansio `Blueprint(Scaffold)` in `src/flask/sansio/blueprints.py` (632 lines). The sansio module also defines `BlueprintSetupState`. ([Blueprint](entities/blueprint.md))\n- `Scaffold` is the shared base class of the sansio `App` and the sansio `Blueprint`. ([Scaffold](entities/scaffold.md))\n  - It defines `register_error_handler`.\n  - The wiki infers, without having read the code, that it also holds the shared route, hook and error-handler decorators, because app and blueprint expose the same API.\n- The sansio folder holds IO-free code that can't use Flask globals. The concrete `Flask(App)` and `Blueprint(SansioBlueprint)` sit one level up and add the WSGI and IO behaviour. ([Sansio split](concepts/sansio-split.md))\n- A blueprint has its own `register_blueprint`, which handles nested blueprints. The app registers blueprints through `App.register_blueprint(blueprint, **options)`. ([Blueprint](entities/blueprint.md))\n\n**Inferred only**\nThe Blueprint page guesses that blueprints record deferred operations and replay them through `BlueprintSetupState` at registration. It marks this as `[inferred]`, and I haven't verified it against the code.\n\n**[not in wiki]**\n- What a blueprint stores internally when you decorate routes, hooks or error handlers on it.\n- The steps `register_blueprint` runs on the application. That includes how it handles URL prefix, subdomain and name options, and how it handles duplicate names.\n- What `BlueprintSetupState` holds and how it is used.\n- How nested blueprints are registered.\n- How blueprint-level handlers, templates and static folders combine with the app's.\n\nI logged the query in `wiki/log.md`. I didn't file a synthesis, because the answer is mostly gaps.\n\nTo fill them, I can read `src/flask/sansio/blueprints.py` and the app's `register_blueprint` and `Scaffold`. I'd then update the Blueprint and Scaffold pages, and possibly add a \"blueprint registration\" concept page. That would be an ingest, so I'd report the takeaways and wait for your OK before writing. Do you want me to do that?",
+  "output": {
+    "duration_api_ms": 16044,
+    "stop_reason": "end_turn",
+    "session_id": "a092e82e-c066-4d99-85c6-1265db43df2c",
+    "total_cost_usd": 0.0672345,
+    "usage": {
+      "input_tokens": 10,
+      "cache_creation_input_tokens": 10525,
+      "cache_read_input_tokens": 55945,
+      "output_tokens": 1952,
+      "output_tokens_details": {
+        "thinking_tokens": 154
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 10525,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 840,
+          "cache_read_input_tokens": 15427,
+          "cache_creation_input_tokens": 436,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 436
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-sonnet-5-5": {
+        "inputTokens": 10,
+        "outputTokens": 1952,
+        "cacheReadInputTokens": 55945,
+        "cacheCreationInputTokens": 10525,
+        "webSearchRequests": 0,
+        "costUSD": 0.0672345,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 154,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 10525,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 8,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "The wiki only partly answers this. It covers how blueprints are structured, but not what happens when one is registered.\n\n**What the wiki covers**\n- `Blueprint` in `src/flask/blueprints.py` (128 lines) subclasses the sansio `Blueprint(Scaffold)` in `src/flask/sansio/blueprints.py` (632 lines). The sansio module also defines `BlueprintSetupState`. ([Blueprint](entities/blueprint.md))\n- `Scaffold` is the shared base class of the sansio `App` and the sansio `Blueprint`. ([Scaffold](entities/scaffold.md))\n  - It defines `register_error_handler`.\n  - The wiki infers, without having read the code, that it also holds the shared route, hook and error-handler decorators, because app and blueprint expose the same API.\n- The sansio folder holds IO-free code that can't use Flask globals. The concrete `Flask(App)` and `Blueprint(SansioBlueprint)` sit one level up and add the WSGI and IO behaviour. ([Sansio split](concepts/sansio-split.md))\n- A blueprint has its own `register_blueprint`, which handles nested blueprints. The app registers blueprints through `App.register_blueprint(blueprint, **options)`. ([Blueprint](entities/blueprint.md))\n\n**Inferred only**\nThe Blueprint page guesses that blueprints record deferred operations and replay them through `BlueprintSetupState` at registration. It marks this as `[inferred]`, and I haven't verified it against the code.\n\n**[not in wiki]**\n- What a blueprint stores internally when you decorate routes, hooks or error handlers on it.\n- The steps `register_blueprint` runs on the application. That includes how it handles URL prefix, subdomain and name options, and how it handles duplicate names.\n- What `BlueprintSetupState` holds and how it is used.\n- How nested blueprints are registered.\n- How blueprint-level handlers, templates and static folders combine with the app's.\n\nI logged the query in `wiki/log.md`. I didn't file a synthesis, because the answer is mostly gaps.\n\nTo fill them, I can read `src/flask/sansio/blueprints.py` and the app's `register_blueprint` and `Scaffold`. I'd then update the Blueprint and Scaffold pages, and possibly add a \"blueprint registration\" concept page. That would be an ingest, so I'd report the takeaways and wait for your OK before writing. Do you want me to do that?",
+    "ttft_ms": 6977,
+    "type": "result",
+    "duration_ms": 29612,
+    "uuid": "4a41acb1-c549-4aee-893b-893b6c0204cb",
+    "ttft_stream_ms": 6520,
+    "time_to_request_ms": 5456,
+    "time_to_request_phases_ms": {
+      "other": 1,
+      "system_prompt": 32,
+      "resume_other": 0,
+      "process_user_input": 0,
+      "input_attachments": 1,
+      "input_hooks": 0,
+      "conversation_append": 0,
+      "tool_pool_refresh": 0,
+      "init_message": 1,
+      "init_frame_send": 0,
+      "engine_pickup": 0,
+      "loop_entry": 1,
+      "message_prep": 0,
+      "model_config_wait": 0,
+      "autocompact": 0,
+      "request_announcements": 5416,
+      "query_setup": 0,
+      "model_gates": 0,
+      "tool_schema_build": 2,
+      "message_normalization": 0,
+      "client_creation": 1,
+      "request_build": 1
+    },
+    "turn_start_resume_kind": "none",
+    "process_turn_index": 0,
+    "time_to_request_loop_lag_ms": 2,
+    "time_to_request_cpu_ms": 115,
+    "time_to_request_major_faults": 1,
+    "input_attachments_detail": {
+      "slowest_producer": "deferred_tools_delta",
+      "slowest_producer_ms": 0,
+      "cpu_ms": 1,
+      "major_faults": 0,
+      "setup_ms": 0,
+      "prompt_producers_ms": 0,
+      "ambient_start_ms": 0,
+      "ambient_wait_ms": 0,
+      "render_ms": 0,
+      "producers": 42,
+      "token_counts": 0
+    },
+    "tool_schema_build_detail": {
+      "betas_ms": 0,
+      "waits_ms": 0,
+      "placement_ms": 0,
+      "render_ms": 1,
+      "after_ms": 0,
+      "other_ms": 1,
+      "tools": 6,
+      "new_schemas": 6
+    },
+    "message_normalization_detail": {
+      "before_ms": 0,
+      "normalize_ms": 0,
+      "images_ms": 0,
+      "post_process_ms": 0,
+      "after_ms": 0,
+      "other_ms": 0,
+      "messages": 10,
+      "wire_messages": 2
+    },
+    "request_build_detail": {
+      "records_ms": 0,
+      "system_ms": 0,
+      "headers_ms": 0,
+      "cache_break_record_ms": 1,
+      "plans_ms": 0,
+      "retry_setup_ms": 0,
+      "sent_build_ms": 0,
+      "record_attempt_ms": 0,
+      "other_ms": 0,
+      "sent_build_safety_context_ms": 0,
+      "sent_build_cache_breakpoints_ms": 0,
+      "sent_build_surrogate_scan_ms": 0
+    },
+    "first_content_frame_ms": 6520,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2026-12-24T11:31:40.411Z"
+  }
+}

@@ -1,0 +1,206 @@
+{
+  "id": "cross-contexts",
+  "kind": "cross-cutting",
+  "cond": "A",
+  "rep": 2,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.353 (Claude Code)",
+  "date": "2026-12-22",
+  "fixture": "22d924701a6ae2e4cd01e9a15bbaf3946094af65",
+  "metrics": {
+    "input_tokens": 34350,
+    "output_tokens": 1974,
+    "cache_read_tokens": 24946,
+    "cost_usd": 0.059838600000000006,
+    "turns": 5,
+    "duration_ms": 20529,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    true,
+    true,
+    true
+  ],
+  "score": 1.0,
+  "answer": "Flask keeps two `ContextVar`s, and `current_app`, `g`, `request` and `session` are proxies that read from them.\n\n## The two context variables (`src/flask/globals.py`)\n\n- `_cv_app` (`globals.py:24`) holds the current `AppContext`.\n- `_cv_request` (`globals.py:42`) holds the current `RequestContext`.\n\nEach is an ordinary `contextvars.ContextVar`, so the value is isolated per thread, per asyncio task and per greenlet. Nothing is shared between concurrent requests.\n\n## The proxies\n\nEach public global is a werkzeug `LocalProxy` pointing at one of those variables. Most name an attribute to fetch from the stored context.\n\n| Proxy | Reads from | Resolves to |\n|---|---|---|\n| `app_ctx` | `_cv_app` | the `AppContext` itself |\n| `current_app` | `_cv_app`, attr `\"app\"` | `AppContext.app`, the `Flask` instance |\n| `g` | `_cv_app`, attr `\"g\"` | `AppContext.g`, an `_AppCtxGlobals` |\n| `request_ctx` | `_cv_request` | the `RequestContext` itself |\n| `request` | `_cv_request`, attr `\"request\"` | `RequestContext.request` |\n| `session` | `_cv_request`, attr `\"session\"` | `RequestContext.session` |\n\nOn every attribute access, the proxy calls `.get()` on the context variable and then applies the attribute lookup. If nothing is bound, it raises `RuntimeError` with `_no_app_msg` or `_no_req_msg` (\"Working outside of application context\u2026\"). Because the lookup happens at use time, `from flask import request` can be done at import time and still refer to the current request.\n\n## Pushing and popping (`src/flask/ctx.py`)\n\n**`AppContext`** (`ctx.py:238`)\n- `__init__` stores `self.app` and creates `self.g = app.app_ctx_globals_class()`. This is why `g` lasts for one app context.\n- `push()` (`ctx.py:251`) calls `_cv_app.set(self)` and saves the returned token in `_cv_tokens`. It then sends `appcontext_pushed`.\n- `pop()` (`ctx.py:256`) runs `do_teardown_appcontext` on the outermost pop. It then calls `_cv_app.reset(token)` to restore the previous value. It checks that the context it popped is the right one, and sends `appcontext_popped`.\n\n**`RequestContext`** (`ctx.py:287`)\n- `__init__` builds the `Request` from the WSGI environ and creates the URL adapter.\n- `push()` (`ctx.py:377`) does the following:\n  1. It checks `_cv_app.get(None)`. If there is no app context, or it belongs to a different app, it creates and pushes a new `AppContext`. Otherwise it reuses the existing one.\n  2. It calls `_cv_request.set(self)`.\n  3. It opens the session, falling back to a null session.\n  4. It matches the URL.\n- `pop()` (`ctx.py:406`) runs the `teardown_request` functions on the outermost pop and closes the request. It then calls `_cv_request.reset(token)`. If `push()` created the app context, it pops that too (`ctx.py:435`).\n\nThe token stack (`_cv_tokens`) allows nested pushes of the same context. Teardown and request close only happen when `len(self._cv_tokens) == 1`.\n\n## Lifecycle in a real request\n\n`Flask.wsgi_app` creates `request_context(environ)` and pushes it. That pushes an app context first, so both `request` and `current_app`/`g` work during the request. When the request finishes, it pops in reverse order: request context first, then app context.\n\n## Consequences\n\n- **`g` is per app context, not per request.** If you push an app context yourself (`with app.app_context():`) or use the CLI, you get a fresh `g`. A request context reuses an existing app context for the same app, so `g` can be shared with it.\n- **`current_app` works without a request.** CLI commands and background work only need an app context. `request` and `session` need a request context.\n- **New threads and tasks don't inherit contexts automatically.** A `ContextVar` set in one thread isn't visible in another. Use `copy_current_request_context` or push a context in the new thread. `RequestContext.copy()` (`ctx.py:337`) exists for this.",
+  "output": {
+    "duration_api_ms": 14301,
+    "stop_reason": "end_turn",
+    "session_id": "e86fbcd8-b705-4b4a-839c-df8175be3380",
+    "total_cost_usd": 0.059838600000000006,
+    "usage": {
+      "input_tokens": 6,
+      "cache_creation_input_tokens": 9398,
+      "cache_read_input_tokens": 24946,
+      "output_tokens": 1974,
+      "output_tokens_details": {
+        "thinking_tokens": 30
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 9398,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 1492,
+          "cache_read_input_tokens": 10683,
+          "cache_creation_input_tokens": 4053,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 4053
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-sonnet-5-5": {
+        "inputTokens": 6,
+        "outputTokens": 1974,
+        "cacheReadInputTokens": 24946,
+        "cacheCreationInputTokens": 9398,
+        "webSearchRequests": 0,
+        "costUSD": 0.059838600000000006,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 30,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 9398,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 5,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "Flask keeps two `ContextVar`s, and `current_app`, `g`, `request` and `session` are proxies that read from them.\n\n## The two context variables (`src/flask/globals.py`)\n\n- `_cv_app` (`globals.py:24`) holds the current `AppContext`.\n- `_cv_request` (`globals.py:42`) holds the current `RequestContext`.\n\nEach is an ordinary `contextvars.ContextVar`, so the value is isolated per thread, per asyncio task and per greenlet. Nothing is shared between concurrent requests.\n\n## The proxies\n\nEach public global is a werkzeug `LocalProxy` pointing at one of those variables. Most name an attribute to fetch from the stored context.\n\n| Proxy | Reads from | Resolves to |\n|---|---|---|\n| `app_ctx` | `_cv_app` | the `AppContext` itself |\n| `current_app` | `_cv_app`, attr `\"app\"` | `AppContext.app`, the `Flask` instance |\n| `g` | `_cv_app`, attr `\"g\"` | `AppContext.g`, an `_AppCtxGlobals` |\n| `request_ctx` | `_cv_request` | the `RequestContext` itself |\n| `request` | `_cv_request`, attr `\"request\"` | `RequestContext.request` |\n| `session` | `_cv_request`, attr `\"session\"` | `RequestContext.session` |\n\nOn every attribute access, the proxy calls `.get()` on the context variable and then applies the attribute lookup. If nothing is bound, it raises `RuntimeError` with `_no_app_msg` or `_no_req_msg` (\"Working outside of application context\u2026\"). Because the lookup happens at use time, `from flask import request` can be done at import time and still refer to the current request.\n\n## Pushing and popping (`src/flask/ctx.py`)\n\n**`AppContext`** (`ctx.py:238`)\n- `__init__` stores `self.app` and creates `self.g = app.app_ctx_globals_class()`. This is why `g` lasts for one app context.\n- `push()` (`ctx.py:251`) calls `_cv_app.set(self)` and saves the returned token in `_cv_tokens`. It then sends `appcontext_pushed`.\n- `pop()` (`ctx.py:256`) runs `do_teardown_appcontext` on the outermost pop. It then calls `_cv_app.reset(token)` to restore the previous value. It checks that the context it popped is the right one, and sends `appcontext_popped`.\n\n**`RequestContext`** (`ctx.py:287`)\n- `__init__` builds the `Request` from the WSGI environ and creates the URL adapter.\n- `push()` (`ctx.py:377`) does the following:\n  1. It checks `_cv_app.get(None)`. If there is no app context, or it belongs to a different app, it creates and pushes a new `AppContext`. Otherwise it reuses the existing one.\n  2. It calls `_cv_request.set(self)`.\n  3. It opens the session, falling back to a null session.\n  4. It matches the URL.\n- `pop()` (`ctx.py:406`) runs the `teardown_request` functions on the outermost pop and closes the request. It then calls `_cv_request.reset(token)`. If `push()` created the app context, it pops that too (`ctx.py:435`).\n\nThe token stack (`_cv_tokens`) allows nested pushes of the same context. Teardown and request close only happen when `len(self._cv_tokens) == 1`.\n\n## Lifecycle in a real request\n\n`Flask.wsgi_app` creates `request_context(environ)` and pushes it. That pushes an app context first, so both `request` and `current_app`/`g` work during the request. When the request finishes, it pops in reverse order: request context first, then app context.\n\n## Consequences\n\n- **`g` is per app context, not per request.** If you push an app context yourself (`with app.app_context():`) or use the CLI, you get a fresh `g`. A request context reuses an existing app context for the same app, so `g` can be shared with it.\n- **`current_app` works without a request.** CLI commands and background work only need an app context. `request` and `session` need a request context.\n- **New threads and tasks don't inherit contexts automatically.** A `ContextVar` set in one thread isn't visible in another. Use `copy_current_request_context` or push a context in the new thread. `RequestContext.copy()` (`ctx.py:337`) exists for this.",
+    "ttft_ms": 6889,
+    "type": "result",
+    "duration_ms": 20529,
+    "uuid": "5ab75233-0a5b-4a57-9aca-9cfcf699d5b6",
+    "ttft_stream_ms": 6728,
+    "time_to_request_ms": 5444,
+    "time_to_request_phases_ms": {
+      "other": 1,
+      "system_prompt": 28,
+      "resume_other": 1,
+      "process_user_input": 0,
+      "input_attachments": 1,
+      "input_hooks": 0,
+      "conversation_append": 0,
+      "tool_pool_refresh": 1,
+      "init_message": 0,
+      "init_frame_send": 1,
+      "engine_pickup": 0,
+      "loop_entry": 0,
+      "message_prep": 0,
+      "model_config_wait": 1,
+      "autocompact": 0,
+      "request_announcements": 5408,
+      "query_setup": 0,
+      "model_gates": 0,
+      "tool_schema_build": 1,
+      "message_normalization": 0,
+      "client_creation": 0,
+      "request_build": 1
+    },
+    "turn_start_resume_kind": "none",
+    "process_turn_index": 0,
+    "time_to_request_loop_lag_ms": 5,
+    "time_to_request_cpu_ms": 117,
+    "time_to_request_major_faults": 1,
+    "input_attachments_detail": {
+      "slowest_producer": "deferred_tools_delta",
+      "slowest_producer_ms": 0,
+      "cpu_ms": 1,
+      "major_faults": 0,
+      "setup_ms": 0,
+      "prompt_producers_ms": 0,
+      "ambient_start_ms": 0,
+      "ambient_wait_ms": 0,
+      "render_ms": 0,
+      "producers": 42,
+      "token_counts": 0
+    },
+    "tool_schema_build_detail": {
+      "betas_ms": 0,
+      "waits_ms": 0,
+      "placement_ms": 0,
+      "render_ms": 1,
+      "after_ms": 0,
+      "other_ms": 0,
+      "tools": 6,
+      "new_schemas": 6
+    },
+    "message_normalization_detail": {
+      "before_ms": 0,
+      "normalize_ms": 0,
+      "images_ms": 0,
+      "post_process_ms": 0,
+      "after_ms": 0,
+      "other_ms": 0,
+      "messages": 10,
+      "wire_messages": 2
+    },
+    "request_build_detail": {
+      "records_ms": 0,
+      "system_ms": 0,
+      "headers_ms": 0,
+      "cache_break_record_ms": 1,
+      "plans_ms": 0,
+      "retry_setup_ms": 0,
+      "sent_build_ms": 0,
+      "record_attempt_ms": 0,
+      "other_ms": 0,
+      "sent_build_safety_context_ms": 0,
+      "sent_build_cache_breakpoints_ms": 0,
+      "sent_build_surrogate_scan_ms": 0
+    },
+    "first_content_frame_ms": 6728,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2026-12-24T11:31:40.411Z"
+  }
+}

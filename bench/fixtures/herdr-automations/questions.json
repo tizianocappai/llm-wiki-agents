@@ -1,0 +1,65 @@
+{
+  "_note": "Each fact is a case-insensitive regular expression. A run scores the share of facts its answer contains. Facts were checked against herdr-automations at the commit in fixture.json.",
+  "questions": [
+    {
+      "id": "lookup-tick-interval",
+      "kind": "lookup",
+      "question": "How often does the daemon check the schedule, and where is that interval defined?",
+      "facts": ["30 ?s|30 seconds|30\\s*\\*\\s*time\\.Second", "tickInterval", "daemon\\.go|internal/daemon"]
+    },
+    {
+      "id": "lookup-history-file",
+      "kind": "lookup",
+      "question": "Where is the run history stored on disk, and which code writes it?",
+      "facts": ["history\\.jsonl", "StateDir|state dir", "runner"]
+    },
+    {
+      "id": "lookup-model-kinds",
+      "kind": "lookup",
+      "question": "Which agent kinds can take the model setting, and where is that list defined?",
+      "facts": ["modelFlagKinds", "KindAcceptsModel", "config\\.go|internal/config", "claude", "codex"]
+    },
+    {
+      "id": "cross-run-flow",
+      "kind": "cross-cutting",
+      "question": "Walk me through what happens from the moment a cron occurrence comes due until the agent is working, naming the functions involved in order.",
+      "facts": ["evaluate", "schedule\\.Plan|Plan\\(", "Fire", "Run\\(|runner\\.Run|runs\\.Run", "Provision", "running"]
+    },
+    {
+      "id": "cross-catch-up",
+      "kind": "cross-cutting",
+      "question": "What happens to a run that was due while the laptop was asleep? Cover the catch-up window, its default, and how to turn it off.",
+      "facts": ["catch_up_minutes|CatchUpMinutes", "120|2 hours|two hours", "-1", "missed", "catchup"]
+    },
+    {
+      "id": "cross-cleanup",
+      "kind": "cross-cutting",
+      "question": "How does the cleanup command decide which run worktrees can be removed and which ones it keeps?",
+      "facts": ["merged", "workspace still open", "commits not in the default branch|not in the default branch|unmerged", "Candidate", "Verdict"]
+    },
+    {
+      "id": "cross-single-daemon",
+      "kind": "cross-cutting",
+      "question": "How does the project make sure only one daemon runs per machine, and what happens to that daemon when a Herdr session stops?",
+      "facts": ["lock", "flock|LockFileEx", "no session|last session|outlives|survives"]
+    },
+    {
+      "id": "why-wall-clock",
+      "kind": "decision",
+      "question": "Why does the scheduler not arm timers for future occurrences?",
+      "facts": ["sleep", "monotonic", "wall.?clock", "macOS", "catch.?up"]
+    },
+    {
+      "id": "why-dropped-not-queued",
+      "kind": "decision",
+      "question": "If a run is still working when the next occurrence of the same automation comes due, what happens to that occurrence, and why was it designed that way?",
+      "facts": ["skipped", "queue", "backlog|all starting at once|on wake", "per automation|in-flight|inFlight"]
+    },
+    {
+      "id": "why-no-auto-cleanup",
+      "kind": "decision",
+      "question": "Why are old run worktrees never cleaned up automatically on a timer?",
+      "facts": ["open workspace|workspace is still open|workspace still open", "inbox|sidebar", "signal", "explicit|cleanup command|herdr-automations cleanup"]
+    }
+  ]
+}

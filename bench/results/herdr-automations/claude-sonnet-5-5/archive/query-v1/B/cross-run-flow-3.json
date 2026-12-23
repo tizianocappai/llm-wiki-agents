@@ -1,0 +1,228 @@
+{
+  "id": "cross-run-flow",
+  "kind": "cross-cutting",
+  "cond": "B",
+  "rep": 3,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.353 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 99214,
+    "output_tokens": 3654,
+    "cache_read_tokens": 82243,
+    "cost_usd": 0.1126243,
+    "turns": 13,
+    "duration_ms": 24621,
+    "permission_denials": 1,
+    "is_error": false
+  },
+  "facts_hit": [
+    false,
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "score": 0.8333333333333334,
+  "answer": "I've finished reading the wiki pages and logged the query. The wiki only partly covers this path, so the walkthrough below marks the gaps.\n\n## From a due cron occurrence to the agent working\n\n1. **The daemon tick.** The daemon is the long-running scheduler. It wakes every 30 seconds and re-reads `automations.yaml`. It arms no timers and reads the wall clock instead ([daemon](knowledge/wiki/entities/daemon.md), [wall-clock-scheduling](knowledge/wiki/concepts/wall-clock-scheduling.md), [ADR 0002](knowledge/wiki/sources/adr-0002-wall-clock-not-timers.md)). The name of the tick function is [not in wiki].\n\n2. **`schedule.Plan(cfg, state, now)`.** This is pure decision logic. It compares `now` with the cron occurrences, using `robfig/cron/v3`, and returns values: fire, missed or register. It fires nothing and writes no history ([schedule](knowledge/wiki/entities/schedule.md)).\n   - An occurrence inside `catch_up_minutes` (default 2 hours) still fires, with trigger `catchup`. An older one is recorded `missed` ([wall-clock-scheduling](knowledge/wiki/concepts/wall-clock-scheduling.md)).\n   - `schedule.State` is persisted, so a restart doesn't replay the morning.\n\n3. **The daemon acts on the plan.** For each fire decision it calls `Runner.Run(automation, trigger)`. The daemon also records missed and invalid entries and sends notifications ([daemon](knowledge/wiki/entities/daemon.md)). How it calls `Run` (for example in a goroutine) is [not in wiki].\n\n4. **`Runner.Run`: overlap check.** The in-flight set is kept per automation. If the previous run is still working, this occurrence is recorded `skipped` and dropped, never queued ([runner](knowledge/wiki/entities/runner.md), [ADR 0006](knowledge/wiki/sources/adr-0006-occurrences-are-dropped-not-queued.md)). Otherwise the run takes its slot and holds it while the gate runs.\n\n5. **`runGate`.** This step only applies if the automation has a `gate:`. Exit code 75 records `skipped`, and any other failure is `failed`. It runs before anything is provisioned ([run-gate](knowledge/wiki/concepts/run-gate.md), [run-lifecycle](knowledge/wiki/concepts/run-lifecycle.md)).\n\n6. **Host selection.** `host.Resolve` settles `auto` to the hc backend if `hc.Available()`, and otherwise to the herdr TUI server. `host.For` returns the matching Host ([host](knowledge/wiki/entities/host.md)). Where in this sequence it is called is [not in wiki].\n\n7. **Provisioning through the host seam.** The seam has two methods: provision a place, then do the work ([ADR 0004](knowledge/wiki/sources/adr-0004-the-host-seam.md)). The wiki doesn't name them.\n   - With the hc backend, in `worktree` mode, it runs `git worktree add` into `~/.herdr/worktrees/<repo>/<slug(branch)>`. It then runs `hc run --bg --keep --no-parent` with `herdr.space`, `herdr.tab` and `automation` labels ([ADR 0011](knowledge/wiki/sources/adr-0011-the-app-backend.md)).\n   - The other workspace modes are `root` and `existing` ([workspace-modes](knowledge/wiki/concepts/workspace-modes.md)).\n\n8. **The agent starts.** The wiki says only that this work lives in `agent.go`. If `env:` is set, the hc host wraps the command as `env -- K=V \u2026 agent \u2026` ([ADR 0015](knowledge/wiki/sources/adr-0015-env-key-and-env-prefix-for-hc.md)). The agent-launch function and how the prompt reaches the agent are [not in wiki].\n\n9. **`record`.** `record` is the only writer of history. It writes the `scheduled` \u2192 `running` transitions and later `done`, `failed` or `cancelled`, which `statusFor` decides. It is also the only caller of `notify` ([runner](knowledge/wiki/entities/runner.md)). The exact point where `running` is written is [not in wiki].\n\n## Caveat\n\nThe bootstrap read mostly package comments and ADR titles, not function bodies ([codebase-dbb3e7d](knowledge/wiki/sources/codebase-dbb3e7d.md)). Only these names are documented: `Plan`, `Runner.Run`, `runGate`, `statusFor`, `record`, `Busy`, `Resolve` and `For`. The order of steps 6 to 8 is my reading of the ADRs, not something the wiki states.\n\nTo close the gaps, I can read `internal/daemon`, `internal/runner` and `internal/host/agent.go` and file the verified version in `wiki/syntheses/`. I've appended the query to `wiki/log.md` and haven't filed anything else.",
+  "output": {
+    "duration_api_ms": 23961,
+    "stop_reason": "end_turn",
+    "session_id": "9763b9ba-fe9f-4e16-8b51-b90b600e8021",
+    "total_cost_usd": 0.1126243,
+    "usage": {
+      "input_tokens": 12,
+      "cache_creation_input_tokens": 16959,
+      "cache_read_input_tokens": 82243,
+      "output_tokens": 3654,
+      "output_tokens_details": {
+        "thinking_tokens": 112
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 16959,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 1743,
+          "cache_read_input_tokens": 21665,
+          "cache_creation_input_tokens": 632,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 632
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-sonnet-5-5": {
+        "inputTokens": 12,
+        "outputTokens": 3654,
+        "cacheReadInputTokens": 82243,
+        "cacheCreationInputTokens": 16959,
+        "webSearchRequests": 0,
+        "costUSD": 0.1126243,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 112,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 16959,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_01BXLE68hVuv9TutaF4UYzqc",
+        "tool_input": {
+          "command": "cd <work>/runs/herdr-automations/B/cross-run-flow-3/knowledge && grep \"^## \\[\" wiki/log.md | tail -5; ls wiki/*"
+        }
+      }
+    ],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 13,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "I've finished reading the wiki pages and logged the query. The wiki only partly covers this path, so the walkthrough below marks the gaps.\n\n## From a due cron occurrence to the agent working\n\n1. **The daemon tick.** The daemon is the long-running scheduler. It wakes every 30 seconds and re-reads `automations.yaml`. It arms no timers and reads the wall clock instead ([daemon](knowledge/wiki/entities/daemon.md), [wall-clock-scheduling](knowledge/wiki/concepts/wall-clock-scheduling.md), [ADR 0002](knowledge/wiki/sources/adr-0002-wall-clock-not-timers.md)). The name of the tick function is [not in wiki].\n\n2. **`schedule.Plan(cfg, state, now)`.** This is pure decision logic. It compares `now` with the cron occurrences, using `robfig/cron/v3`, and returns values: fire, missed or register. It fires nothing and writes no history ([schedule](knowledge/wiki/entities/schedule.md)).\n   - An occurrence inside `catch_up_minutes` (default 2 hours) still fires, with trigger `catchup`. An older one is recorded `missed` ([wall-clock-scheduling](knowledge/wiki/concepts/wall-clock-scheduling.md)).\n   - `schedule.State` is persisted, so a restart doesn't replay the morning.\n\n3. **The daemon acts on the plan.** For each fire decision it calls `Runner.Run(automation, trigger)`. The daemon also records missed and invalid entries and sends notifications ([daemon](knowledge/wiki/entities/daemon.md)). How it calls `Run` (for example in a goroutine) is [not in wiki].\n\n4. **`Runner.Run`: overlap check.** The in-flight set is kept per automation. If the previous run is still working, this occurrence is recorded `skipped` and dropped, never queued ([runner](knowledge/wiki/entities/runner.md), [ADR 0006](knowledge/wiki/sources/adr-0006-occurrences-are-dropped-not-queued.md)). Otherwise the run takes its slot and holds it while the gate runs.\n\n5. **`runGate`.** This step only applies if the automation has a `gate:`. Exit code 75 records `skipped`, and any other failure is `failed`. It runs before anything is provisioned ([run-gate](knowledge/wiki/concepts/run-gate.md), [run-lifecycle](knowledge/wiki/concepts/run-lifecycle.md)).\n\n6. **Host selection.** `host.Resolve` settles `auto` to the hc backend if `hc.Available()`, and otherwise to the herdr TUI server. `host.For` returns the matching Host ([host](knowledge/wiki/entities/host.md)). Where in this sequence it is called is [not in wiki].\n\n7. **Provisioning through the host seam.** The seam has two methods: provision a place, then do the work ([ADR 0004](knowledge/wiki/sources/adr-0004-the-host-seam.md)). The wiki doesn't name them.\n   - With the hc backend, in `worktree` mode, it runs `git worktree add` into `~/.herdr/worktrees/<repo>/<slug(branch)>`. It then runs `hc run --bg --keep --no-parent` with `herdr.space`, `herdr.tab` and `automation` labels ([ADR 0011](knowledge/wiki/sources/adr-0011-the-app-backend.md)).\n   - The other workspace modes are `root` and `existing` ([workspace-modes](knowledge/wiki/concepts/workspace-modes.md)).\n\n8. **The agent starts.** The wiki says only that this work lives in `agent.go`. If `env:` is set, the hc host wraps the command as `env -- K=V \u2026 agent \u2026` ([ADR 0015](knowledge/wiki/sources/adr-0015-env-key-and-env-prefix-for-hc.md)). The agent-launch function and how the prompt reaches the agent are [not in wiki].\n\n9. **`record`.** `record` is the only writer of history. It writes the `scheduled` \u2192 `running` transitions and later `done`, `failed` or `cancelled`, which `statusFor` decides. It is also the only caller of `notify` ([runner](knowledge/wiki/entities/runner.md)). The exact point where `running` is written is [not in wiki].\n\n## Caveat\n\nThe bootstrap read mostly package comments and ADR titles, not function bodies ([codebase-dbb3e7d](knowledge/wiki/sources/codebase-dbb3e7d.md)). Only these names are documented: `Plan`, `Runner.Run`, `runGate`, `statusFor`, `record`, `Busy`, `Resolve` and `For`. The order of steps 6 to 8 is my reading of the ADRs, not something the wiki states.\n\nTo close the gaps, I can read `internal/daemon`, `internal/runner` and `internal/host/agent.go` and file the verified version in `wiki/syntheses/`. I've appended the query to `wiki/log.md` and haven't filed anything else.",
+    "ttft_ms": 1742,
+    "type": "result",
+    "duration_ms": 24621,
+    "uuid": "ecdd2dd4-cf02-4be9-b312-1475a1569cff",
+    "tool_calls": {
+      "refused": {
+        "read_only": 1,
+        "sent": 0,
+        "may_change": 0
+      },
+      "not_refused": {
+        "read_only": 10,
+        "sent": 0,
+        "may_change": 1
+      }
+    },
+    "ttft_stream_ms": 1265,
+    "time_to_request_ms": 483,
+    "time_to_request_phases_ms": {
+      "other": 1,
+      "system_prompt": 33,
+      "resume_other": 0,
+      "process_user_input": 0,
+      "input_attachments": 1,
+      "input_hooks": 0,
+      "conversation_append": 1,
+      "tool_pool_refresh": 0,
+      "init_message": 0,
+      "init_frame_send": 0,
+      "engine_pickup": 0,
+      "loop_entry": 2,
+      "message_prep": 0,
+      "model_config_wait": 1,
+      "autocompact": 0,
+      "request_announcements": 441,
+      "query_setup": 0,
+      "model_gates": 0,
+      "tool_schema_build": 1,
+      "message_normalization": 1,
+      "client_creation": 0,
+      "request_build": 1
+    },
+    "turn_start_resume_kind": "none",
+    "process_turn_index": 0,
+    "time_to_request_loop_lag_ms": 2,
+    "time_to_request_cpu_ms": 78,
+    "time_to_request_major_faults": 1,
+    "input_attachments_detail": {
+      "slowest_producer": "deferred_tools_delta",
+      "slowest_producer_ms": 1,
+      "cpu_ms": 1,
+      "major_faults": 0,
+      "setup_ms": 0,
+      "prompt_producers_ms": 0,
+      "ambient_start_ms": 0,
+      "ambient_wait_ms": 0,
+      "render_ms": 0,
+      "producers": 42,
+      "token_counts": 0
+    },
+    "tool_schema_build_detail": {
+      "betas_ms": 0,
+      "waits_ms": 0,
+      "placement_ms": 0,
+      "render_ms": 1,
+      "after_ms": 0,
+      "other_ms": 0,
+      "tools": 6,
+      "new_schemas": 6
+    },
+    "message_normalization_detail": {
+      "before_ms": 0,
+      "normalize_ms": 0,
+      "images_ms": 0,
+      "post_process_ms": 0,
+      "after_ms": 0,
+      "other_ms": 1,
+      "messages": 10,
+      "wire_messages": 2
+    },
+    "request_build_detail": {
+      "records_ms": 0,
+      "system_ms": 0,
+      "headers_ms": 0,
+      "cache_break_record_ms": 1,
+      "plans_ms": 0,
+      "retry_setup_ms": 0,
+      "sent_build_ms": 0,
+      "record_attempt_ms": 0,
+      "other_ms": 0,
+      "sent_build_safety_context_ms": 0,
+      "sent_build_cache_breakpoints_ms": 0,
+      "sent_build_surrogate_scan_ms": 0
+    },
+    "first_content_frame_ms": 1266,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "_note": "Each fact is a case-insensitive regular expression. A run scores the share of facts its answer contains. Facts were checked against Flask at the commit in fixture.json.",
+  "questions": [
+    {
+      "id": "lookup-session-lifetime",
+      "kind": "lookup",
+      "question": "What is the default value of PERMANENT_SESSION_LIFETIME in Flask, and in which file is it set?",
+      "facts": ["31 days|days=31", "app\\.py"]
+    },
+    {
+      "id": "lookup-cookie-session",
+      "kind": "lookup",
+      "question": "Which class implements Flask's default cookie-based session, and which serializer does it use to sign the cookie?",
+      "facts": ["SecureCookieSessionInterface", "URLSafeTimedSerializer", "itsdangerous"]
+    },
+    {
+      "id": "lookup-cli-app",
+      "kind": "lookup",
+      "question": "How does the flask command-line tool find the application to load?",
+      "facts": ["--app", "FLASK_APP", "wsgi\\.py|app\\.py"]
+    },
+    {
+      "id": "cross-request-lifecycle",
+      "kind": "cross-cutting",
+      "question": "Walk me through what Flask does with an incoming request, from the WSGI call to the response, naming the methods involved in order.",
+      "facts": ["wsgi_app", "full_dispatch_request", "preprocess_request|before_request", "dispatch_request", "process_response|after_request", "teardown"]
+    },
+    {
+      "id": "cross-blueprints",
+      "kind": "cross-cutting",
+      "question": "How do blueprints work internally, and what happens when a blueprint is registered on an application?",
+      "facts": ["register_blueprint", "BlueprintSetupState", "deferred|record"]
+    },
+    {
+      "id": "cross-contexts",
+      "kind": "cross-cutting",
+      "question": "How do the application context and the request context work, and how are current_app, g and request bound to them?",
+      "facts": ["ContextVar|contextvars", "LocalProxy", "AppContext", "RequestContext"]
+    },
+    {
+      "id": "cross-errors",
+      "kind": "cross-cutting",
+      "question": "How does Flask turn an exception raised in a view into a response? Cover HTTP exceptions and unhandled errors.",
+      "facts": ["handle_user_exception", "handle_http_exception", "handle_exception", "_find_error_handler|errorhandler|register_error_handler", "500|InternalServerError"]
+    },
+    {
+      "id": "why-explicit-app",
+      "kind": "decision",
+      "question": "Why does Flask make you create an explicit application object, such as Flask(__name__), instead of providing an implicit global one?",
+      "facts": ["subclass", "multiple app|more than one app|several app", "__name__|import_name|root_path", "resource"]
+    },
+    {
+      "id": "why-context-locals",
+      "kind": "decision",
+      "question": "Why does Flask use context-local global objects such as request and session instead of passing them to views explicitly, and what are the trade-offs?",
+      "facts": ["thread.?local|context.?local", "greenlet", "quick|easy|easier|convenien", "large application|maintain"]
+    },
+    {
+      "id": "why-async-wsgi",
+      "kind": "decision",
+      "question": "Flask supports async views but is not an ASGI framework. How does it run async views, and why was it designed that way?",
+      "facts": ["WSGI", "thread", "async_to_sync|asgiref", "performance|overhead|slower"]
+    }
+  ]
+}

@@ -1,0 +1,207 @@
+{
+  "id": "cross-catch-up",
+  "kind": "cross-cutting",
+  "cond": "A",
+  "rep": 2,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.353 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 33114,
+    "output_tokens": 1146,
+    "cache_read_tokens": 25361,
+    "cost_usd": 0.0449961,
+    "turns": 5,
+    "duration_ms": 9096,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "score": 1.0,
+  "answer": "When the laptop wakes, the scheduler compares the wall clock against the last occurrence it handled (`internal/schedule/schedule.go:104-145`).\n\n**What happens to a run that came due during sleep**\n- **Inside the catch-up window:** the run starts on wake. If it is more than a minute late, it is recorded with trigger `catchup` instead of `cron`.\n- **Past the window:** the run does not start. It is recorded as `missed` in the history, with a reason such as \"due 5h0m0s ago, past the 2h0m0s catch-up window\".\n- **Several occurrences missed:** only the most recent one is considered for catch-up. The earlier ones are recorded together as one `missed` entry, with reason \"machine unavailable\".\n- **Paused automations:** they are recorded as `paused` and don't run.\n\n**Default:** `catch_up_minutes` is 120, which is 2 hours. This is set in `internal/config/config.go:181-183`. A value of 0 or an omitted field also becomes 120.\n\n**Turning it off:** set `catch_up_minutes: -1` on the automation. Late runs are then recorded as `missed` with reason \"catch-up disabled\". You can't use `0` for this, because it gets replaced by the 120 default.\n\nEven with `-1`, a run that fires on time still runs (`TestPlanFiresOnTheDotEvenWithCatchUpDisabled`). Only runs that are more than a moment late are skipped. `CONTEXT.md:69` puts it as \"only on time\", not \"never at all\".\n\nRun `herdr-automations history` to see what was caught up and what was missed (README.md:400-402).",
+  "output": {
+    "duration_api_ms": 8449,
+    "stop_reason": "end_turn",
+    "session_id": "f3bdfa6a-5b69-47e9-9fab-8b577486af59",
+    "total_cost_usd": 0.0449961,
+    "usage": {
+      "input_tokens": 6,
+      "cache_creation_input_tokens": 7747,
+      "cache_read_input_tokens": 25361,
+      "output_tokens": 1146,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 7747,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 541,
+          "cache_read_input_tokens": 11066,
+          "cache_creation_input_tokens": 2019,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 2019
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-sonnet-5-5": {
+        "inputTokens": 6,
+        "outputTokens": 1146,
+        "cacheReadInputTokens": 25361,
+        "cacheCreationInputTokens": 7747,
+        "webSearchRequests": 0,
+        "costUSD": 0.0449961,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 7747,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 5,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "When the laptop wakes, the scheduler compares the wall clock against the last occurrence it handled (`internal/schedule/schedule.go:104-145`).\n\n**What happens to a run that came due during sleep**\n- **Inside the catch-up window:** the run starts on wake. If it is more than a minute late, it is recorded with trigger `catchup` instead of `cron`.\n- **Past the window:** the run does not start. It is recorded as `missed` in the history, with a reason such as \"due 5h0m0s ago, past the 2h0m0s catch-up window\".\n- **Several occurrences missed:** only the most recent one is considered for catch-up. The earlier ones are recorded together as one `missed` entry, with reason \"machine unavailable\".\n- **Paused automations:** they are recorded as `paused` and don't run.\n\n**Default:** `catch_up_minutes` is 120, which is 2 hours. This is set in `internal/config/config.go:181-183`. A value of 0 or an omitted field also becomes 120.\n\n**Turning it off:** set `catch_up_minutes: -1` on the automation. Late runs are then recorded as `missed` with reason \"catch-up disabled\". You can't use `0` for this, because it gets replaced by the 120 default.\n\nEven with `-1`, a run that fires on time still runs (`TestPlanFiresOnTheDotEvenWithCatchUpDisabled`). Only runs that are more than a moment late are skipped. `CONTEXT.md:69` puts it as \"only on time\", not \"never at all\".\n\nRun `herdr-automations history` to see what was caught up and what was missed (README.md:400-402).",
+    "ttft_ms": 1626,
+    "type": "result",
+    "duration_ms": 9096,
+    "uuid": "20e885a3-35dc-45a6-9b78-7b348e2c16e5",
+    "ttft_stream_ms": 1051,
+    "time_to_request_ms": 494,
+    "time_to_request_phases_ms": {
+      "other": 1,
+      "system_prompt": 25,
+      "resume_other": 0,
+      "process_user_input": 1,
+      "input_attachments": 1,
+      "input_hooks": 1,
+      "conversation_append": 0,
+      "tool_pool_refresh": 0,
+      "init_message": 0,
+      "init_frame_send": 1,
+      "engine_pickup": 0,
+      "loop_entry": 2,
+      "message_prep": 0,
+      "model_config_wait": 0,
+      "autocompact": 0,
+      "request_announcements": 459,
+      "query_setup": 0,
+      "model_gates": 0,
+      "tool_schema_build": 1,
+      "message_normalization": 1,
+      "client_creation": 0,
+      "request_build": 1
+    },
+    "turn_start_resume_kind": "none",
+    "process_turn_index": 0,
+    "time_to_request_loop_lag_ms": 1,
+    "time_to_request_cpu_ms": 80,
+    "time_to_request_major_faults": 1,
+    "input_attachments_detail": {
+      "slowest_producer": "deferred_tools_delta",
+      "slowest_producer_ms": 1,
+      "cpu_ms": 2,
+      "major_faults": 0,
+      "setup_ms": 0,
+      "prompt_producers_ms": 0,
+      "ambient_start_ms": 0,
+      "ambient_wait_ms": 0,
+      "render_ms": 0,
+      "producers": 42,
+      "token_counts": 0
+    },
+    "tool_schema_build_detail": {
+      "betas_ms": 0,
+      "waits_ms": 0,
+      "placement_ms": 0,
+      "render_ms": 1,
+      "after_ms": 0,
+      "other_ms": 0,
+      "tools": 6,
+      "new_schemas": 6
+    },
+    "message_normalization_detail": {
+      "before_ms": 0,
+      "normalize_ms": 0,
+      "images_ms": 0,
+      "post_process_ms": 0,
+      "after_ms": 0,
+      "other_ms": 1,
+      "messages": 10,
+      "wire_messages": 2
+    },
+    "request_build_detail": {
+      "records_ms": 0,
+      "system_ms": 0,
+      "headers_ms": 0,
+      "cache_break_record_ms": 1,
+      "plans_ms": 0,
+      "retry_setup_ms": 0,
+      "sent_build_ms": 0,
+      "record_attempt_ms": 0,
+      "other_ms": 0,
+      "sent_build_safety_context_ms": 0,
+      "sent_build_cache_breakpoints_ms": 0,
+      "sent_build_surrogate_scan_ms": 0
+    },
+    "first_content_frame_ms": 1052,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2026-12-24T11:31:40.411Z"
+  }
+}

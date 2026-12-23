@@ -1,0 +1,207 @@
+{
+  "id": "why-wall-clock",
+  "kind": "decision",
+  "cond": "A",
+  "rep": 1,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.353 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 29741,
+    "output_tokens": 856,
+    "cache_read_tokens": 24090,
+    "cost_usd": 0.03356100000000001,
+    "turns": 4,
+    "duration_ms": 10350,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "score": 1.0,
+  "answer": "The scheduler doesn't arm timers on purpose. ADR 0002 (`docs/adr/0002-wall-clock-not-timers.md`) records the decision.\n\n**The problem with timers:** on macOS the monotonic clock stops while the laptop sleeps. Timers run on that clock. A timer armed for \"in 15 hours\" therefore fires after 15 hours of *awake* time. That is how a 9am Monday run silently never happened.\n\n**What it does instead:**\n- `daemon.go:78` runs a ticker every 30 seconds (`tickInterval`, `daemon.go:30`).\n- Each tick calls `schedule.Plan` with `time.Now()`. `Plan` compares that against the last occurrence it recorded (`internal/schedule/schedule.go:71`).\n- After a wake, the next tick sees that 09:00 has passed and runs the occurrence.\n\n**Consequences:**\n- A run resumes within one tick of the machine waking, not instantly.\n- `schedule.State` has to be persisted. Otherwise a restart would replay occurrences that already ran.\n- Every occurrence between two ticks is visible, so the `missed` count can report how many were skipped. Catch-up behaviour depends on this.",
+  "output": {
+    "duration_api_ms": 7576,
+    "stop_reason": "end_turn",
+    "session_id": "7ebae880-8c60-4015-a7dc-1b77e521870f",
+    "total_cost_usd": 0.03356100000000001,
+    "usage": {
+      "input_tokens": 6,
+      "cache_creation_input_tokens": 5645,
+      "cache_read_input_tokens": 24090,
+      "output_tokens": 856,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 5645,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 408,
+          "cache_read_input_tokens": 9815,
+          "cache_creation_input_tokens": 1168,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 1168
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-sonnet-5-5": {
+        "inputTokens": 6,
+        "outputTokens": 856,
+        "cacheReadInputTokens": 24090,
+        "cacheCreationInputTokens": 5645,
+        "webSearchRequests": 0,
+        "costUSD": 0.03356100000000001,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 5645,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 4,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "The scheduler doesn't arm timers on purpose. ADR 0002 (`docs/adr/0002-wall-clock-not-timers.md`) records the decision.\n\n**The problem with timers:** on macOS the monotonic clock stops while the laptop sleeps. Timers run on that clock. A timer armed for \"in 15 hours\" therefore fires after 15 hours of *awake* time. That is how a 9am Monday run silently never happened.\n\n**What it does instead:**\n- `daemon.go:78` runs a ticker every 30 seconds (`tickInterval`, `daemon.go:30`).\n- Each tick calls `schedule.Plan` with `time.Now()`. `Plan` compares that against the last occurrence it recorded (`internal/schedule/schedule.go:71`).\n- After a wake, the next tick sees that 09:00 has passed and runs the occurrence.\n\n**Consequences:**\n- A run resumes within one tick of the machine waking, not instantly.\n- `schedule.State` has to be persisted. Otherwise a restart would replay occurrences that already ran.\n- Every occurrence between two ticks is visible, so the `missed` count can report how many were skipped. Catch-up behaviour depends on this.",
+    "ttft_ms": 2898,
+    "type": "result",
+    "duration_ms": 10350,
+    "uuid": "cf71cf3a-dacb-482f-b6e7-4b855007fe09",
+    "ttft_stream_ms": 2475,
+    "time_to_request_ms": 1602,
+    "time_to_request_phases_ms": {
+      "other": 1,
+      "system_prompt": 25,
+      "resume_other": 0,
+      "process_user_input": 0,
+      "input_attachments": 2,
+      "input_hooks": 0,
+      "conversation_append": 0,
+      "tool_pool_refresh": 1,
+      "init_message": 0,
+      "init_frame_send": 1,
+      "engine_pickup": 0,
+      "loop_entry": 0,
+      "message_prep": 0,
+      "model_config_wait": 1,
+      "autocompact": 0,
+      "request_announcements": 1568,
+      "query_setup": 0,
+      "model_gates": 0,
+      "tool_schema_build": 1,
+      "message_normalization": 0,
+      "client_creation": 1,
+      "request_build": 1
+    },
+    "turn_start_resume_kind": "none",
+    "process_turn_index": 0,
+    "time_to_request_loop_lag_ms": 2,
+    "time_to_request_cpu_ms": 92,
+    "time_to_request_major_faults": 0,
+    "input_attachments_detail": {
+      "slowest_producer": "deferred_tools_delta",
+      "slowest_producer_ms": 1,
+      "cpu_ms": 1,
+      "major_faults": 0,
+      "setup_ms": 0,
+      "prompt_producers_ms": 0,
+      "ambient_start_ms": 0,
+      "ambient_wait_ms": 0,
+      "render_ms": 0,
+      "producers": 42,
+      "token_counts": 0
+    },
+    "tool_schema_build_detail": {
+      "betas_ms": 0,
+      "waits_ms": 0,
+      "placement_ms": 0,
+      "render_ms": 1,
+      "after_ms": 0,
+      "other_ms": 0,
+      "tools": 6,
+      "new_schemas": 6
+    },
+    "message_normalization_detail": {
+      "before_ms": 0,
+      "normalize_ms": 0,
+      "images_ms": 0,
+      "post_process_ms": 0,
+      "after_ms": 0,
+      "other_ms": 0,
+      "messages": 10,
+      "wire_messages": 2
+    },
+    "request_build_detail": {
+      "records_ms": 0,
+      "system_ms": 0,
+      "headers_ms": 0,
+      "cache_break_record_ms": 1,
+      "plans_ms": 0,
+      "retry_setup_ms": 0,
+      "sent_build_ms": 0,
+      "record_attempt_ms": 0,
+      "other_ms": 0,
+      "sent_build_safety_context_ms": 0,
+      "sent_build_cache_breakpoints_ms": 0,
+      "sent_build_surrogate_scan_ms": 0
+    },
+    "first_content_frame_ms": 2475,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2026-12-24T11:31:40.411Z"
+  }
+}

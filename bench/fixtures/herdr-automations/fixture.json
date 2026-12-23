@@ -1,0 +1,7 @@
+{
+  "name": "herdr-automations",
+  "repo": "https://github.com/DnzzL/herdr-automations.git",
+  "commit": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "why": "Created in August 2026, after the model's training data: the agent cannot answer from memory.",
+  "ingest": ["README.md", "CONTEXT.md", "docs/adr/*.md"]
+}

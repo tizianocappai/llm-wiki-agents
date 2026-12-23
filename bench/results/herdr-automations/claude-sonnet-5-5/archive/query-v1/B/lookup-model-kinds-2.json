@@ -1,0 +1,227 @@
+{
+  "id": "lookup-model-kinds",
+  "kind": "lookup",
+  "cond": "B",
+  "rep": 2,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.353 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 111625,
+    "output_tokens": 2019,
+    "cache_read_tokens": 97362,
+    "cost_usd": 0.08695019999999999,
+    "turns": 9,
+    "duration_ms": 27719,
+    "permission_denials": 1,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    true,
+    false,
+    false,
+    false
+  ],
+  "score": 0.4,
+  "answer": "The wiki names the list and where it lives, but it doesn't say which agent kinds are on it. That part is [not in wiki].\n\n**Where it's defined:** `modelFlagKinds` is an allowlist in the `config` package. `config.KindAcceptsModel` checks the agent kind against it. Config loading applies that check ([config](wiki/entities/config.md), [ADR 0003](wiki/sources/adr-0003-model-names-are-not-validated.md)). The wiki doesn't give the file path.\n\n**What the setting does:**\n- `model:` becomes `--model <value>` on the agent. The model name itself is never validated.\n- Only the agent kind is checked, because Herdr forwards the flag verbatim and a kind without `--model` fails to start.\n- The list is a known-good allowlist, not a safety gate. Herdr 0.8.2 accepts 22 kinds, which is more than the table lists, so a kind missing from it gets a false rejection.\n- It needs updating by hand when a new agent kind appears.\n\n**Not covered:** the actual kinds in `modelFlagKinds`. The wiki has no page that lists them, and the codebase snapshot page doesn't either. To get them, I'd read the config source directly. The `raw/` folder only holds docs and ADRs, so the answer isn't there. I can do that and file the result in `wiki/syntheses/` if you want.\n\nI appended a query entry to `wiki/log.md`.",
+  "output": {
+    "duration_api_ms": 15496,
+    "stop_reason": "end_turn",
+    "session_id": "57a38bbf-79bc-48a8-9e75-976bb77a1159",
+    "total_cost_usd": 0.08695019999999999,
+    "usage": {
+      "input_tokens": 14,
+      "cache_creation_input_tokens": 14249,
+      "cache_read_input_tokens": 97362,
+      "output_tokens": 2019,
+      "output_tokens_details": {
+        "thinking_tokens": 35
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 14249,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 477,
+          "cache_read_input_tokens": 19148,
+          "cache_creation_input_tokens": 439,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 439
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-sonnet-5-5": {
+        "inputTokens": 14,
+        "outputTokens": 2019,
+        "cacheReadInputTokens": 97362,
+        "cacheCreationInputTokens": 14249,
+        "webSearchRequests": 0,
+        "costUSD": 0.08695019999999999,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 35,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 14249,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_01CwVTBW5gvkAcvPzy6icyHV",
+        "tool_input": {
+          "command": "printf '\\n## [2026-12-23] query | Which agent kinds take the model setting, and where is the list defined\\n\\nAnswered from config entity and ADR 0003: list is `modelFlagKinds` (checked via `config.KindAcceptsModel`); the kinds themselves are [not in wiki]. Nothing filed.\\n' >> wiki/log.md"
+        }
+      }
+    ],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 9,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "The wiki names the list and where it lives, but it doesn't say which agent kinds are on it. That part is [not in wiki].\n\n**Where it's defined:** `modelFlagKinds` is an allowlist in the `config` package. `config.KindAcceptsModel` checks the agent kind against it. Config loading applies that check ([config](wiki/entities/config.md), [ADR 0003](wiki/sources/adr-0003-model-names-are-not-validated.md)). The wiki doesn't give the file path.\n\n**What the setting does:**\n- `model:` becomes `--model <value>` on the agent. The model name itself is never validated.\n- Only the agent kind is checked, because Herdr forwards the flag verbatim and a kind without `--model` fails to start.\n- The list is a known-good allowlist, not a safety gate. Herdr 0.8.2 accepts 22 kinds, which is more than the table lists, so a kind missing from it gets a false rejection.\n- It needs updating by hand when a new agent kind appears.\n\n**Not covered:** the actual kinds in `modelFlagKinds`. The wiki has no page that lists them, and the codebase snapshot page doesn't either. To get them, I'd read the config source directly. The `raw/` folder only holds docs and ADRs, so the answer isn't there. I can do that and file the result in `wiki/syntheses/` if you want.\n\nI appended a query entry to `wiki/log.md`.",
+    "ttft_ms": 1800,
+    "type": "result",
+    "duration_ms": 27719,
+    "uuid": "a95bcd21-1cba-4b4c-a965-bc6afb6925bd",
+    "tool_calls": {
+      "refused": {
+        "read_only": 0,
+        "sent": 0,
+        "may_change": 1
+      },
+      "not_refused": {
+        "read_only": 6,
+        "sent": 0,
+        "may_change": 1
+      }
+    },
+    "ttft_stream_ms": 1311,
+    "time_to_request_ms": 779,
+    "time_to_request_phases_ms": {
+      "other": 1,
+      "system_prompt": 63,
+      "resume_other": 0,
+      "process_user_input": 0,
+      "input_attachments": 3,
+      "input_hooks": 0,
+      "conversation_append": 0,
+      "tool_pool_refresh": 0,
+      "init_message": 1,
+      "init_frame_send": 0,
+      "engine_pickup": 0,
+      "loop_entry": 3,
+      "message_prep": 1,
+      "model_config_wait": 0,
+      "autocompact": 0,
+      "request_announcements": 704,
+      "query_setup": 0,
+      "model_gates": 0,
+      "tool_schema_build": 1,
+      "message_normalization": 0,
+      "client_creation": 1,
+      "request_build": 1
+    },
+    "turn_start_resume_kind": "none",
+    "process_turn_index": 0,
+    "time_to_request_loop_lag_ms": 1,
+    "time_to_request_cpu_ms": 86,
+    "time_to_request_major_faults": 1,
+    "input_attachments_detail": {
+      "slowest_producer": "deferred_tools_delta",
+      "slowest_producer_ms": 1,
+      "cpu_ms": 1,
+      "major_faults": 0,
+      "setup_ms": 0,
+      "prompt_producers_ms": 0,
+      "ambient_start_ms": 0,
+      "ambient_wait_ms": 1,
+      "render_ms": 0,
+      "producers": 42,
+      "token_counts": 0
+    },
+    "tool_schema_build_detail": {
+      "betas_ms": 0,
+      "waits_ms": 0,
+      "placement_ms": 0,
+      "render_ms": 1,
+      "after_ms": 0,
+      "other_ms": 0,
+      "tools": 6,
+      "new_schemas": 6
+    },
+    "message_normalization_detail": {
+      "before_ms": 0,
+      "normalize_ms": 0,
+      "images_ms": 0,
+      "post_process_ms": 0,
+      "after_ms": 0,
+      "other_ms": 0,
+      "messages": 10,
+      "wire_messages": 2
+    },
+    "request_build_detail": {
+      "records_ms": 0,
+      "system_ms": 0,
+      "headers_ms": 0,
+      "cache_break_record_ms": 1,
+      "plans_ms": 0,
+      "retry_setup_ms": 0,
+      "sent_build_ms": 0,
+      "record_attempt_ms": 0,
+      "other_ms": 0,
+      "sent_build_safety_context_ms": 0,
+      "sent_build_cache_breakpoints_ms": 0,
+      "sent_build_surrogate_scan_ms": 0
+    },
+    "first_content_frame_ms": 1311,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2026-12-24T11:31:40.411Z"
+  }
+}

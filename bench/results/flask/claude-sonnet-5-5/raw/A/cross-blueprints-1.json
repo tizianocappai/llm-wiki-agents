@@ -1,0 +1,205 @@
+{
+  "id": "cross-blueprints",
+  "kind": "cross-cutting",
+  "cond": "A",
+  "rep": 1,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.353 (Claude Code)",
+  "date": "2026-12-22",
+  "fixture": "22d924701a6ae2e4cd01e9a15bbaf3946094af65",
+  "metrics": {
+    "input_tokens": 52130,
+    "output_tokens": 3068,
+    "cache_read_tokens": 39167,
+    "cost_usd": 0.0864327,
+    "turns": 8,
+    "duration_ms": 27646,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    true,
+    true
+  ],
+  "score": 1.0,
+  "answer": "A blueprint doesn't touch the app when you define it. It records what you want to do and replays it later, when it's registered. All paths below are in `src/flask/sansio/`.\n\n## How a blueprint works internally\n\n**It's a `Scaffold`.** `Blueprint` (`blueprints.py:119`) subclasses `Scaffold`, the same base class as the app. That's why it has the same decorators (`route`, `before_request`, `errorhandler` and so on). Scaffold-level state like `view_functions`, `error_handler_spec` and `before_request_funcs` is stored on the blueprint itself.\n\n**Deferred setup.** `__init__` (`blueprints.py:174`) validates the name (not empty, no dots). It also creates `deferred_functions`, a list of callbacks, and `_blueprints`, a list of nested `(blueprint, options)` pairs.\n\n- `record(func)` (`blueprints.py:224`) appends a callback to `deferred_functions`.\n- `record_once(func)` (`blueprints.py:233`) wraps the callback so it only runs if `state.first_registration` is true. Blueprint-wide things like `app_template_filter` use this, so registering the blueprint twice doesn't duplicate them.\n- `Blueprint.add_url_rule` (`blueprints.py:413`) doesn't add a route. It rejects dots in the endpoint and view name, then records `lambda s: s.add_url_rule(...)`.\n\n**Setup methods lock after first registration.** Methods decorated with `@setupmethod` call `_check_setup_finished` (`blueprints.py:213`). Once `_got_registered_once` is set, they raise `AssertionError`, because later changes wouldn't be applied consistently to apps that already registered it.\n\n**`BlueprintSetupState`** (`blueprints.py:34`) is the temporary object passed to every deferred callback. It resolves the effective settings, where options passed at registration win over the blueprint's own defaults:\n- `subdomain`\n- `url_prefix`\n- `name` and `name_prefix`\n- `url_defaults`, with the registration options merged over the blueprint's\n\nIts `add_url_rule` (`blueprints.py:87`) does the translation to the real app:\n- It joins the prefix and rule with `\"/\".join(prefix.rstrip(\"/\"), rule.lstrip(\"/\"))`.\n- It sets the default subdomain.\n- It merges `defaults`.\n- It calls `app.add_url_rule` with the endpoint `\"{name_prefix}.{name}.{endpoint}\"`, with leading dots stripped.\n\n## What happens on `app.register_blueprint(bp, **options)`\n\n`App.register_blueprint` (`app.py:570`) is a thin wrapper. It's a `@setupmethod`, so it can't be called after the app has started handling requests. It just calls `blueprint.register(self, options)`. The real work is in `Blueprint.register` (`blueprints.py:273`), which does these steps in order:\n\n1. **Compute the registered name.** It's `name_prefix + \".\" + (options[\"name\"] or self.name)`, with leading dots stripped.\n2. **Reject duplicates.** If that name is already in `app.blueprints`, it raises `ValueError` (since 2.1). The message says whether it's the same or a different blueprint and suggests passing `name=`.\n3. **Work out the registration flags.**\n   - `first_bp_registration` is true if this blueprint object isn't yet in the app under any name.\n   - `first_name_registration` is true if this name is new.\n4. **Record it.** It sets `app.blueprints[name] = self` and `self._got_registered_once = True`, which locks further setup.\n5. **Create the state.** `make_setup_state` builds the `BlueprintSetupState`. Subclasses can override this to return their own state class.\n6. **Add the static route.** If the blueprint has a static folder, it adds `<static_url_path>/<path:filename>` with endpoint `static`.\n7. **Merge scaffold data into the app** via `_merge_blueprint_funcs` (`blueprints.py:379`). This runs only if it's the first registration of this object or of this name.\n   - Error handlers, view functions, and the before/after/teardown request, url-default, url-value-preprocessor and context-processor functions are copied into the app's dicts.\n   - They're keyed under the blueprint's dotted name, so they only fire for that blueprint's requests. Keys of `None`, meaning app-wide `app_*` handlers, become just `name`.\n8. **Replay the deferred functions.** Each callback in `deferred_functions` is called with the state. This is the step where routes actually reach the app's URL map, along with the `app_*` template filters and similar items.\n9. **Register CLI commands.** `cli_group` decides how, and the default is a sentinel.\n   - `None` merges the commands directly into `app.cli`.\n   - The sentinel default adds the blueprint's `cli` group under the blueprint's name.\n   - A string adds the group under that string.\n10. **Recurse into nested blueprints** (`blueprints.py:349`). For each child registered via `Blueprint.register_blueprint` (which only appends to `_blueprints`), it:\n    - joins subdomains child-first, as `child.parent`;\n    - joins URL prefixes parent-first;\n    - sets `name_prefix` to the parent's full name;\n    - calls `child.register(app, bp_options)`.\n\n    Children therefore get dotted names like `parent.child`, and endpoints like `parent.child.view`.\n\n## Consequences\n\n- The same blueprint can be registered several times under different names, prefixes or subdomains. Only `record_once` items and the one-time merges in step 7 are guarded against duplication.\n- Because routes are created at registration time, `url_prefix` and `subdomain` can differ per registration without changing the blueprint.\n- Nothing is applied until registration. Decorating a blueprint only fills `deferred_functions` and the scaffold dicts.",
+  "output": {
+    "duration_api_ms": 20953,
+    "stop_reason": "end_turn",
+    "session_id": "efe02184-a47c-4f68-a6b4-493ebd45c67f",
+    "total_cost_usd": 0.0864327,
+    "usage": {
+      "input_tokens": 8,
+      "cache_creation_input_tokens": 12955,
+      "cache_read_input_tokens": 39167,
+      "output_tokens": 3068,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 12955,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 1995,
+          "cache_read_input_tokens": 15478,
+          "cache_creation_input_tokens": 2815,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 2815
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-sonnet-5-5": {
+        "inputTokens": 8,
+        "outputTokens": 3068,
+        "cacheReadInputTokens": 39167,
+        "cacheCreationInputTokens": 12955,
+        "webSearchRequests": 0,
+        "costUSD": 0.0864327,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 12955,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 8,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "A blueprint doesn't touch the app when you define it. It records what you want to do and replays it later, when it's registered. All paths below are in `src/flask/sansio/`.\n\n## How a blueprint works internally\n\n**It's a `Scaffold`.** `Blueprint` (`blueprints.py:119`) subclasses `Scaffold`, the same base class as the app. That's why it has the same decorators (`route`, `before_request`, `errorhandler` and so on). Scaffold-level state like `view_functions`, `error_handler_spec` and `before_request_funcs` is stored on the blueprint itself.\n\n**Deferred setup.** `__init__` (`blueprints.py:174`) validates the name (not empty, no dots). It also creates `deferred_functions`, a list of callbacks, and `_blueprints`, a list of nested `(blueprint, options)` pairs.\n\n- `record(func)` (`blueprints.py:224`) appends a callback to `deferred_functions`.\n- `record_once(func)` (`blueprints.py:233`) wraps the callback so it only runs if `state.first_registration` is true. Blueprint-wide things like `app_template_filter` use this, so registering the blueprint twice doesn't duplicate them.\n- `Blueprint.add_url_rule` (`blueprints.py:413`) doesn't add a route. It rejects dots in the endpoint and view name, then records `lambda s: s.add_url_rule(...)`.\n\n**Setup methods lock after first registration.** Methods decorated with `@setupmethod` call `_check_setup_finished` (`blueprints.py:213`). Once `_got_registered_once` is set, they raise `AssertionError`, because later changes wouldn't be applied consistently to apps that already registered it.\n\n**`BlueprintSetupState`** (`blueprints.py:34`) is the temporary object passed to every deferred callback. It resolves the effective settings, where options passed at registration win over the blueprint's own defaults:\n- `subdomain`\n- `url_prefix`\n- `name` and `name_prefix`\n- `url_defaults`, with the registration options merged over the blueprint's\n\nIts `add_url_rule` (`blueprints.py:87`) does the translation to the real app:\n- It joins the prefix and rule with `\"/\".join(prefix.rstrip(\"/\"), rule.lstrip(\"/\"))`.\n- It sets the default subdomain.\n- It merges `defaults`.\n- It calls `app.add_url_rule` with the endpoint `\"{name_prefix}.{name}.{endpoint}\"`, with leading dots stripped.\n\n## What happens on `app.register_blueprint(bp, **options)`\n\n`App.register_blueprint` (`app.py:570`) is a thin wrapper. It's a `@setupmethod`, so it can't be called after the app has started handling requests. It just calls `blueprint.register(self, options)`. The real work is in `Blueprint.register` (`blueprints.py:273`), which does these steps in order:\n\n1. **Compute the registered name.** It's `name_prefix + \".\" + (options[\"name\"] or self.name)`, with leading dots stripped.\n2. **Reject duplicates.** If that name is already in `app.blueprints`, it raises `ValueError` (since 2.1). The message says whether it's the same or a different blueprint and suggests passing `name=`.\n3. **Work out the registration flags.**\n   - `first_bp_registration` is true if this blueprint object isn't yet in the app under any name.\n   - `first_name_registration` is true if this name is new.\n4. **Record it.** It sets `app.blueprints[name] = self` and `self._got_registered_once = True`, which locks further setup.\n5. **Create the state.** `make_setup_state` builds the `BlueprintSetupState`. Subclasses can override this to return their own state class.\n6. **Add the static route.** If the blueprint has a static folder, it adds `<static_url_path>/<path:filename>` with endpoint `static`.\n7. **Merge scaffold data into the app** via `_merge_blueprint_funcs` (`blueprints.py:379`). This runs only if it's the first registration of this object or of this name.\n   - Error handlers, view functions, and the before/after/teardown request, url-default, url-value-preprocessor and context-processor functions are copied into the app's dicts.\n   - They're keyed under the blueprint's dotted name, so they only fire for that blueprint's requests. Keys of `None`, meaning app-wide `app_*` handlers, become just `name`.\n8. **Replay the deferred functions.** Each callback in `deferred_functions` is called with the state. This is the step where routes actually reach the app's URL map, along with the `app_*` template filters and similar items.\n9. **Register CLI commands.** `cli_group` decides how, and the default is a sentinel.\n   - `None` merges the commands directly into `app.cli`.\n   - The sentinel default adds the blueprint's `cli` group under the blueprint's name.\n   - A string adds the group under that string.\n10. **Recurse into nested blueprints** (`blueprints.py:349`). For each child registered via `Blueprint.register_blueprint` (which only appends to `_blueprints`), it:\n    - joins subdomains child-first, as `child.parent`;\n    - joins URL prefixes parent-first;\n    - sets `name_prefix` to the parent's full name;\n    - calls `child.register(app, bp_options)`.\n\n    Children therefore get dotted names like `parent.child`, and endpoints like `parent.child.view`.\n\n## Consequences\n\n- The same blueprint can be registered several times under different names, prefixes or subdomains. Only `record_once` items and the one-time merges in step 7 are guarded against duplication.\n- Because routes are created at registration time, `url_prefix` and `subdomain` can differ per registration without changing the blueprint.\n- Nothing is applied until registration. Decorating a blueprint only fills `deferred_functions` and the scaffold dicts.",
+    "ttft_ms": 7742,
+    "type": "result",
+    "duration_ms": 27646,
+    "uuid": "32eca7ba-4ed5-420b-8e9f-b9e58f0fb9d4",
+    "ttft_stream_ms": 7216,
+    "time_to_request_ms": 6095,
+    "time_to_request_phases_ms": {
+      "other": 1,
+      "system_prompt": 24,
+      "resume_other": 0,
+      "process_user_input": 1,
+      "input_attachments": 1,
+      "input_hooks": 0,
+      "conversation_append": 0,
+      "tool_pool_refresh": 0,
+      "init_message": 1,
+      "init_frame_send": 0,
+      "engine_pickup": 0,
+      "loop_entry": 1,
+      "message_prep": 0,
+      "model_config_wait": 0,
+      "autocompact": 0,
+      "request_announcements": 6062,
+      "query_setup": 0,
+      "model_gates": 0,
+      "tool_schema_build": 1,
+      "message_normalization": 1,
+      "client_creation": 0,
+      "request_build": 2
+    },
+    "turn_start_resume_kind": "none",
+    "process_turn_index": 0,
+    "time_to_request_loop_lag_ms": 10,
+    "time_to_request_cpu_ms": 113,
+    "time_to_request_major_faults": 1,
+    "input_attachments_detail": {
+      "slowest_producer": "deferred_tools_delta",
+      "slowest_producer_ms": 0,
+      "cpu_ms": 1,
+      "major_faults": 0,
+      "setup_ms": 0,
+      "prompt_producers_ms": 0,
+      "ambient_start_ms": 0,
+      "ambient_wait_ms": 0,
+      "render_ms": 0,
+      "producers": 42,
+      "token_counts": 0
+    },
+    "tool_schema_build_detail": {
+      "betas_ms": 0,
+      "waits_ms": 0,
+      "placement_ms": 0,
+      "render_ms": 1,
+      "after_ms": 0,
+      "other_ms": 0,
+      "tools": 6,
+      "new_schemas": 6
+    },
+    "message_normalization_detail": {
+      "before_ms": 0,
+      "normalize_ms": 0,
+      "images_ms": 0,
+      "post_process_ms": 0,
+      "after_ms": 0,
+      "other_ms": 1,
+      "messages": 10,
+      "wire_messages": 2
+    },
+    "request_build_detail": {
+      "records_ms": 0,
+      "system_ms": 0,
+      "headers_ms": 0,
+      "cache_break_record_ms": 1,
+      "plans_ms": 0,
+      "retry_setup_ms": 0,
+      "sent_build_ms": 0,
+      "record_attempt_ms": 0,
+      "other_ms": 1,
+      "sent_build_safety_context_ms": 0,
+      "sent_build_cache_breakpoints_ms": 0,
+      "sent_build_surrogate_scan_ms": 0
+    },
+    "first_content_frame_ms": 7216,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2026-12-24T11:31:40.411Z"
+  }
+}

@@ -1,0 +1,208 @@
+{
+  "id": "cross-run-flow",
+  "kind": "cross-cutting",
+  "cond": "A",
+  "rep": 2,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.353 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 152104,
+    "output_tokens": 3756,
+    "cache_read_tokens": 123809,
+    "cost_usd": 0.1630929,
+    "turns": 12,
+    "duration_ms": 28390,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "score": 1.0,
+  "answer": "A cron occurrence is picked up by a 30-second polling loop in the daemon. The scheduler never arms a timer for it. I read the code but didn't run anything.\n\n## 1. The tick: `internal/daemon/daemon.go`\n\n1. `daemon.Run(standby)` takes the lock with `acquireLock`. It loads state with `loadState`, picks the backend with `host.Resolve`, and builds `runner.NewWith(host.For(resolved), n)`.\n2. It starts a `time.NewTicker(tickInterval)` (30 s) and calls `evaluate` once straight away, so anything already due doesn't wait a tick.\n3. On each `<-tick.C` it does housekeeping first:\n   - `noSessionLeft` and `shouldRelaunch` decide whether the daemon should exit.\n   - `binaryStamp` and `config.Load` check for a changed binary or backend, which calls `restart`.\n4. Then it calls `evaluate(state, runs, n)`.\n\n## 2. Deciding: `evaluate`, then `schedule.Plan`\n\n5. `evaluate` calls `config.Load()`. It then calls `reportInvalid`, which records broken entries once.\n6. It calls `schedule.Plan(cfg, schedule.State{LastOccurrence: ...}, time.Now())`. This is pure: it writes nothing and fires nothing.\n   - **Parsing:** for each enabled automation it parses the cron with `config.CronParser.Parse`.\n   - **First sight:** an automation with no last occurrence gets a `Register` decision. It starts counting from now.\n   - **Finding the due occurrence:** otherwise `due(sched, last, now)` finds the latest occurrence at or before `now`. It also counts how many earlier ones were skipped.\n   - **Bookkeeping:** `Plan` stores that occurrence in `LastOccurrence` and sets `Changed`.\n   - **Paused:** if `cfg.Paused`, it returns `Paused` and stops there.\n   - **Skipped occurrences:** if any were skipped, it adds a `Missed` decision (\"machine unavailable\").\n   - **Lateness check:** it computes `lateness := now.Sub(occ)`. If that exceeds `a.CatchUp()`, it returns `Missed`.\n   - **Fire:** otherwise it returns `Fire`. The trigger is `TriggerCron`, or `TriggerCatchup` if the occurrence is more than a minute late.\n\n## 3. Acting: back in `evaluate`\n\n7. `evaluate` loops over the decisions. For a `Fire` it logs if the run is late. It then starts a goroutine, `go func(){ runs.Run(a, trigger) }()`, so slow runs don't block the tick.\n8. `Register`, `Missed` and `Paused` decisions go to `recordMissed` or `recordPassedOver`, and are logged. `n.Tick` toasts missed and invalid ones.\n9. If anything changed, `state.save()` persists `LastOccurrence`. A restart therefore won't replay this occurrence.\n\n## 4. The run: `runner.Runner.Run` (`internal/runner/runner.go`)\n\n10. **Overlap check:** `r.inFlight.LoadOrStore(a.Name, true)`. If the previous run is still going, the occurrence is recorded as skipped and returned. It isn't queued.\n11. **Gate:** if the automation has a gate, `runGate` runs it in `a.Repo` with a 60 s timeout. Exit 75 means skip. Any other failure means failed.\n12. `r.record(..., StatusScheduled)` writes the run to history through `history.Append`. It also calls `notifier.Outcome`.\n13. `r.host.Provision(a)` creates the workspace (section 5). On error it records `failed`.\n14. `r.record(..., StatusRunning, session)`.\n15. `r.host.Do(session, a, timeout)` puts the agent to work (section 6). The result is recorded as `done`, or as `failed` or `cancelled` via `statusFor`. If `close_workspace` is set, `host.Close` runs after a successful run.\n\n## 5. Provisioning: `host.live.Provision` (herdr backend)\n\n`Provision` first calls `h.in(a)` to aim at the automation's Herdr session. It then branches on `a.Workspace`:\n- **worktree:** `ops.WorktreeCreate(repo, \"auto/<slug>-<timestamp>\", label)`\n- **existing:** `ops.TabCreate`\n- **root:** `ops.WorkspaceCreate`\n\nEach returns a workspace ID and a pane ID. `Provision` wraps them in a `Session`, tagged with `ops.CurrentSession()`.\n\n## 6. The agent starts working: `host.live.Do`\n\n`Do` calls `workFor(a)`. That returns `agentWork` for a normal prompt, or `hwfWork` if the automation has a `workflow:`. For `agentWork`, `do` runs three steps:\n\n1. **`start`:** it calls `agentNameFor` for the agent name, then `ops.AgentStart(name, agent, paneID, args)`.\n   - `agentArgs` adds `--model` and `--mcp-config` in front of the user's `agent_args`.\n   - If Herdr says `CodePaneBusy`, the pane has no shell yet. It retries every 5 s for up to 2 minutes.\n   - If Herdr says `CodeNameTaken`, it falls back to `paneAgentName`.\n2. **`submit`:** it calls `ops.AgentSubmit(paneID, prompt)`. If Herdr says `CodeStalled`, it escalates:\n   - `working` polls `ops.AgentStatus` to see whether the agent left idle.\n   - Then `AgentSubmitPending`, which presses Enter.\n   - Then it retypes the prompt.\n   - If the agent still isn't working, it gives up.\n\n   The agent is working from the point where `AgentStatus` stops reporting `idle`.\n3. **`await`:** it loops on `ops.AgentWait` in 30 s slices until the agent settles, the timeout expires, or the agent disappears. A vanished agent goes to `agentGoneOutcome`, which returns either `ErrCancelled` or a crash error.\n\n## If the backend is `hc`\n\nThe sequence is the same up to step 15, and only the host differs. `hcHost.Provision` runs `hcArgv`, then `worktree` (which uses `WorktreeAdd`) if needed, then `ops.Run(cwd, labels, argv)`. It launches the agent with the prompt in one call, so there is no separate submit step. `hcHost.Do` then waits on `ops.Wait` for the agent's turn to finish.",
+  "output": {
+    "duration_api_ms": 27742,
+    "stop_reason": "end_turn",
+    "session_id": "f68356c2-ae30-400a-806e-f79ce966d9f3",
+    "total_cost_usd": 0.1630929,
+    "usage": {
+      "input_tokens": 14,
+      "cache_creation_input_tokens": 28281,
+      "cache_read_input_tokens": 123809,
+      "output_tokens": 3756,
+      "output_tokens_details": {
+        "thinking_tokens": 99
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 28281,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 2272,
+          "cache_read_input_tokens": 31607,
+          "cache_creation_input_tokens": 2012,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 2012
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-sonnet-5-5": {
+        "inputTokens": 14,
+        "outputTokens": 3756,
+        "cacheReadInputTokens": 123809,
+        "cacheCreationInputTokens": 28281,
+        "webSearchRequests": 0,
+        "costUSD": 0.1630929,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 99,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 28281,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 12,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "A cron occurrence is picked up by a 30-second polling loop in the daemon. The scheduler never arms a timer for it. I read the code but didn't run anything.\n\n## 1. The tick: `internal/daemon/daemon.go`\n\n1. `daemon.Run(standby)` takes the lock with `acquireLock`. It loads state with `loadState`, picks the backend with `host.Resolve`, and builds `runner.NewWith(host.For(resolved), n)`.\n2. It starts a `time.NewTicker(tickInterval)` (30 s) and calls `evaluate` once straight away, so anything already due doesn't wait a tick.\n3. On each `<-tick.C` it does housekeeping first:\n   - `noSessionLeft` and `shouldRelaunch` decide whether the daemon should exit.\n   - `binaryStamp` and `config.Load` check for a changed binary or backend, which calls `restart`.\n4. Then it calls `evaluate(state, runs, n)`.\n\n## 2. Deciding: `evaluate`, then `schedule.Plan`\n\n5. `evaluate` calls `config.Load()`. It then calls `reportInvalid`, which records broken entries once.\n6. It calls `schedule.Plan(cfg, schedule.State{LastOccurrence: ...}, time.Now())`. This is pure: it writes nothing and fires nothing.\n   - **Parsing:** for each enabled automation it parses the cron with `config.CronParser.Parse`.\n   - **First sight:** an automation with no last occurrence gets a `Register` decision. It starts counting from now.\n   - **Finding the due occurrence:** otherwise `due(sched, last, now)` finds the latest occurrence at or before `now`. It also counts how many earlier ones were skipped.\n   - **Bookkeeping:** `Plan` stores that occurrence in `LastOccurrence` and sets `Changed`.\n   - **Paused:** if `cfg.Paused`, it returns `Paused` and stops there.\n   - **Skipped occurrences:** if any were skipped, it adds a `Missed` decision (\"machine unavailable\").\n   - **Lateness check:** it computes `lateness := now.Sub(occ)`. If that exceeds `a.CatchUp()`, it returns `Missed`.\n   - **Fire:** otherwise it returns `Fire`. The trigger is `TriggerCron`, or `TriggerCatchup` if the occurrence is more than a minute late.\n\n## 3. Acting: back in `evaluate`\n\n7. `evaluate` loops over the decisions. For a `Fire` it logs if the run is late. It then starts a goroutine, `go func(){ runs.Run(a, trigger) }()`, so slow runs don't block the tick.\n8. `Register`, `Missed` and `Paused` decisions go to `recordMissed` or `recordPassedOver`, and are logged. `n.Tick` toasts missed and invalid ones.\n9. If anything changed, `state.save()` persists `LastOccurrence`. A restart therefore won't replay this occurrence.\n\n## 4. The run: `runner.Runner.Run` (`internal/runner/runner.go`)\n\n10. **Overlap check:** `r.inFlight.LoadOrStore(a.Name, true)`. If the previous run is still going, the occurrence is recorded as skipped and returned. It isn't queued.\n11. **Gate:** if the automation has a gate, `runGate` runs it in `a.Repo` with a 60 s timeout. Exit 75 means skip. Any other failure means failed.\n12. `r.record(..., StatusScheduled)` writes the run to history through `history.Append`. It also calls `notifier.Outcome`.\n13. `r.host.Provision(a)` creates the workspace (section 5). On error it records `failed`.\n14. `r.record(..., StatusRunning, session)`.\n15. `r.host.Do(session, a, timeout)` puts the agent to work (section 6). The result is recorded as `done`, or as `failed` or `cancelled` via `statusFor`. If `close_workspace` is set, `host.Close` runs after a successful run.\n\n## 5. Provisioning: `host.live.Provision` (herdr backend)\n\n`Provision` first calls `h.in(a)` to aim at the automation's Herdr session. It then branches on `a.Workspace`:\n- **worktree:** `ops.WorktreeCreate(repo, \"auto/<slug>-<timestamp>\", label)`\n- **existing:** `ops.TabCreate`\n- **root:** `ops.WorkspaceCreate`\n\nEach returns a workspace ID and a pane ID. `Provision` wraps them in a `Session`, tagged with `ops.CurrentSession()`.\n\n## 6. The agent starts working: `host.live.Do`\n\n`Do` calls `workFor(a)`. That returns `agentWork` for a normal prompt, or `hwfWork` if the automation has a `workflow:`. For `agentWork`, `do` runs three steps:\n\n1. **`start`:** it calls `agentNameFor` for the agent name, then `ops.AgentStart(name, agent, paneID, args)`.\n   - `agentArgs` adds `--model` and `--mcp-config` in front of the user's `agent_args`.\n   - If Herdr says `CodePaneBusy`, the pane has no shell yet. It retries every 5 s for up to 2 minutes.\n   - If Herdr says `CodeNameTaken`, it falls back to `paneAgentName`.\n2. **`submit`:** it calls `ops.AgentSubmit(paneID, prompt)`. If Herdr says `CodeStalled`, it escalates:\n   - `working` polls `ops.AgentStatus` to see whether the agent left idle.\n   - Then `AgentSubmitPending`, which presses Enter.\n   - Then it retypes the prompt.\n   - If the agent still isn't working, it gives up.\n\n   The agent is working from the point where `AgentStatus` stops reporting `idle`.\n3. **`await`:** it loops on `ops.AgentWait` in 30 s slices until the agent settles, the timeout expires, or the agent disappears. A vanished agent goes to `agentGoneOutcome`, which returns either `ErrCancelled` or a crash error.\n\n## If the backend is `hc`\n\nThe sequence is the same up to step 15, and only the host differs. `hcHost.Provision` runs `hcArgv`, then `worktree` (which uses `WorktreeAdd`) if needed, then `ops.Run(cwd, labels, argv)`. It launches the agent with the prompt in one call, so there is no separate submit step. `hcHost.Do` then waits on `ops.Wait` for the agent's turn to finish.",
+    "ttft_ms": 1413,
+    "type": "result",
+    "duration_ms": 28390,
+    "uuid": "5a48daf9-aa33-4d46-8db7-5a9d64e98c2f",
+    "ttft_stream_ms": 1272,
+    "time_to_request_ms": 411,
+    "time_to_request_phases_ms": {
+      "other": 1,
+      "system_prompt": 26,
+      "resume_other": 0,
+      "process_user_input": 0,
+      "input_attachments": 2,
+      "input_hooks": 0,
+      "conversation_append": 0,
+      "tool_pool_refresh": 1,
+      "init_message": 1,
+      "init_frame_send": 0,
+      "engine_pickup": 1,
+      "loop_entry": 1,
+      "message_prep": 1,
+      "model_config_wait": 0,
+      "autocompact": 0,
+      "request_announcements": 374,
+      "query_setup": 0,
+      "model_gates": 0,
+      "tool_schema_build": 1,
+      "message_normalization": 1,
+      "client_creation": 0,
+      "request_build": 1
+    },
+    "turn_start_resume_kind": "none",
+    "process_turn_index": 0,
+    "time_to_request_loop_lag_ms": 2,
+    "time_to_request_cpu_ms": 73,
+    "time_to_request_major_faults": 1,
+    "input_attachments_detail": {
+      "slowest_producer": "deferred_tools_delta",
+      "slowest_producer_ms": 1,
+      "cpu_ms": 1,
+      "major_faults": 0,
+      "setup_ms": 0,
+      "prompt_producers_ms": 0,
+      "ambient_start_ms": 0,
+      "ambient_wait_ms": 0,
+      "render_ms": 0,
+      "producers": 42,
+      "token_counts": 0
+    },
+    "tool_schema_build_detail": {
+      "betas_ms": 0,
+      "waits_ms": 0,
+      "placement_ms": 0,
+      "render_ms": 1,
+      "after_ms": 0,
+      "other_ms": 0,
+      "tools": 6,
+      "new_schemas": 6
+    },
+    "message_normalization_detail": {
+      "before_ms": 0,
+      "normalize_ms": 0,
+      "images_ms": 0,
+      "post_process_ms": 0,
+      "after_ms": 0,
+      "other_ms": 1,
+      "messages": 10,
+      "wire_messages": 2
+    },
+    "request_build_detail": {
+      "records_ms": 0,
+      "system_ms": 0,
+      "headers_ms": 0,
+      "cache_break_record_ms": 1,
+      "plans_ms": 0,
+      "retry_setup_ms": 0,
+      "sent_build_ms": 0,
+      "record_attempt_ms": 0,
+      "other_ms": 0,
+      "sent_build_safety_context_ms": 0,
+      "sent_build_cache_breakpoints_ms": 0,
+      "sent_build_surrogate_scan_ms": 0
+    },
+    "first_content_frame_ms": 1272,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2026-12-24T11:31:40.411Z"
+  }
+}

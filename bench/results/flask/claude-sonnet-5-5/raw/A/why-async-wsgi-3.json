@@ -1,0 +1,206 @@
+{
+  "id": "why-async-wsgi",
+  "kind": "decision",
+  "cond": "A",
+  "rep": 3,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.353 (Claude Code)",
+  "date": "2026-12-22",
+  "fixture": "22d924701a6ae2e4cd01e9a15bbaf3946094af65",
+  "metrics": {
+    "input_tokens": 32874,
+    "output_tokens": 1532,
+    "cache_read_tokens": 25383,
+    "cost_usd": 0.04781030000000001,
+    "turns": 5,
+    "duration_ms": 18695,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    true,
+    true,
+    false
+  ],
+  "score": 0.75,
+  "answer": "## How it works\n\nFlask runs async views by turning them into sync calls at the point where it invokes them.\n\n- **Where it happens:** `Flask.ensure_sync` (`src/flask/app.py:966`) checks `iscoroutinefunction(func)`. A plain `def` function is returned unchanged. An `async def` function goes to `Flask.async_to_sync` (`app.py:980`).\n- **How the wrapping works:** `async_to_sync` imports `asgiref.sync.async_to_sync` and wraps the coroutine function with it. The wrapper starts an event loop in a thread, runs the coroutine there, blocks until it finishes, and returns the result. The WSGI worker never sees a coroutine.\n- **Where it applies:** `ensure_sync` is called from many places, not only the view dispatch at `app.py:902`. Those places are:\n  - before-request, after-request and teardown functions\n  - error handlers\n  - context processors\n  - signal receivers, through `_async_wrapper=self.ensure_sync`\n  - the `dispatch_request` calls in class-based views (`views.py:110`, `views.py:191`)\n- **Dependency:** `asgiref` is optional. Without `pip install flask[async]`, an async view raises a `RuntimeError` telling you to install the extra.\n- **Customising it:** Both methods are documented as override points. That lets you swap in a different bridge.\n\n## Why it was designed this way\n\nThe code and docs (`docs/async-await.rst`) say what the design does and what it costs. They don't give the maintainers' reasoning, so the reasons below are my inference.\n\n- **Flask is a WSGI framework.** WSGI is a synchronous, one-request-per-call interface. Making Flask natively ASGI would mean a different core, and Quart exists for that. The docs describe it as a reimplementation of Flask on ASGI.\n- **Compatibility.** Wrapping at the call site keeps the WSGI contract and existing servers, extensions and sync code working. Async is opt-in per function, and mixing sync and async views in one app works.\n- **What you gain:** You can use `await` inside a view, for example to run several IO calls concurrently with `asyncio.gather`.\n- **What you don't gain:** The docs say each request still occupies one worker, so concurrency capacity is unchanged. Async isn't inherently faster. The docs also say this support is less performant than async-first frameworks.\n- **Background tasks don't survive.** The loop stops when the view's coroutine finishes, so tasks from `asyncio.create_task` are cancelled. The docs suggest a task queue. They also suggest serving Flask under ASGI with asgiref's `WsgiToAsgi` adapter, which keeps a loop running.\n\nIf most of your code is async, the docs recommend Quart. Gevent is the alternative way to get concurrency without ASGI.",
+  "output": {
+    "duration_api_ms": 12196,
+    "stop_reason": "end_turn",
+    "session_id": "599a91f7-9803-41cc-ba2c-795a5d8b1931",
+    "total_cost_usd": 0.04781030000000001,
+    "usage": {
+      "input_tokens": 6,
+      "cache_creation_input_tokens": 7485,
+      "cache_read_input_tokens": 25383,
+      "output_tokens": 1532,
+      "output_tokens_details": {
+        "thinking_tokens": 34
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 7485,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 949,
+          "cache_read_input_tokens": 11108,
+          "cache_creation_input_tokens": 1715,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 1715
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-sonnet-5-5": {
+        "inputTokens": 6,
+        "outputTokens": 1532,
+        "cacheReadInputTokens": 25383,
+        "cacheCreationInputTokens": 7485,
+        "webSearchRequests": 0,
+        "costUSD": 0.04781030000000001,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 34,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 7485,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 5,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "## How it works\n\nFlask runs async views by turning them into sync calls at the point where it invokes them.\n\n- **Where it happens:** `Flask.ensure_sync` (`src/flask/app.py:966`) checks `iscoroutinefunction(func)`. A plain `def` function is returned unchanged. An `async def` function goes to `Flask.async_to_sync` (`app.py:980`).\n- **How the wrapping works:** `async_to_sync` imports `asgiref.sync.async_to_sync` and wraps the coroutine function with it. The wrapper starts an event loop in a thread, runs the coroutine there, blocks until it finishes, and returns the result. The WSGI worker never sees a coroutine.\n- **Where it applies:** `ensure_sync` is called from many places, not only the view dispatch at `app.py:902`. Those places are:\n  - before-request, after-request and teardown functions\n  - error handlers\n  - context processors\n  - signal receivers, through `_async_wrapper=self.ensure_sync`\n  - the `dispatch_request` calls in class-based views (`views.py:110`, `views.py:191`)\n- **Dependency:** `asgiref` is optional. Without `pip install flask[async]`, an async view raises a `RuntimeError` telling you to install the extra.\n- **Customising it:** Both methods are documented as override points. That lets you swap in a different bridge.\n\n## Why it was designed this way\n\nThe code and docs (`docs/async-await.rst`) say what the design does and what it costs. They don't give the maintainers' reasoning, so the reasons below are my inference.\n\n- **Flask is a WSGI framework.** WSGI is a synchronous, one-request-per-call interface. Making Flask natively ASGI would mean a different core, and Quart exists for that. The docs describe it as a reimplementation of Flask on ASGI.\n- **Compatibility.** Wrapping at the call site keeps the WSGI contract and existing servers, extensions and sync code working. Async is opt-in per function, and mixing sync and async views in one app works.\n- **What you gain:** You can use `await` inside a view, for example to run several IO calls concurrently with `asyncio.gather`.\n- **What you don't gain:** The docs say each request still occupies one worker, so concurrency capacity is unchanged. Async isn't inherently faster. The docs also say this support is less performant than async-first frameworks.\n- **Background tasks don't survive.** The loop stops when the view's coroutine finishes, so tasks from `asyncio.create_task` are cancelled. The docs suggest a task queue. They also suggest serving Flask under ASGI with asgiref's `WsgiToAsgi` adapter, which keeps a loop running.\n\nIf most of your code is async, the docs recommend Quart. Gevent is the alternative way to get concurrency without ASGI.",
+    "ttft_ms": 7059,
+    "type": "result",
+    "duration_ms": 18695,
+    "uuid": "1a881469-d91b-4818-8a63-eb283f546c43",
+    "ttft_stream_ms": 6765,
+    "time_to_request_ms": 5876,
+    "time_to_request_phases_ms": {
+      "other": 1,
+      "system_prompt": 27,
+      "resume_other": 0,
+      "process_user_input": 1,
+      "input_attachments": 1,
+      "input_hooks": 0,
+      "conversation_append": 0,
+      "tool_pool_refresh": 0,
+      "init_message": 1,
+      "init_frame_send": 0,
+      "engine_pickup": 0,
+      "loop_entry": 1,
+      "message_prep": 0,
+      "model_config_wait": 0,
+      "autocompact": 0,
+      "request_announcements": 5841,
+      "query_setup": 0,
+      "model_gates": 0,
+      "tool_schema_build": 1,
+      "message_normalization": 0,
+      "client_creation": 1,
+      "request_build": 1
+    },
+    "turn_start_resume_kind": "none",
+    "process_turn_index": 0,
+    "time_to_request_loop_lag_ms": 4,
+    "time_to_request_cpu_ms": 109,
+    "time_to_request_major_faults": 1,
+    "input_attachments_detail": {
+      "slowest_producer": "deferred_tools_delta",
+      "slowest_producer_ms": 0,
+      "cpu_ms": 1,
+      "major_faults": 0,
+      "setup_ms": 0,
+      "prompt_producers_ms": 0,
+      "ambient_start_ms": 0,
+      "ambient_wait_ms": 0,
+      "render_ms": 0,
+      "producers": 42,
+      "token_counts": 0
+    },
+    "tool_schema_build_detail": {
+      "betas_ms": 0,
+      "waits_ms": 0,
+      "placement_ms": 0,
+      "render_ms": 1,
+      "after_ms": 0,
+      "other_ms": 0,
+      "tools": 6,
+      "new_schemas": 6
+    },
+    "message_normalization_detail": {
+      "before_ms": 0,
+      "normalize_ms": 0,
+      "images_ms": 0,
+      "post_process_ms": 0,
+      "after_ms": 0,
+      "other_ms": 0,
+      "messages": 10,
+      "wire_messages": 2
+    },
+    "request_build_detail": {
+      "records_ms": 0,
+      "system_ms": 0,
+      "headers_ms": 0,
+      "cache_break_record_ms": 1,
+      "plans_ms": 0,
+      "retry_setup_ms": 0,
+      "sent_build_ms": 0,
+      "record_attempt_ms": 0,
+      "other_ms": 0,
+      "sent_build_safety_context_ms": 0,
+      "sent_build_cache_breakpoints_ms": 0,
+      "sent_build_surrogate_scan_ms": 0
+    },
+    "first_content_frame_ms": 6765,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2026-12-24T11:31:40.411Z"
+  }
+}

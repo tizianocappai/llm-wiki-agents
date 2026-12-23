@@ -1,0 +1,205 @@
+{
+  "id": "lookup-history-file",
+  "kind": "lookup",
+  "cond": "A",
+  "rep": 3,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.353 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 80506,
+    "output_tokens": 1745,
+    "cache_read_tokens": 69563,
+    "cost_usd": 0.0681543,
+    "turns": 7,
+    "duration_ms": 13727,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    true,
+    true
+  ],
+  "score": 1.0,
+  "answer": "Run history is stored in one append-only JSONL file, `history.jsonl`, with one JSON record per line. I only read the code and didn't run anything or look at the file on disk.\n\n**Location**\n\nThe path is `<StateDir>/history.jsonl`, built at `internal/history/history.go:98`. `StateDir()` is defined in `internal/hostpath/hostpath.go:105` and resolves like this:\n\n- If `HERDR_PLUGIN_STATE_DIR` is set (Herdr sets it when running as a plugin), it uses that directory.\n- Otherwise it uses `~/.local/state/herdr/plugins/dnzzl.automations/history.jsonl`. The plugin ID `dnzzl.automations` comes from `hostpath.go:30`.\n\n**What writes it**\n\nAll writes go through `history.Append` (`internal/history/history.go:102`). It creates the state directory if needed, then appends one JSON line. Its callers are:\n\n- **`internal/runner/runner.go`**: `Runner.record` writes a run's lifecycle as separate records (`scheduled`, `running`, then `done`, `failed`, `skipped` or `cancelled`). This happens around lines 63\u201399.\n- **`internal/daemon/daemon.go`**: it writes records for occurrences that never become a run. Those are `invalid` (a broken automation entry, ~line 214), `skipped` for a paused automation (~line 240) and `missed` (~line 255).\n- **`history.MarkSeen` and `history.MarkAllSeen`** (same file, lines 183\u2013217): these append a copy of the run's latest record with `seen: true`, for the panel's inbox.\n\n**Reading**\n\n`history.Runs` replays the file and keeps the latest record per `run_id`, newest first. It skips lines that fail to parse, such as a torn write. `history.LastRun` wraps it. The panel and the TUI don't parse the file themselves. `internal/api/api.go` (`History`) and `internal/pane/pane.go` go through `internal/history`.",
+  "output": {
+    "duration_api_ms": 12604,
+    "stop_reason": "end_turn",
+    "session_id": "b1053904-7698-424d-8d82-c7416951be19",
+    "total_cost_usd": 0.0681543,
+    "usage": {
+      "input_tokens": 12,
+      "cache_creation_input_tokens": 10931,
+      "cache_read_input_tokens": 69563,
+      "output_tokens": 1745,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 10931,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 675,
+          "cache_read_input_tokens": 16043,
+          "cache_creation_input_tokens": 226,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 226
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-sonnet-5-5": {
+        "inputTokens": 12,
+        "outputTokens": 1745,
+        "cacheReadInputTokens": 69563,
+        "cacheCreationInputTokens": 10931,
+        "webSearchRequests": 0,
+        "costUSD": 0.0681543,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 10931,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 7,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "Run history is stored in one append-only JSONL file, `history.jsonl`, with one JSON record per line. I only read the code and didn't run anything or look at the file on disk.\n\n**Location**\n\nThe path is `<StateDir>/history.jsonl`, built at `internal/history/history.go:98`. `StateDir()` is defined in `internal/hostpath/hostpath.go:105` and resolves like this:\n\n- If `HERDR_PLUGIN_STATE_DIR` is set (Herdr sets it when running as a plugin), it uses that directory.\n- Otherwise it uses `~/.local/state/herdr/plugins/dnzzl.automations/history.jsonl`. The plugin ID `dnzzl.automations` comes from `hostpath.go:30`.\n\n**What writes it**\n\nAll writes go through `history.Append` (`internal/history/history.go:102`). It creates the state directory if needed, then appends one JSON line. Its callers are:\n\n- **`internal/runner/runner.go`**: `Runner.record` writes a run's lifecycle as separate records (`scheduled`, `running`, then `done`, `failed`, `skipped` or `cancelled`). This happens around lines 63\u201399.\n- **`internal/daemon/daemon.go`**: it writes records for occurrences that never become a run. Those are `invalid` (a broken automation entry, ~line 214), `skipped` for a paused automation (~line 240) and `missed` (~line 255).\n- **`history.MarkSeen` and `history.MarkAllSeen`** (same file, lines 183\u2013217): these append a copy of the run's latest record with `seen: true`, for the panel's inbox.\n\n**Reading**\n\n`history.Runs` replays the file and keeps the latest record per `run_id`, newest first. It skips lines that fail to parse, such as a torn write. `history.LastRun` wraps it. The panel and the TUI don't parse the file themselves. `internal/api/api.go` (`History`) and `internal/pane/pane.go` go through `internal/history`.",
+    "ttft_ms": 1930,
+    "type": "result",
+    "duration_ms": 13727,
+    "uuid": "e37b34d1-da3f-44fd-9b7f-c1753f32d2f2",
+    "ttft_stream_ms": 1462,
+    "time_to_request_ms": 829,
+    "time_to_request_phases_ms": {
+      "other": 1,
+      "system_prompt": 36,
+      "resume_other": 0,
+      "process_user_input": 1,
+      "input_attachments": 1,
+      "input_hooks": 0,
+      "conversation_append": 0,
+      "tool_pool_refresh": 0,
+      "init_message": 1,
+      "init_frame_send": 0,
+      "engine_pickup": 0,
+      "loop_entry": 2,
+      "message_prep": 0,
+      "model_config_wait": 0,
+      "autocompact": 0,
+      "request_announcements": 784,
+      "query_setup": 0,
+      "model_gates": 0,
+      "tool_schema_build": 2,
+      "message_normalization": 0,
+      "client_creation": 0,
+      "request_build": 1
+    },
+    "turn_start_resume_kind": "none",
+    "process_turn_index": 0,
+    "time_to_request_loop_lag_ms": 2,
+    "time_to_request_cpu_ms": 79,
+    "time_to_request_major_faults": 1,
+    "input_attachments_detail": {
+      "slowest_producer": "deferred_tools_delta",
+      "slowest_producer_ms": 0,
+      "cpu_ms": 1,
+      "major_faults": 0,
+      "setup_ms": 0,
+      "prompt_producers_ms": 0,
+      "ambient_start_ms": 0,
+      "ambient_wait_ms": 0,
+      "render_ms": 0,
+      "producers": 42,
+      "token_counts": 0
+    },
+    "tool_schema_build_detail": {
+      "betas_ms": 0,
+      "waits_ms": 0,
+      "placement_ms": 0,
+      "render_ms": 1,
+      "after_ms": 0,
+      "other_ms": 1,
+      "tools": 6,
+      "new_schemas": 6
+    },
+    "message_normalization_detail": {
+      "before_ms": 0,
+      "normalize_ms": 0,
+      "images_ms": 0,
+      "post_process_ms": 0,
+      "after_ms": 0,
+      "other_ms": 0,
+      "messages": 10,
+      "wire_messages": 2
+    },
+    "request_build_detail": {
+      "records_ms": 0,
+      "system_ms": 0,
+      "headers_ms": 0,
+      "cache_break_record_ms": 1,
+      "plans_ms": 0,
+      "retry_setup_ms": 0,
+      "sent_build_ms": 0,
+      "record_attempt_ms": 0,
+      "other_ms": 0,
+      "sent_build_safety_context_ms": 0,
+      "sent_build_cache_breakpoints_ms": 0,
+      "sent_build_surrogate_scan_ms": 0
+    },
+    "first_content_frame_ms": 1462,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

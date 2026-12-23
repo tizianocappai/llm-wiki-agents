@@ -1,0 +1,206 @@
+{
+  "id": "cross-contexts",
+  "kind": "cross-cutting",
+  "cond": "A",
+  "rep": 3,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.353 (Claude Code)",
+  "date": "2026-12-22",
+  "fixture": "22d924701a6ae2e4cd01e9a15bbaf3946094af65",
+  "metrics": {
+    "input_tokens": 34516,
+    "output_tokens": 2102,
+    "cache_read_tokens": 25029,
+    "cost_usd": 0.0614589,
+    "turns": 4,
+    "duration_ms": 23064,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    true,
+    true,
+    true
+  ],
+  "score": 1.0,
+  "answer": "Flask keeps two separate context objects. Each one is stored in its own `ContextVar`, and the proxies you import (`current_app`, `g`, `request`, `session`) read from those variables.\n\n## The two contexts (`src/flask/ctx.py`)\n\n**`AppContext`** (`ctx.py:238`) holds application-level state. Its `__init__` stores:\n- `self.app`, the Flask app.\n- `self.g`, a fresh `app.app_ctx_globals_class()` instance.\n- `self.url_adapter`, an adapter built with `create_url_adapter(None)`.\n\n**`RequestContext`** (`ctx.py:287`) holds per-request state. It stores:\n- the `Request` object, built from the WSGI environ.\n- the URL adapter.\n- the session.\n- the after-request callbacks.\n\n## Binding: `ContextVar` set and reset\n\nThe variables are defined in `src/flask/globals.py`:\n- `_cv_app` is at line 24.\n- `_cv_request` is at line 42.\n\n**`push()`**\n- `AppContext.push` (`ctx.py:253`) calls `_cv_app.set(self)` and keeps the returned token in `self._cv_tokens`.\n- `RequestContext.push` (`ctx.py:377-388`) first looks at `_cv_app.get(None)`.\n  - If there is no app context, or the active one belongs to a different app, it creates and pushes a new `AppContext`.\n  - Otherwise it reuses the active one.\n  - It then calls `_cv_request.set(self)`. The token and the app context it pushed (or `None` if it reused one) go on `_cv_tokens`.\n- After that, `push` opens the session. It then matches the URL, so custom URL converters can use the session.\n\n**`pop()`**\n- `RequestContext.pop` (`ctx.py:406`) runs `do_teardown_request` and closes the request, but only when it is the outermost push (`len(_cv_tokens) == 1`).\n- It then calls `_cv_request.reset(token)`.\n- If this request context pushed its own app context, it pops that too, which runs `do_teardown_appcontext`.\n- Both `pop` methods check that the context they remove is the one they expect. If it isn't, they raise `AssertionError(\"Popped wrong ... context\")`.\n\nThe token stack is why pushes can nest. You can push the same context several times, and each `pop` restores the previous value.\n\n## The proxies (`globals.py:24-51`)\n\nEach proxy is a werkzeug `LocalProxy` bound to a `ContextVar` and, optionally, an attribute name:\n\n| Proxy | Reads from | Resolves to |\n|---|---|---|\n| `app_ctx` | `_cv_app` | the `AppContext` |\n| `current_app` | `_cv_app`, `\"app\"` | `AppContext.app` |\n| `g` | `_cv_app`, `\"g\"` | `AppContext.g` |\n| `request_ctx` | `_cv_request` | the `RequestContext` |\n| `request` | `_cv_request`, `\"request\"` | `RequestContext.request` |\n| `session` | `_cv_request`, `\"session\"` | `RequestContext.session` |\n\nEvery attribute access or call on a proxy does the lookup again: it gets the variable's current value, then the named attribute. The proxy holds no state of its own, so `request` always means the request of the context active right now.\n\nIf no context is bound, the proxy raises `RuntimeError` with the `_no_app_msg` or `_no_req_msg` text (\"Working outside of application context\" or \"Working outside of request context\").\n\n## What follows from this\n\n- **`g` lives on the app context, not the request context.** It is created per `AppContext`. A normal request pushes a new app context, so `g` is fresh for each request. If you push a request context inside an existing app context for the same app, `g` is shared with the outer one. That is also why `g` works in CLI commands, which push only an app context.\n- **`current_app` works without a request.** You get it with `with app.app_context():`, but `request` and `session` still raise there.\n- **Isolation comes from `ContextVar`.** Each thread, and each asyncio task, sees its own binding. Code that spawns a new thread or greenlet doesn't inherit the context. In that case use `copy_current_request_context` (it uses `RequestContext.copy()`, `ctx.py:337`) or `app.app_context()` explicitly.\n- **Where they're pushed.** `app.py:1060` and `app.py:1079` (`_cv_request.get(None)` and `_cv_app.get(None)`) read the contexts, and the request lifecycle pushes the request context for each WSGI call. The test client and the debugger can keep a context alive after the request ends (`app.py:1521-1522`).",
+  "output": {
+    "duration_api_ms": 16189,
+    "stop_reason": "end_turn",
+    "session_id": "856ef796-f316-4efe-8631-3ff6397cff98",
+    "total_cost_usd": 0.0614589,
+    "usage": {
+      "input_tokens": 6,
+      "cache_creation_input_tokens": 9481,
+      "cache_read_input_tokens": 25029,
+      "output_tokens": 2102,
+      "output_tokens_details": {
+        "thinking_tokens": 22
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 9481,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 1581,
+          "cache_read_input_tokens": 10766,
+          "cache_creation_input_tokens": 4053,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 4053
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-sonnet-5-5": {
+        "inputTokens": 6,
+        "outputTokens": 2102,
+        "cacheReadInputTokens": 25029,
+        "cacheCreationInputTokens": 9481,
+        "webSearchRequests": 0,
+        "costUSD": 0.0614589,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 22,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 9481,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 4,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "Flask keeps two separate context objects. Each one is stored in its own `ContextVar`, and the proxies you import (`current_app`, `g`, `request`, `session`) read from those variables.\n\n## The two contexts (`src/flask/ctx.py`)\n\n**`AppContext`** (`ctx.py:238`) holds application-level state. Its `__init__` stores:\n- `self.app`, the Flask app.\n- `self.g`, a fresh `app.app_ctx_globals_class()` instance.\n- `self.url_adapter`, an adapter built with `create_url_adapter(None)`.\n\n**`RequestContext`** (`ctx.py:287`) holds per-request state. It stores:\n- the `Request` object, built from the WSGI environ.\n- the URL adapter.\n- the session.\n- the after-request callbacks.\n\n## Binding: `ContextVar` set and reset\n\nThe variables are defined in `src/flask/globals.py`:\n- `_cv_app` is at line 24.\n- `_cv_request` is at line 42.\n\n**`push()`**\n- `AppContext.push` (`ctx.py:253`) calls `_cv_app.set(self)` and keeps the returned token in `self._cv_tokens`.\n- `RequestContext.push` (`ctx.py:377-388`) first looks at `_cv_app.get(None)`.\n  - If there is no app context, or the active one belongs to a different app, it creates and pushes a new `AppContext`.\n  - Otherwise it reuses the active one.\n  - It then calls `_cv_request.set(self)`. The token and the app context it pushed (or `None` if it reused one) go on `_cv_tokens`.\n- After that, `push` opens the session. It then matches the URL, so custom URL converters can use the session.\n\n**`pop()`**\n- `RequestContext.pop` (`ctx.py:406`) runs `do_teardown_request` and closes the request, but only when it is the outermost push (`len(_cv_tokens) == 1`).\n- It then calls `_cv_request.reset(token)`.\n- If this request context pushed its own app context, it pops that too, which runs `do_teardown_appcontext`.\n- Both `pop` methods check that the context they remove is the one they expect. If it isn't, they raise `AssertionError(\"Popped wrong ... context\")`.\n\nThe token stack is why pushes can nest. You can push the same context several times, and each `pop` restores the previous value.\n\n## The proxies (`globals.py:24-51`)\n\nEach proxy is a werkzeug `LocalProxy` bound to a `ContextVar` and, optionally, an attribute name:\n\n| Proxy | Reads from | Resolves to |\n|---|---|---|\n| `app_ctx` | `_cv_app` | the `AppContext` |\n| `current_app` | `_cv_app`, `\"app\"` | `AppContext.app` |\n| `g` | `_cv_app`, `\"g\"` | `AppContext.g` |\n| `request_ctx` | `_cv_request` | the `RequestContext` |\n| `request` | `_cv_request`, `\"request\"` | `RequestContext.request` |\n| `session` | `_cv_request`, `\"session\"` | `RequestContext.session` |\n\nEvery attribute access or call on a proxy does the lookup again: it gets the variable's current value, then the named attribute. The proxy holds no state of its own, so `request` always means the request of the context active right now.\n\nIf no context is bound, the proxy raises `RuntimeError` with the `_no_app_msg` or `_no_req_msg` text (\"Working outside of application context\" or \"Working outside of request context\").\n\n## What follows from this\n\n- **`g` lives on the app context, not the request context.** It is created per `AppContext`. A normal request pushes a new app context, so `g` is fresh for each request. If you push a request context inside an existing app context for the same app, `g` is shared with the outer one. That is also why `g` works in CLI commands, which push only an app context.\n- **`current_app` works without a request.** You get it with `with app.app_context():`, but `request` and `session` still raise there.\n- **Isolation comes from `ContextVar`.** Each thread, and each asyncio task, sees its own binding. Code that spawns a new thread or greenlet doesn't inherit the context. In that case use `copy_current_request_context` (it uses `RequestContext.copy()`, `ctx.py:337`) or `app.app_context()` explicitly.\n- **Where they're pushed.** `app.py:1060` and `app.py:1079` (`_cv_request.get(None)` and `_cv_app.get(None)`) read the contexts, and the request lifecycle pushes the request context for each WSGI call. The test client and the debugger can keep a context alive after the request ends (`app.py:1521-1522`).",
+    "ttft_ms": 7563,
+    "type": "result",
+    "duration_ms": 23064,
+    "uuid": "82167550-a459-4d7d-9763-dc0ace6c2c15",
+    "ttft_stream_ms": 7370,
+    "time_to_request_ms": 6181,
+    "time_to_request_phases_ms": {
+      "other": 1,
+      "system_prompt": 36,
+      "resume_other": 0,
+      "process_user_input": 0,
+      "input_attachments": 1,
+      "input_hooks": 1,
+      "conversation_append": 0,
+      "tool_pool_refresh": 0,
+      "init_message": 0,
+      "init_frame_send": 1,
+      "engine_pickup": 0,
+      "loop_entry": 1,
+      "message_prep": 0,
+      "model_config_wait": 0,
+      "autocompact": 0,
+      "request_announcements": 6137,
+      "query_setup": 0,
+      "model_gates": 0,
+      "tool_schema_build": 1,
+      "message_normalization": 0,
+      "client_creation": 1,
+      "request_build": 1
+    },
+    "turn_start_resume_kind": "none",
+    "process_turn_index": 0,
+    "time_to_request_loop_lag_ms": 6,
+    "time_to_request_cpu_ms": 130,
+    "time_to_request_major_faults": 1,
+    "input_attachments_detail": {
+      "slowest_producer": "deferred_tools_delta",
+      "slowest_producer_ms": 0,
+      "cpu_ms": 1,
+      "major_faults": 0,
+      "setup_ms": 0,
+      "prompt_producers_ms": 0,
+      "ambient_start_ms": 0,
+      "ambient_wait_ms": 0,
+      "render_ms": 0,
+      "producers": 42,
+      "token_counts": 0
+    },
+    "tool_schema_build_detail": {
+      "betas_ms": 0,
+      "waits_ms": 0,
+      "placement_ms": 0,
+      "render_ms": 1,
+      "after_ms": 0,
+      "other_ms": 0,
+      "tools": 6,
+      "new_schemas": 6
+    },
+    "message_normalization_detail": {
+      "before_ms": 0,
+      "normalize_ms": 0,
+      "images_ms": 0,
+      "post_process_ms": 0,
+      "after_ms": 0,
+      "other_ms": 0,
+      "messages": 10,
+      "wire_messages": 2
+    },
+    "request_build_detail": {
+      "records_ms": 0,
+      "system_ms": 0,
+      "headers_ms": 0,
+      "cache_break_record_ms": 1,
+      "plans_ms": 0,
+      "retry_setup_ms": 0,
+      "sent_build_ms": 0,
+      "record_attempt_ms": 0,
+      "other_ms": 0,
+      "sent_build_safety_context_ms": 0,
+      "sent_build_cache_breakpoints_ms": 0,
+      "sent_build_surrogate_scan_ms": 0
+    },
+    "first_content_frame_ms": 7370,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2026-12-24T11:31:40.411Z"
+  }
+}

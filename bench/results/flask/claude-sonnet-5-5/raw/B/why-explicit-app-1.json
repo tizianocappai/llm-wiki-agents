@@ -1,0 +1,206 @@
+{
+  "id": "why-explicit-app",
+  "kind": "decision",
+  "cond": "B",
+  "rep": 1,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.353 (Claude Code)",
+  "date": "2026-12-22",
+  "fixture": "22d924701a6ae2e4cd01e9a15bbaf3946094af65",
+  "metrics": {
+    "input_tokens": 85679,
+    "output_tokens": 2022,
+    "cache_read_tokens": 73841,
+    "cost_usd": 0.07493209999999999,
+    "turns": 9,
+    "duration_ms": 33435,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    false,
+    true,
+    true,
+    true
+  ],
+  "score": 0.75,
+  "answer": "**The wiki doesn't say why Flask made this choice.** It documents how the design works, but it has no design-rationale source. I checked the index, the Flask application page, the contexts-and-proxies page, the sansio-split page and a keyword grep.\n\n**What the wiki does cover**\n- `Flask` is a class, and an instance of it is the WSGI application. It extends the IO-free `App`, which extends `Scaffold`. `__call__` delegates to `wsgi_app`, so middleware can wrap it with `app.wsgi_app = MyMiddleware(app.wsgi_app)` ([Flask application](entities/flask-app.md)).\n- The globals `current_app`, `g`, `request` and `session` are not a single global app. They are `LocalProxy` objects over `ContextVar`s (`_cv_app`, `_cv_request`). They resolve only while an app or request context is active, and otherwise raise \"Working outside of application context\" or \"Working outside of request context\" ([Contexts and proxies](concepts/contexts-and-proxies.md)).\n- Code in `sansio/` \"cannot use the Flask globals\", so that alternative implementations such as Quart can reuse it ([Sansio split](concepts/sansio-split.md)).\n\n**What follows from those facts**\n- The app is an ordinary object you instantiate, and the proxies point at whichever instance's context is active. This is my inference from the pages above, not a claim any source makes.\n- So several `Flask` instances can exist in one process, each with its own config, blueprints and test client.\n\n**[not in wiki]**\n- The stated reasons for the choice, such as multiple apps per process, testing, app factories, or what `__name__` is used for (for example locating resources).\n- Any comparison with an implicit-global design.\n\nTo fill the gap, you could ingest Flask's design documentation or the \"Application Setup\" and \"Application Context\" docs with `wiki ingest <path>`. I haven't filed a synthesis page, because the answer is mostly \"not covered\". I added an entry to `wiki/log.md`.",
+  "output": {
+    "duration_api_ms": 17800,
+    "stop_reason": "end_turn",
+    "session_id": "1001e3d2-8300-4bc2-8a51-9c34609fdfeb",
+    "total_cost_usd": 0.07493209999999999,
+    "usage": {
+      "input_tokens": 12,
+      "cache_creation_input_tokens": 11826,
+      "cache_read_input_tokens": 73841,
+      "output_tokens": 2022,
+      "output_tokens_details": {
+        "thinking_tokens": 82
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 11826,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 675,
+          "cache_read_input_tokens": 16773,
+          "cache_creation_input_tokens": 391,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 391
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-sonnet-5-5": {
+        "inputTokens": 12,
+        "outputTokens": 2022,
+        "cacheReadInputTokens": 73841,
+        "cacheCreationInputTokens": 11826,
+        "webSearchRequests": 0,
+        "costUSD": 0.07493209999999999,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 82,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 11826,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 9,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "**The wiki doesn't say why Flask made this choice.** It documents how the design works, but it has no design-rationale source. I checked the index, the Flask application page, the contexts-and-proxies page, the sansio-split page and a keyword grep.\n\n**What the wiki does cover**\n- `Flask` is a class, and an instance of it is the WSGI application. It extends the IO-free `App`, which extends `Scaffold`. `__call__` delegates to `wsgi_app`, so middleware can wrap it with `app.wsgi_app = MyMiddleware(app.wsgi_app)` ([Flask application](entities/flask-app.md)).\n- The globals `current_app`, `g`, `request` and `session` are not a single global app. They are `LocalProxy` objects over `ContextVar`s (`_cv_app`, `_cv_request`). They resolve only while an app or request context is active, and otherwise raise \"Working outside of application context\" or \"Working outside of request context\" ([Contexts and proxies](concepts/contexts-and-proxies.md)).\n- Code in `sansio/` \"cannot use the Flask globals\", so that alternative implementations such as Quart can reuse it ([Sansio split](concepts/sansio-split.md)).\n\n**What follows from those facts**\n- The app is an ordinary object you instantiate, and the proxies point at whichever instance's context is active. This is my inference from the pages above, not a claim any source makes.\n- So several `Flask` instances can exist in one process, each with its own config, blueprints and test client.\n\n**[not in wiki]**\n- The stated reasons for the choice, such as multiple apps per process, testing, app factories, or what `__name__` is used for (for example locating resources).\n- Any comparison with an implicit-global design.\n\nTo fill the gap, you could ingest Flask's design documentation or the \"Application Setup\" and \"Application Context\" docs with `wiki ingest <path>`. I haven't filed a synthesis page, because the answer is mostly \"not covered\". I added an entry to `wiki/log.md`.",
+    "ttft_ms": 8321,
+    "type": "result",
+    "duration_ms": 33435,
+    "uuid": "5e7f5594-9932-4940-8e61-2120085ae7d3",
+    "ttft_stream_ms": 7933,
+    "time_to_request_ms": 6331,
+    "time_to_request_phases_ms": {
+      "other": 1,
+      "system_prompt": 45,
+      "resume_other": 1,
+      "process_user_input": 0,
+      "input_attachments": 1,
+      "input_hooks": 0,
+      "conversation_append": 0,
+      "tool_pool_refresh": 1,
+      "init_message": 0,
+      "init_frame_send": 1,
+      "engine_pickup": 0,
+      "loop_entry": 0,
+      "message_prep": 1,
+      "model_config_wait": 0,
+      "autocompact": 0,
+      "request_announcements": 6277,
+      "query_setup": 0,
+      "model_gates": 0,
+      "tool_schema_build": 1,
+      "message_normalization": 0,
+      "client_creation": 0,
+      "request_build": 2
+    },
+    "turn_start_resume_kind": "none",
+    "process_turn_index": 0,
+    "time_to_request_loop_lag_ms": 4,
+    "time_to_request_cpu_ms": 122,
+    "time_to_request_major_faults": 1,
+    "input_attachments_detail": {
+      "slowest_producer": "deferred_tools_delta",
+      "slowest_producer_ms": 0,
+      "cpu_ms": 1,
+      "major_faults": 0,
+      "setup_ms": 0,
+      "prompt_producers_ms": 0,
+      "ambient_start_ms": 0,
+      "ambient_wait_ms": 0,
+      "render_ms": 0,
+      "producers": 42,
+      "token_counts": 0
+    },
+    "tool_schema_build_detail": {
+      "betas_ms": 0,
+      "waits_ms": 0,
+      "placement_ms": 0,
+      "render_ms": 1,
+      "after_ms": 0,
+      "other_ms": 0,
+      "tools": 6,
+      "new_schemas": 6
+    },
+    "message_normalization_detail": {
+      "before_ms": 0,
+      "normalize_ms": 0,
+      "images_ms": 0,
+      "post_process_ms": 0,
+      "after_ms": 0,
+      "other_ms": 0,
+      "messages": 10,
+      "wire_messages": 2
+    },
+    "request_build_detail": {
+      "records_ms": 0,
+      "system_ms": 0,
+      "headers_ms": 0,
+      "cache_break_record_ms": 1,
+      "plans_ms": 0,
+      "retry_setup_ms": 0,
+      "sent_build_ms": 0,
+      "record_attempt_ms": 0,
+      "other_ms": 1,
+      "sent_build_safety_context_ms": 0,
+      "sent_build_cache_breakpoints_ms": 0,
+      "sent_build_surrogate_scan_ms": 0
+    },
+    "first_content_frame_ms": 7934,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2026-12-24T11:31:40.411Z"
+  }
+}

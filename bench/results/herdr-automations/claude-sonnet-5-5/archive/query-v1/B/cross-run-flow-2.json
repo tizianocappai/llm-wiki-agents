@@ -1,0 +1,228 @@
+{
+  "id": "cross-run-flow",
+  "kind": "cross-cutting",
+  "cond": "B",
+  "rep": 2,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.353 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 102711,
+    "output_tokens": 3488,
+    "cache_read_tokens": 84279,
+    "cost_usd": 0.1170119,
+    "turns": 14,
+    "duration_ms": 34775,
+    "permission_denials": 1,
+    "is_error": false
+  },
+  "facts_hit": [
+    false,
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "score": 0.8333333333333334,
+  "answer": "The wiki only partly covers this flow. It names some functions and not others, and I've marked the gaps.\n\n**Flow, in order**\n\n1. **Wake-up, with no timer.** The daemon doesn't arm timers. About every 30 seconds it re-reads the wall clock with `time.Now()`. A sleeping machine therefore needs no special handling, and a run resumes within one tick of wake ([wall-clock-scheduling](knowledge/wiki/concepts/wall-clock-scheduling.md), [ADR 0002](knowledge/wiki/sources/adr-0002-wall-clock-not-timers.md)). The 30 s interval comes from the ADR text. It was not checked in `daemon.go` ([daemon](knowledge/wiki/entities/daemon.md)).\n2. **Tick in the daemon.** Each tick re-reads `automations.yaml`, so config edits take effect within 30 s ([daemon](knowledge/wiki/entities/daemon.md)). Which loading function does this isn't in the wiki, though [config](knowledge/wiki/entities/config.md) covers the partial load. The tick function itself is also not named: **[not in wiki]**.\n3. **`schedule.Plan(cfg, state, now)`.** This pure function compares `now` to the cron occurrences, using `robfig/cron/v3`. It returns values for what to do: fire, missed or register. It starts nothing and writes no history ([schedule](knowledge/wiki/entities/schedule.md)). `catch_up_minutes` (default 2 h) decides whether a late occurrence is still fired, as a `catchup` trigger, or recorded `missed`. `schedule.State` has to be persisted, or a restart replays the morning ([wall-clock-scheduling](knowledge/wiki/concepts/wall-clock-scheduling.md)).\n4. **Daemon acts on the plan.** For each fire decision it hands the automation to the runner. It also records missed, passed-over and invalid occurrences ([daemon](knowledge/wiki/entities/daemon.md)). How it calls the runner (the glue code, or whether it runs in a goroutine) is **[not in wiki]**.\n5. **`Runner.Run(automation, trigger)`.**\n   - **Overlap check.** The in-flight set is per automation. If the previous run is still working, this occurrence is recorded `skipped` and dropped, never queued ([runner](knowledge/wiki/entities/runner.md), [ADR 0006](knowledge/wiki/sources/adr-0006-occurrences-are-dropped-not-queued.md)). The runner holds its slot while the gate runs ([run-lifecycle](knowledge/wiki/concepts/run-lifecycle.md)).\n   - **Gate.** `runGate` runs before any provisioning. Exit 75 means `skipped`. Any other failure is `failed` ([run-gate](knowledge/wiki/concepts/run-gate.md)).\n   - **State transitions.** `record` is the only writer of history and the only caller of `notify`. It writes the `scheduled` \u2192 `running` transitions ([runner](knowledge/wiki/entities/runner.md)).\n6. **Host seam (`host.Host`).** The runner calls the two-method seam: provision a place, then do the work ([host](knowledge/wiki/entities/host.md)). The method names are **[not in wiki]**. `host.Resolve` and `host.For` pick the backend, either herdr or hc. Under hc this means `git worktree add`, then `hc run --bg --keep --no-parent` with the `automation` label, which is the overlap guard.\n7. **Agent working.** Agent work lives in `host/agent.go`, or in `workflow.go` for hwf delegation ([host](knowledge/wiki/entities/host.md)). The wiki doesn't describe how the agent is launched, or the point at which the state becomes `running` relative to the launch: **[not in wiki]**.\n8. **After the agent starts.** `statusFor` decides whether an ending counts as a failure, and `record` notifies on failures. With `close_workspace: on-success` the runner records `done` first and then asks the host to close ([runner](knowledge/wiki/entities/runner.md)).\n\nThe [codebase source](knowledge/wiki/sources/codebase-dbb3e7d.md) notes that most function bodies were never read. Steps 2, 4 and 6\u20137 would need a read of `internal/daemon` and `internal/host` to firm up.\n\nI appended an entry to `wiki/log.md`. I haven't filed this as a page in `wiki/syntheses/`. Do you want one? It would be better to read the code first and fill in the gaps.",
+  "output": {
+    "duration_api_ms": 23471,
+    "stop_reason": "end_turn",
+    "session_id": "663bad88-d77e-4084-a51a-59948deb63bb",
+    "total_cost_usd": 0.1170119,
+    "usage": {
+      "input_tokens": 12,
+      "cache_creation_input_tokens": 18420,
+      "cache_read_input_tokens": 84279,
+      "output_tokens": 3488,
+      "output_tokens_details": {
+        "thinking_tokens": 100
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 18420,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 1570,
+          "cache_read_input_tokens": 23341,
+          "cache_creation_input_tokens": 417,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 417
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-sonnet-5-5": {
+        "inputTokens": 12,
+        "outputTokens": 3488,
+        "cacheReadInputTokens": 84279,
+        "cacheCreationInputTokens": 18420,
+        "webSearchRequests": 0,
+        "costUSD": 0.1170119,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 100,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 18420,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_01G7BrWdj6R4vavmsRMqoYz1",
+        "tool_input": {
+          "command": "cd <work>/runs/herdr-automations/B/cross-run-flow-2/knowledge && grep \"^## \\[\" wiki/log.md | tail -5; ls wiki/*"
+        }
+      }
+    ],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 14,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "The wiki only partly covers this flow. It names some functions and not others, and I've marked the gaps.\n\n**Flow, in order**\n\n1. **Wake-up, with no timer.** The daemon doesn't arm timers. About every 30 seconds it re-reads the wall clock with `time.Now()`. A sleeping machine therefore needs no special handling, and a run resumes within one tick of wake ([wall-clock-scheduling](knowledge/wiki/concepts/wall-clock-scheduling.md), [ADR 0002](knowledge/wiki/sources/adr-0002-wall-clock-not-timers.md)). The 30 s interval comes from the ADR text. It was not checked in `daemon.go` ([daemon](knowledge/wiki/entities/daemon.md)).\n2. **Tick in the daemon.** Each tick re-reads `automations.yaml`, so config edits take effect within 30 s ([daemon](knowledge/wiki/entities/daemon.md)). Which loading function does this isn't in the wiki, though [config](knowledge/wiki/entities/config.md) covers the partial load. The tick function itself is also not named: **[not in wiki]**.\n3. **`schedule.Plan(cfg, state, now)`.** This pure function compares `now` to the cron occurrences, using `robfig/cron/v3`. It returns values for what to do: fire, missed or register. It starts nothing and writes no history ([schedule](knowledge/wiki/entities/schedule.md)). `catch_up_minutes` (default 2 h) decides whether a late occurrence is still fired, as a `catchup` trigger, or recorded `missed`. `schedule.State` has to be persisted, or a restart replays the morning ([wall-clock-scheduling](knowledge/wiki/concepts/wall-clock-scheduling.md)).\n4. **Daemon acts on the plan.** For each fire decision it hands the automation to the runner. It also records missed, passed-over and invalid occurrences ([daemon](knowledge/wiki/entities/daemon.md)). How it calls the runner (the glue code, or whether it runs in a goroutine) is **[not in wiki]**.\n5. **`Runner.Run(automation, trigger)`.**\n   - **Overlap check.** The in-flight set is per automation. If the previous run is still working, this occurrence is recorded `skipped` and dropped, never queued ([runner](knowledge/wiki/entities/runner.md), [ADR 0006](knowledge/wiki/sources/adr-0006-occurrences-are-dropped-not-queued.md)). The runner holds its slot while the gate runs ([run-lifecycle](knowledge/wiki/concepts/run-lifecycle.md)).\n   - **Gate.** `runGate` runs before any provisioning. Exit 75 means `skipped`. Any other failure is `failed` ([run-gate](knowledge/wiki/concepts/run-gate.md)).\n   - **State transitions.** `record` is the only writer of history and the only caller of `notify`. It writes the `scheduled` \u2192 `running` transitions ([runner](knowledge/wiki/entities/runner.md)).\n6. **Host seam (`host.Host`).** The runner calls the two-method seam: provision a place, then do the work ([host](knowledge/wiki/entities/host.md)). The method names are **[not in wiki]**. `host.Resolve` and `host.For` pick the backend, either herdr or hc. Under hc this means `git worktree add`, then `hc run --bg --keep --no-parent` with the `automation` label, which is the overlap guard.\n7. **Agent working.** Agent work lives in `host/agent.go`, or in `workflow.go` for hwf delegation ([host](knowledge/wiki/entities/host.md)). The wiki doesn't describe how the agent is launched, or the point at which the state becomes `running` relative to the launch: **[not in wiki]**.\n8. **After the agent starts.** `statusFor` decides whether an ending counts as a failure, and `record` notifies on failures. With `close_workspace: on-success` the runner records `done` first and then asks the host to close ([runner](knowledge/wiki/entities/runner.md)).\n\nThe [codebase source](knowledge/wiki/sources/codebase-dbb3e7d.md) notes that most function bodies were never read. Steps 2, 4 and 6\u20137 would need a read of `internal/daemon` and `internal/host` to firm up.\n\nI appended an entry to `wiki/log.md`. I haven't filed this as a page in `wiki/syntheses/`. Do you want one? It would be better to read the code first and fill in the gaps.",
+    "ttft_ms": 1950,
+    "type": "result",
+    "duration_ms": 34775,
+    "uuid": "60073ec1-3a58-43d7-9752-ffdd34c324cd",
+    "tool_calls": {
+      "refused": {
+        "read_only": 1,
+        "sent": 0,
+        "may_change": 0
+      },
+      "not_refused": {
+        "read_only": 11,
+        "sent": 0,
+        "may_change": 1
+      }
+    },
+    "ttft_stream_ms": 1457,
+    "time_to_request_ms": 565,
+    "time_to_request_phases_ms": {
+      "other": 1,
+      "system_prompt": 42,
+      "resume_other": 0,
+      "process_user_input": 1,
+      "input_attachments": 1,
+      "input_hooks": 0,
+      "conversation_append": 0,
+      "tool_pool_refresh": 1,
+      "init_message": 0,
+      "init_frame_send": 0,
+      "engine_pickup": 0,
+      "loop_entry": 2,
+      "message_prep": 1,
+      "model_config_wait": 0,
+      "autocompact": 0,
+      "request_announcements": 514,
+      "query_setup": 0,
+      "model_gates": 0,
+      "tool_schema_build": 1,
+      "message_normalization": 0,
+      "client_creation": 0,
+      "request_build": 1
+    },
+    "turn_start_resume_kind": "none",
+    "process_turn_index": 0,
+    "time_to_request_loop_lag_ms": 4,
+    "time_to_request_cpu_ms": 95,
+    "time_to_request_major_faults": 1,
+    "input_attachments_detail": {
+      "slowest_producer": "deferred_tools_delta",
+      "slowest_producer_ms": 1,
+      "cpu_ms": 1,
+      "major_faults": 0,
+      "setup_ms": 0,
+      "prompt_producers_ms": 0,
+      "ambient_start_ms": 0,
+      "ambient_wait_ms": 0,
+      "render_ms": 0,
+      "producers": 42,
+      "token_counts": 0
+    },
+    "tool_schema_build_detail": {
+      "betas_ms": 0,
+      "waits_ms": 0,
+      "placement_ms": 0,
+      "render_ms": 1,
+      "after_ms": 0,
+      "other_ms": 0,
+      "tools": 6,
+      "new_schemas": 6
+    },
+    "message_normalization_detail": {
+      "before_ms": 0,
+      "normalize_ms": 0,
+      "images_ms": 0,
+      "post_process_ms": 0,
+      "after_ms": 0,
+      "other_ms": 0,
+      "messages": 10,
+      "wire_messages": 2
+    },
+    "request_build_detail": {
+      "records_ms": 0,
+      "system_ms": 0,
+      "headers_ms": 0,
+      "cache_break_record_ms": 1,
+      "plans_ms": 0,
+      "retry_setup_ms": 0,
+      "sent_build_ms": 0,
+      "record_attempt_ms": 0,
+      "other_ms": 0,
+      "sent_build_safety_context_ms": 0,
+      "sent_build_cache_breakpoints_ms": 0,
+      "sent_build_surrogate_scan_ms": 0
+    },
+    "first_content_frame_ms": 1458,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2026-12-24T11:31:40.411Z"
+  }
+}

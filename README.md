@@ -14,6 +14,8 @@ This repo is a set of ready-to-paste prompts that set up Andrej Karpathy's [LLM 
 - **RAG or a vector database.** Nothing to host. Knowledge is written once into pages that you review in pull requests, not retrieved again for every question. The trade-off: someone has to review those pages.
 - **Agent memory files** (`CLAUDE.md`, Cursor rules, memory banks). Those hold rules for one tool. The wiki holds project knowledge with a source for every claim, in plain markdown that every agent finds through [AGENTS.md](https://agents.md). A team that uses different agents shares one wiki.
 
+**What a query costs.** In a [benchmark](bench/) on a Go project the model had never seen, `wiki query` found the same facts as a plain question, with a wiki page or a file cited for every claim. On questions that span several packages it cost the same ($0.062 against $0.059 with Sonnet). Across all 10 questions it cost about 1.3× as much ($0.057 against $0.043), because the agent without a wiki finds a single fact with one `grep`. Building the wiki cost $1.30, once.
+
 **Skip it if** your team cannot review wiki diffs (one ingest can touch 10–15 pages), or your sources must not enter git history. In the second case, keep the wiki in a separate repo.
 
 ## Requirements

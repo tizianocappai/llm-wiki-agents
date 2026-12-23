@@ -1,0 +1,207 @@
+{
+  "id": "why-wall-clock",
+  "kind": "decision",
+  "cond": "B",
+  "rep": 2,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 39684,
+    "output_tokens": 1058,
+    "cache_read_tokens": 31090,
+    "cost_usd": 0.048053,
+    "turns": 5,
+    "duration_ms": 7589,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "score": 1.0,
+  "answer": "**The scheduler doesn't arm timers because timers drift across laptop sleep, and that once caused a missed run.**\n\n- **Cause:** macOS suspends the monotonic clock during sleep. A timer set for \"in 15 hours\" therefore fires after 15 *awake* hours. A 9am Monday run silently never happened ([ADR 0002](knowledge/wiki/sources/adr-0002-wall-clock-not-timers.md)).\n- **Mechanism:** Instead, `schedule.Plan` runs every 30 s with `time.Now()` and compares it to the cron occurrences and the last occurrence recorded. After a wake, the due occurrence is noticed on the next tick, and catch-up becomes expressible ([wall-clock-scheduling](knowledge/wiki/concepts/wall-clock-scheduling.md)).\n- **Consequences** ([ADR 0002](knowledge/wiki/sources/adr-0002-wall-clock-not-timers.md)):\n  - A run resumes within one tick of wake.\n  - `schedule.State` must be persisted, or a restart replays the morning.\n  - Every occurrence between ticks is visible, so the `missed` count can be answered.\n- **Catch-up window:** `catch_up_minutes` defaults to 2 hours, and `-1` means only on time. Older occurrences are recorded as `missed` ([README](knowledge/wiki/sources/readme.md)).\n\nNothing is missing from the wiki for this question.\n\nI can file this as a synthesis in `wiki/syntheses/` if you want it kept, but it mostly restates the existing concept page.",
+  "output": {
+    "duration_api_ms": 7284,
+    "stop_reason": "end_turn",
+    "session_id": "920087bf-589d-4a73-9011-cafd7cc083f9",
+    "total_cost_usd": 0.048053,
+    "usage": {
+      "input_tokens": 6,
+      "cache_creation_input_tokens": 8588,
+      "cache_read_input_tokens": 31090,
+      "output_tokens": 1058,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 8588,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 541,
+          "cache_read_input_tokens": 14581,
+          "cache_creation_input_tokens": 1303,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 1303
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-sonnet-5-5": {
+        "inputTokens": 6,
+        "outputTokens": 1058,
+        "cacheReadInputTokens": 31090,
+        "cacheCreationInputTokens": 8588,
+        "webSearchRequests": 0,
+        "costUSD": 0.048053,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 8588,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 5,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "**The scheduler doesn't arm timers because timers drift across laptop sleep, and that once caused a missed run.**\n\n- **Cause:** macOS suspends the monotonic clock during sleep. A timer set for \"in 15 hours\" therefore fires after 15 *awake* hours. A 9am Monday run silently never happened ([ADR 0002](knowledge/wiki/sources/adr-0002-wall-clock-not-timers.md)).\n- **Mechanism:** Instead, `schedule.Plan` runs every 30 s with `time.Now()` and compares it to the cron occurrences and the last occurrence recorded. After a wake, the due occurrence is noticed on the next tick, and catch-up becomes expressible ([wall-clock-scheduling](knowledge/wiki/concepts/wall-clock-scheduling.md)).\n- **Consequences** ([ADR 0002](knowledge/wiki/sources/adr-0002-wall-clock-not-timers.md)):\n  - A run resumes within one tick of wake.\n  - `schedule.State` must be persisted, or a restart replays the morning.\n  - Every occurrence between ticks is visible, so the `missed` count can be answered.\n- **Catch-up window:** `catch_up_minutes` defaults to 2 hours, and `-1` means only on time. Older occurrences are recorded as `missed` ([README](knowledge/wiki/sources/readme.md)).\n\nNothing is missing from the wiki for this question.\n\nI can file this as a synthesis in `wiki/syntheses/` if you want it kept, but it mostly restates the existing concept page.",
+    "ttft_ms": 1377,
+    "type": "result",
+    "duration_ms": 7589,
+    "uuid": "f313ee22-83f3-4acb-bf79-1436efa9ee65",
+    "ttft_stream_ms": 839,
+    "time_to_request_ms": 255,
+    "time_to_request_phases_ms": {
+      "other": 1,
+      "system_prompt": 34,
+      "resume_other": 0,
+      "process_user_input": 1,
+      "input_attachments": 1,
+      "input_hooks": 0,
+      "conversation_append": 0,
+      "tool_pool_refresh": 0,
+      "init_message": 1,
+      "init_frame_send": 0,
+      "engine_pickup": 0,
+      "loop_entry": 2,
+      "message_prep": 0,
+      "model_config_wait": 0,
+      "autocompact": 1,
+      "request_announcements": 210,
+      "query_setup": 0,
+      "model_gates": 0,
+      "tool_schema_build": 1,
+      "message_normalization": 1,
+      "client_creation": 0,
+      "request_build": 2
+    },
+    "turn_start_resume_kind": "none",
+    "process_turn_index": 0,
+    "time_to_request_loop_lag_ms": 3,
+    "time_to_request_cpu_ms": 72,
+    "time_to_request_major_faults": 2,
+    "input_attachments_detail": {
+      "slowest_producer": "deferred_tools_delta",
+      "slowest_producer_ms": 0,
+      "cpu_ms": 1,
+      "major_faults": 0,
+      "setup_ms": 0,
+      "prompt_producers_ms": 0,
+      "ambient_start_ms": 0,
+      "ambient_wait_ms": 0,
+      "render_ms": 0,
+      "producers": 42,
+      "token_counts": 0
+    },
+    "tool_schema_build_detail": {
+      "betas_ms": 0,
+      "waits_ms": 0,
+      "placement_ms": 0,
+      "render_ms": 1,
+      "after_ms": 0,
+      "other_ms": 0,
+      "tools": 6,
+      "new_schemas": 6
+    },
+    "message_normalization_detail": {
+      "before_ms": 0,
+      "normalize_ms": 0,
+      "images_ms": 0,
+      "post_process_ms": 0,
+      "after_ms": 0,
+      "other_ms": 1,
+      "messages": 10,
+      "wire_messages": 2
+    },
+    "request_build_detail": {
+      "records_ms": 0,
+      "system_ms": 0,
+      "headers_ms": 0,
+      "cache_break_record_ms": 1,
+      "plans_ms": 1,
+      "retry_setup_ms": 0,
+      "sent_build_ms": 0,
+      "record_attempt_ms": 0,
+      "other_ms": 0,
+      "sent_build_safety_context_ms": 0,
+      "sent_build_cache_breakpoints_ms": 0,
+      "sent_build_surrogate_scan_ms": 0
+    },
+    "first_content_frame_ms": 839,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

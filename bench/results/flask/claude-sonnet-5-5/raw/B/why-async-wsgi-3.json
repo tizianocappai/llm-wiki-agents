@@ -1,0 +1,226 @@
+{
+  "id": "why-async-wsgi",
+  "kind": "decision",
+  "cond": "B",
+  "rep": 3,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.353 (Claude Code)",
+  "date": "2026-12-22",
+  "fixture": "22d924701a6ae2e4cd01e9a15bbaf3946094af65",
+  "metrics": {
+    "input_tokens": 79631,
+    "output_tokens": 1607,
+    "cache_read_tokens": 69839,
+    "cost_usd": 0.062197899999999993,
+    "turns": 7,
+    "duration_ms": 26115,
+    "permission_denials": 1,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    false,
+    true,
+    false
+  ],
+  "score": 0.5,
+  "answer": "The wiki barely covers this question, so I can only answer a small part from it.\n\n**What the wiki says**\n- Flask has an optional `async` extra that installs `asgiref` ([Codebase at 22d9247](sources/codebase-22d9247.md)).\n- Flask is described as the WSGI application. [Flask application](entities/flask-app.md) and [Request lifecycle](concepts/request-lifecycle.md) cover this, and each request goes through `wsgi_app`.\n\n**What the wiki doesn't cover**\n- **How async views run:** [not in wiki]. No page describes `ensure_sync`, how a coroutine is run, or what `asgiref` does in this path.\n- **Why it was designed this way:** [not in wiki]. No source in the wiki records the rationale, so I'm not going to make one up.\n\nI logged the query in `wiki/log.md` and didn't file a synthesis page, since there's nothing substantive to file.\n\nTwo ways to close the gap:\n1. I read the Flask code, starting with the `ensure_sync` and `async_to_sync` paths in `app.py`, and write a concept page with `code_paths` and `verified_at`. This answers the \"how\" and verifies it against the code.\n2. For the \"why\", you ingest a source such as the Flask docs on async or the changelog, or a design discussion. The code can't tell us the rationale.\n\nWant me to do the first one?",
+  "output": {
+    "duration_api_ms": 12660,
+    "stop_reason": "end_turn",
+    "session_id": "29562a62-4fb3-45d1-be3c-f98a3c451e6a",
+    "total_cost_usd": 0.062197899999999993,
+    "usage": {
+      "input_tokens": 12,
+      "cache_creation_input_tokens": 9780,
+      "cache_read_input_tokens": 69839,
+      "output_tokens": 1607,
+      "output_tokens_details": {
+        "thinking_tokens": 128
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 9780,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 458,
+          "cache_read_input_tokens": 14731,
+          "cache_creation_input_tokens": 387,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 387
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-sonnet-5-5": {
+        "inputTokens": 12,
+        "outputTokens": 1607,
+        "cacheReadInputTokens": 69839,
+        "cacheCreationInputTokens": 9780,
+        "webSearchRequests": 0,
+        "costUSD": 0.062197899999999993,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 128,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 9780,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_01Ep7aryhDmqNnKrKzHNNJLi",
+        "tool_input": {
+          "command": "printf '\\n## [2026-12-22] query | How Flask runs async views and why it is not ASGI\\n\\nRead index, sources/codebase-22d9247.md. Wiki only records the optional `async` extra (asgiref); the mechanism and design rationale are [not in wiki]. No page filed.\\n' >> log.md && tail -4 log.md"
+        }
+      }
+    ],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 7,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "The wiki barely covers this question, so I can only answer a small part from it.\n\n**What the wiki says**\n- Flask has an optional `async` extra that installs `asgiref` ([Codebase at 22d9247](sources/codebase-22d9247.md)).\n- Flask is described as the WSGI application. [Flask application](entities/flask-app.md) and [Request lifecycle](concepts/request-lifecycle.md) cover this, and each request goes through `wsgi_app`.\n\n**What the wiki doesn't cover**\n- **How async views run:** [not in wiki]. No page describes `ensure_sync`, how a coroutine is run, or what `asgiref` does in this path.\n- **Why it was designed this way:** [not in wiki]. No source in the wiki records the rationale, so I'm not going to make one up.\n\nI logged the query in `wiki/log.md` and didn't file a synthesis page, since there's nothing substantive to file.\n\nTwo ways to close the gap:\n1. I read the Flask code, starting with the `ensure_sync` and `async_to_sync` paths in `app.py`, and write a concept page with `code_paths` and `verified_at`. This answers the \"how\" and verifies it against the code.\n2. For the \"why\", you ingest a source such as the Flask docs on async or the changelog, or a design discussion. The code can't tell us the rationale.\n\nWant me to do the first one?",
+    "ttft_ms": 6604,
+    "type": "result",
+    "duration_ms": 26115,
+    "uuid": "bbf84cbb-022a-4a5f-a424-25e6a0d136cf",
+    "tool_calls": {
+      "refused": {
+        "read_only": 0,
+        "sent": 0,
+        "may_change": 1
+      },
+      "not_refused": {
+        "read_only": 4,
+        "sent": 0,
+        "may_change": 1
+      }
+    },
+    "ttft_stream_ms": 6149,
+    "time_to_request_ms": 5417,
+    "time_to_request_phases_ms": {
+      "other": 1,
+      "system_prompt": 34,
+      "resume_other": 0,
+      "process_user_input": 1,
+      "input_attachments": 1,
+      "input_hooks": 0,
+      "conversation_append": 0,
+      "tool_pool_refresh": 0,
+      "init_message": 1,
+      "init_frame_send": 0,
+      "engine_pickup": 0,
+      "loop_entry": 1,
+      "message_prep": 0,
+      "model_config_wait": 0,
+      "autocompact": 0,
+      "request_announcements": 5375,
+      "query_setup": 0,
+      "model_gates": 0,
+      "tool_schema_build": 1,
+      "message_normalization": 1,
+      "client_creation": 0,
+      "request_build": 1
+    },
+    "turn_start_resume_kind": "none",
+    "process_turn_index": 0,
+    "time_to_request_loop_lag_ms": 7,
+    "time_to_request_cpu_ms": 121,
+    "time_to_request_major_faults": 1,
+    "input_attachments_detail": {
+      "slowest_producer": "deferred_tools_delta",
+      "slowest_producer_ms": 0,
+      "cpu_ms": 1,
+      "major_faults": 0,
+      "setup_ms": 0,
+      "prompt_producers_ms": 0,
+      "ambient_start_ms": 0,
+      "ambient_wait_ms": 0,
+      "render_ms": 0,
+      "producers": 42,
+      "token_counts": 0
+    },
+    "tool_schema_build_detail": {
+      "betas_ms": 0,
+      "waits_ms": 0,
+      "placement_ms": 0,
+      "render_ms": 1,
+      "after_ms": 0,
+      "other_ms": 0,
+      "tools": 6,
+      "new_schemas": 6
+    },
+    "message_normalization_detail": {
+      "before_ms": 0,
+      "normalize_ms": 0,
+      "images_ms": 0,
+      "post_process_ms": 0,
+      "after_ms": 0,
+      "other_ms": 1,
+      "messages": 10,
+      "wire_messages": 2
+    },
+    "request_build_detail": {
+      "records_ms": 0,
+      "system_ms": 0,
+      "headers_ms": 0,
+      "cache_break_record_ms": 1,
+      "plans_ms": 0,
+      "retry_setup_ms": 0,
+      "sent_build_ms": 0,
+      "record_attempt_ms": 0,
+      "other_ms": 0,
+      "sent_build_safety_context_ms": 0,
+      "sent_build_cache_breakpoints_ms": 0,
+      "sent_build_surrogate_scan_ms": 0
+    },
+    "first_content_frame_ms": 6149,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2026-12-24T11:31:40.411Z"
+  }
+}

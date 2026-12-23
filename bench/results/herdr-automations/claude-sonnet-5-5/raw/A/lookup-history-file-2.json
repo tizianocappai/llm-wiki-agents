@@ -1,0 +1,225 @@
+{
+  "id": "lookup-history-file",
+  "kind": "lookup",
+  "cond": "A",
+  "rep": 2,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.353 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 60442,
+    "output_tokens": 1295,
+    "cache_read_tokens": 50975,
+    "cost_usd": 0.055895499999999994,
+    "turns": 6,
+    "duration_ms": 10729,
+    "permission_denials": 1,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    true,
+    true
+  ],
+  "score": 1.0,
+  "answer": "Run history is an append-only JSONL file named `history.jsonl`, in the plugin's state directory.\n\n**Location** (`internal/hostpath/hostpath.go:105`, `StateDir()`):\n- If `HERDR_PLUGIN_STATE_DIR` is set, the file is `$HERDR_PLUGIN_STATE_DIR/history.jsonl`.\n- Otherwise it is `~/.local/state/herdr/plugins/<PluginID>/history.jsonl`. The README gives the plugin ID as `dnzzl.automations`.\n\n`internal/history/history.go:98` builds the path: `filepath.Join(config.StateDir(), \"history.jsonl\")`.\n\n**What writes it:**\n- `history.Append` (`internal/history/history.go:102`) is the only function that writes the file. It opens it with `O_CREATE|O_WRONLY|O_APPEND`.\n- `Runner.record` (`internal/runner/runner.go:195`) calls `history.Append` for run status changes. ADR 0007 describes it as the only writer of run history.\n- `internal/daemon/daemon.go` also calls `history.Append` directly, at lines 214, 240 and 255.\n- `history.MarkSeen` (used in `api_test.go`) records the \"read\" events for the inbox. I didn't open it, so I haven't confirmed that it goes through `Append`.\n\n**Readers:** `history.Runs` and `history.LastRun` are called from `internal/api/api.go`. That layer backs the `history` CLI command and the panel. The panel never reads the file itself (ADR 0011).",
+  "output": {
+    "duration_api_ms": 9922,
+    "stop_reason": "end_turn",
+    "session_id": "ca79a8ac-1bff-4cb1-992f-33bcd1ee31d9",
+    "total_cost_usd": 0.055895499999999994,
+    "usage": {
+      "input_tokens": 10,
+      "cache_creation_input_tokens": 9457,
+      "cache_read_input_tokens": 50975,
+      "output_tokens": 1295,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 9457,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 536,
+          "cache_read_input_tokens": 13188,
+          "cache_creation_input_tokens": 1607,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 1607
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-sonnet-5-5": {
+        "inputTokens": 10,
+        "outputTokens": 1295,
+        "cacheReadInputTokens": 50975,
+        "cacheCreationInputTokens": 9457,
+        "webSearchRequests": 0,
+        "costUSD": 0.055895499999999994,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 9457,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_018TxGumtouk9eWL9qfBn1Lg",
+        "tool_input": {
+          "command": "cd internal; sed -n 315,345p config/config.go; grep -n \"jsonl\\|func Append\\|func \\|OpenFile\" history/history.go | head -40; grep -rn \"history.Append\\|\\.record(\" --include=*.go . | grep -v _test | head"
+        }
+      }
+    ],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 6,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "Run history is an append-only JSONL file named `history.jsonl`, in the plugin's state directory.\n\n**Location** (`internal/hostpath/hostpath.go:105`, `StateDir()`):\n- If `HERDR_PLUGIN_STATE_DIR` is set, the file is `$HERDR_PLUGIN_STATE_DIR/history.jsonl`.\n- Otherwise it is `~/.local/state/herdr/plugins/<PluginID>/history.jsonl`. The README gives the plugin ID as `dnzzl.automations`.\n\n`internal/history/history.go:98` builds the path: `filepath.Join(config.StateDir(), \"history.jsonl\")`.\n\n**What writes it:**\n- `history.Append` (`internal/history/history.go:102`) is the only function that writes the file. It opens it with `O_CREATE|O_WRONLY|O_APPEND`.\n- `Runner.record` (`internal/runner/runner.go:195`) calls `history.Append` for run status changes. ADR 0007 describes it as the only writer of run history.\n- `internal/daemon/daemon.go` also calls `history.Append` directly, at lines 214, 240 and 255.\n- `history.MarkSeen` (used in `api_test.go`) records the \"read\" events for the inbox. I didn't open it, so I haven't confirmed that it goes through `Append`.\n\n**Readers:** `history.Runs` and `history.LastRun` are called from `internal/api/api.go`. That layer backs the `history` CLI command and the panel. The panel never reads the file itself (ADR 0011).",
+    "ttft_ms": 1584,
+    "type": "result",
+    "duration_ms": 10729,
+    "uuid": "0d03ed75-0f33-449a-b4bc-e8e6e2250a46",
+    "tool_calls": {
+      "refused": {
+        "read_only": 1,
+        "sent": 0,
+        "may_change": 0
+      },
+      "not_refused": {
+        "read_only": 4,
+        "sent": 0,
+        "may_change": 0
+      }
+    },
+    "ttft_stream_ms": 1090,
+    "time_to_request_ms": 569,
+    "time_to_request_phases_ms": {
+      "other": 1,
+      "system_prompt": 33,
+      "resume_other": 0,
+      "process_user_input": 1,
+      "input_attachments": 1,
+      "input_hooks": 1,
+      "conversation_append": 0,
+      "tool_pool_refresh": 0,
+      "init_message": 1,
+      "init_frame_send": 0,
+      "engine_pickup": 0,
+      "loop_entry": 3,
+      "message_prep": 0,
+      "model_config_wait": 0,
+      "autocompact": 1,
+      "request_announcements": 524,
+      "query_setup": 0,
+      "model_gates": 0,
+      "tool_schema_build": 1,
+      "message_normalization": 0,
+      "client_creation": 1,
+      "request_build": 1
+    },
+    "turn_start_resume_kind": "none",
+    "process_turn_index": 0,
+    "time_to_request_loop_lag_ms": 4,
+    "time_to_request_cpu_ms": 88,
+    "time_to_request_major_faults": 1,
+    "input_attachments_detail": {
+      "slowest_producer": "deferred_tools_delta",
+      "slowest_producer_ms": 1,
+      "cpu_ms": 1,
+      "major_faults": 0,
+      "setup_ms": 0,
+      "prompt_producers_ms": 0,
+      "ambient_start_ms": 0,
+      "ambient_wait_ms": 0,
+      "render_ms": 0,
+      "producers": 42,
+      "token_counts": 0
+    },
+    "tool_schema_build_detail": {
+      "betas_ms": 0,
+      "waits_ms": 0,
+      "placement_ms": 0,
+      "render_ms": 1,
+      "after_ms": 0,
+      "other_ms": 0,
+      "tools": 6,
+      "new_schemas": 6
+    },
+    "message_normalization_detail": {
+      "before_ms": 0,
+      "normalize_ms": 0,
+      "images_ms": 0,
+      "post_process_ms": 0,
+      "after_ms": 0,
+      "other_ms": 0,
+      "messages": 10,
+      "wire_messages": 2
+    },
+    "request_build_detail": {
+      "records_ms": 0,
+      "system_ms": 0,
+      "headers_ms": 0,
+      "cache_break_record_ms": 1,
+      "plans_ms": 0,
+      "retry_setup_ms": 0,
+      "sent_build_ms": 0,
+      "record_attempt_ms": 0,
+      "other_ms": 0,
+      "sent_build_safety_context_ms": 0,
+      "sent_build_cache_breakpoints_ms": 0,
+      "sent_build_surrogate_scan_ms": 0
+    },
+    "first_content_frame_ms": 1090,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2026-12-24T11:31:40.411Z"
+  }
+}

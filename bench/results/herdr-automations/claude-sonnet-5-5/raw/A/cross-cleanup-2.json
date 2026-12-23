@@ -1,0 +1,207 @@
+{
+  "id": "cross-cleanup",
+  "kind": "cross-cutting",
+  "cond": "A",
+  "rep": 2,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.353 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 47190,
+    "output_tokens": 1330,
+    "cache_read_tokens": 37407,
+    "cost_usd": 0.0561567,
+    "turns": 4,
+    "duration_ms": 23810,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "score": 1.0,
+  "answer": "The logic is in `internal/cleanup/cleanup.go`. The default is to keep a worktree, and one is only removed when its work has demonstrably landed elsewhere.\n\n**Which worktrees are candidates**\n- `Scan` visits each repo named in the config once, even if several automations share it.\n- Only worktrees on branches starting with `auto/` are considered (`BranchPrefix`). Any other branch is treated as the user's own work and ignored.\n\n**Verdict order** (`verdict()`, `cleanup.go:201`). The first rule that matches wins:\n1. **Workspace still open** \u2192 kept (`KeptOpen`). An open workspace means nobody has read the run yet, so the command doesn't judge it.\n2. **Uncommitted changes** \u2192 kept (`KeptDirty`). This only applies to adapters that can see dirty state, which is the `hc` one.\n3. **Merged** \u2192 `Removable`.\n4. **Otherwise** \u2192 kept, with the reason \"commits not in the default branch\" (`KeptUnmerged`), or \"commits on no other branch or remote\" (`KeptUnique`) under `hc`.\n\n**What \"merged\" means depends on the backend**\n- **Herdr TUI (`gitRepos`)**:\n  - The default branch is found from `origin/HEAD`. If that is missing, it falls back to `origin/main`, `origin/master`, `main`, then `master`.\n  - A branch counts as merged if `git merge-base --is-ancestor <branch> <default>` succeeds.\n  - Squash-merged branches therefore count as unmerged. The code comments say that is the safe direction to be wrong in.\n- **Desktop app (`hc`, `hcRepos`)**:\n  - It is stricter. \"Open\" means a live `hc` terminal whose folder is inside the worktree.\n  - If it can't tell which spaces are open, it keeps the worktree.\n  - \"Merged\" means no commit on the branch is missing from every other branch and remote. A run that made no commits passes.\n  - The branch's own remote copy doesn't count, so a pushed branch with an open PR is still kept.\n\n**Removal** (`Plan.Apply`)\n- It only removes the `Removable` entries.\n- Nothing is forced. Under the Herdr TUI backend it runs `git worktree remove` and then `git branch -d`, and git itself refuses a dirty checkout or an unmerged branch.\n- Under `hc`, the branch is deleted with `-D` after the uniqueness check is repeated.\n- It stops at the first refusal instead of tallying failures.\n- Cleanup never runs on a schedule (see ADR 0001), so it only happens when you run it.",
+  "output": {
+    "duration_api_ms": 11752,
+    "stop_reason": "end_turn",
+    "session_id": "4736145c-81fc-454c-af40-9e9299a2fcfa",
+    "total_cost_usd": 0.0561567,
+    "usage": {
+      "input_tokens": 8,
+      "cache_creation_input_tokens": 9775,
+      "cache_read_input_tokens": 37407,
+      "output_tokens": 1330,
+      "output_tokens_details": {
+        "thinking_tokens": 55
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 9775,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 883,
+          "cache_read_input_tokens": 13720,
+          "cache_creation_input_tokens": 1393,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 1393
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-sonnet-5-5": {
+        "inputTokens": 8,
+        "outputTokens": 1330,
+        "cacheReadInputTokens": 37407,
+        "cacheCreationInputTokens": 9775,
+        "webSearchRequests": 0,
+        "costUSD": 0.0561567,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 55,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 9775,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 4,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "The logic is in `internal/cleanup/cleanup.go`. The default is to keep a worktree, and one is only removed when its work has demonstrably landed elsewhere.\n\n**Which worktrees are candidates**\n- `Scan` visits each repo named in the config once, even if several automations share it.\n- Only worktrees on branches starting with `auto/` are considered (`BranchPrefix`). Any other branch is treated as the user's own work and ignored.\n\n**Verdict order** (`verdict()`, `cleanup.go:201`). The first rule that matches wins:\n1. **Workspace still open** \u2192 kept (`KeptOpen`). An open workspace means nobody has read the run yet, so the command doesn't judge it.\n2. **Uncommitted changes** \u2192 kept (`KeptDirty`). This only applies to adapters that can see dirty state, which is the `hc` one.\n3. **Merged** \u2192 `Removable`.\n4. **Otherwise** \u2192 kept, with the reason \"commits not in the default branch\" (`KeptUnmerged`), or \"commits on no other branch or remote\" (`KeptUnique`) under `hc`.\n\n**What \"merged\" means depends on the backend**\n- **Herdr TUI (`gitRepos`)**:\n  - The default branch is found from `origin/HEAD`. If that is missing, it falls back to `origin/main`, `origin/master`, `main`, then `master`.\n  - A branch counts as merged if `git merge-base --is-ancestor <branch> <default>` succeeds.\n  - Squash-merged branches therefore count as unmerged. The code comments say that is the safe direction to be wrong in.\n- **Desktop app (`hc`, `hcRepos`)**:\n  - It is stricter. \"Open\" means a live `hc` terminal whose folder is inside the worktree.\n  - If it can't tell which spaces are open, it keeps the worktree.\n  - \"Merged\" means no commit on the branch is missing from every other branch and remote. A run that made no commits passes.\n  - The branch's own remote copy doesn't count, so a pushed branch with an open PR is still kept.\n\n**Removal** (`Plan.Apply`)\n- It only removes the `Removable` entries.\n- Nothing is forced. Under the Herdr TUI backend it runs `git worktree remove` and then `git branch -d`, and git itself refuses a dirty checkout or an unmerged branch.\n- Under `hc`, the branch is deleted with `-D` after the uniqueness check is repeated.\n- It stops at the first refusal instead of tallying failures.\n- Cleanup never runs on a schedule (see ADR 0001), so it only happens when you run it.",
+    "ttft_ms": 1665,
+    "type": "result",
+    "duration_ms": 23810,
+    "uuid": "6f3928d0-191d-475a-bcaa-c167e5563377",
+    "ttft_stream_ms": 1137,
+    "time_to_request_ms": 626,
+    "time_to_request_phases_ms": {
+      "other": 1,
+      "system_prompt": 62,
+      "resume_other": 0,
+      "process_user_input": 0,
+      "input_attachments": 1,
+      "input_hooks": 1,
+      "conversation_append": 0,
+      "tool_pool_refresh": 0,
+      "init_message": 1,
+      "init_frame_send": 0,
+      "engine_pickup": 0,
+      "loop_entry": 3,
+      "message_prep": 0,
+      "model_config_wait": 0,
+      "autocompact": 0,
+      "request_announcements": 555,
+      "query_setup": 0,
+      "model_gates": 0,
+      "tool_schema_build": 1,
+      "message_normalization": 0,
+      "client_creation": 0,
+      "request_build": 1
+    },
+    "turn_start_resume_kind": "none",
+    "process_turn_index": 0,
+    "time_to_request_loop_lag_ms": 19,
+    "time_to_request_cpu_ms": 84,
+    "time_to_request_major_faults": 1,
+    "input_attachments_detail": {
+      "slowest_producer": "deferred_tools_delta",
+      "slowest_producer_ms": 0,
+      "cpu_ms": 1,
+      "major_faults": 0,
+      "setup_ms": 0,
+      "prompt_producers_ms": 0,
+      "ambient_start_ms": 0,
+      "ambient_wait_ms": 0,
+      "render_ms": 0,
+      "producers": 42,
+      "token_counts": 0
+    },
+    "tool_schema_build_detail": {
+      "betas_ms": 0,
+      "waits_ms": 0,
+      "placement_ms": 0,
+      "render_ms": 1,
+      "after_ms": 0,
+      "other_ms": 0,
+      "tools": 6,
+      "new_schemas": 6
+    },
+    "message_normalization_detail": {
+      "before_ms": 0,
+      "normalize_ms": 0,
+      "images_ms": 0,
+      "post_process_ms": 0,
+      "after_ms": 0,
+      "other_ms": 0,
+      "messages": 10,
+      "wire_messages": 2
+    },
+    "request_build_detail": {
+      "records_ms": 0,
+      "system_ms": 0,
+      "headers_ms": 0,
+      "cache_break_record_ms": 1,
+      "plans_ms": 0,
+      "retry_setup_ms": 0,
+      "sent_build_ms": 0,
+      "record_attempt_ms": 0,
+      "other_ms": 0,
+      "sent_build_safety_context_ms": 0,
+      "sent_build_cache_breakpoints_ms": 0,
+      "sent_build_surrogate_scan_ms": 0
+    },
+    "first_content_frame_ms": 1137,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2026-12-24T11:31:40.411Z"
+  }
+}

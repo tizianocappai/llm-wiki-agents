@@ -1,0 +1,207 @@
+{
+  "id": "why-wall-clock",
+  "kind": "decision",
+  "cond": "B",
+  "rep": 3,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 39684,
+    "output_tokens": 1129,
+    "cache_read_tokens": 31090,
+    "cost_usd": 0.048763,
+    "turns": 5,
+    "duration_ms": 8857,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "score": 1.0,
+  "answer": "The scheduler doesn't arm timers because timers fail silently across macOS sleep.\n\n**The reason:** macOS suspends the monotonic clock while the machine sleeps. A timer set for \"in 15 hours\" therefore fires after 15 *awake* hours. A 9am Monday run once silently never happened for this reason ([ADR 0002 summary](knowledge/wiki/sources/adr-0002-wall-clock-not-timers.md), [wall-clock-scheduling](knowledge/wiki/concepts/wall-clock-scheduling.md)).\n\n**What it does instead:** `schedule.Plan` runs every 30 seconds with `time.Now()`. It compares that time with the last occurrence recorded. Wall-clock arithmetic spots a missed occurrence as soon as the machine wakes, and it lets catch-up be expressed ([ADR 0002](knowledge/wiki/sources/adr-0002-wall-clock-not-timers.md)).\n\n**Consequences:**\n- A run resumes within one tick of wake.\n- `schedule.State` must be persisted. Otherwise a restart replays the morning.\n- Every occurrence between ticks is visible, so the `missed` count can be computed.\n- `catch_up_minutes` sets how late an occurrence may still start. It defaults to 2 hours, and `-1` means only on time. Older occurrences are recorded as `missed` ([README summary](knowledge/wiki/sources/readme.md)).\n\nThe related entity pages are [schedule](knowledge/wiki/entities/schedule.md) and [daemon](knowledge/wiki/entities/daemon.md). I didn't open them.\n\nNothing in the question was missing from the wiki. I wrote nothing. The wall-clock-scheduling concept page already covers this answer, so I don't suggest filing a synthesis.",
+  "output": {
+    "duration_api_ms": 8547,
+    "stop_reason": "end_turn",
+    "session_id": "36890069-b590-4fd8-a9b9-66d4bfd258ad",
+    "total_cost_usd": 0.048763,
+    "usage": {
+      "input_tokens": 6,
+      "cache_creation_input_tokens": 8588,
+      "cache_read_input_tokens": 31090,
+      "output_tokens": 1129,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 8588,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 612,
+          "cache_read_input_tokens": 14581,
+          "cache_creation_input_tokens": 1303,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 1303
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-sonnet-5-5": {
+        "inputTokens": 6,
+        "outputTokens": 1129,
+        "cacheReadInputTokens": 31090,
+        "cacheCreationInputTokens": 8588,
+        "webSearchRequests": 0,
+        "costUSD": 0.048763,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 8588,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 5,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "The scheduler doesn't arm timers because timers fail silently across macOS sleep.\n\n**The reason:** macOS suspends the monotonic clock while the machine sleeps. A timer set for \"in 15 hours\" therefore fires after 15 *awake* hours. A 9am Monday run once silently never happened for this reason ([ADR 0002 summary](knowledge/wiki/sources/adr-0002-wall-clock-not-timers.md), [wall-clock-scheduling](knowledge/wiki/concepts/wall-clock-scheduling.md)).\n\n**What it does instead:** `schedule.Plan` runs every 30 seconds with `time.Now()`. It compares that time with the last occurrence recorded. Wall-clock arithmetic spots a missed occurrence as soon as the machine wakes, and it lets catch-up be expressed ([ADR 0002](knowledge/wiki/sources/adr-0002-wall-clock-not-timers.md)).\n\n**Consequences:**\n- A run resumes within one tick of wake.\n- `schedule.State` must be persisted. Otherwise a restart replays the morning.\n- Every occurrence between ticks is visible, so the `missed` count can be computed.\n- `catch_up_minutes` sets how late an occurrence may still start. It defaults to 2 hours, and `-1` means only on time. Older occurrences are recorded as `missed` ([README summary](knowledge/wiki/sources/readme.md)).\n\nThe related entity pages are [schedule](knowledge/wiki/entities/schedule.md) and [daemon](knowledge/wiki/entities/daemon.md). I didn't open them.\n\nNothing in the question was missing from the wiki. I wrote nothing. The wall-clock-scheduling concept page already covers this answer, so I don't suggest filing a synthesis.",
+    "ttft_ms": 1855,
+    "type": "result",
+    "duration_ms": 8857,
+    "uuid": "977f32d3-52d7-493f-b5de-6dbd9da20bba",
+    "ttft_stream_ms": 1326,
+    "time_to_request_ms": 261,
+    "time_to_request_phases_ms": {
+      "other": 1,
+      "system_prompt": 35,
+      "resume_other": 0,
+      "process_user_input": 0,
+      "input_attachments": 1,
+      "input_hooks": 0,
+      "conversation_append": 1,
+      "tool_pool_refresh": 0,
+      "init_message": 0,
+      "init_frame_send": 0,
+      "engine_pickup": 1,
+      "loop_entry": 2,
+      "message_prep": 0,
+      "model_config_wait": 0,
+      "autocompact": 1,
+      "request_announcements": 214,
+      "query_setup": 0,
+      "model_gates": 0,
+      "tool_schema_build": 1,
+      "message_normalization": 0,
+      "client_creation": 1,
+      "request_build": 3
+    },
+    "turn_start_resume_kind": "none",
+    "process_turn_index": 0,
+    "time_to_request_loop_lag_ms": 7,
+    "time_to_request_cpu_ms": 66,
+    "time_to_request_major_faults": 1,
+    "input_attachments_detail": {
+      "slowest_producer": "deferred_tools_delta",
+      "slowest_producer_ms": 0,
+      "cpu_ms": 1,
+      "major_faults": 0,
+      "setup_ms": 0,
+      "prompt_producers_ms": 0,
+      "ambient_start_ms": 0,
+      "ambient_wait_ms": 0,
+      "render_ms": 0,
+      "producers": 42,
+      "token_counts": 0
+    },
+    "tool_schema_build_detail": {
+      "betas_ms": 0,
+      "waits_ms": 0,
+      "placement_ms": 0,
+      "render_ms": 1,
+      "after_ms": 0,
+      "other_ms": 0,
+      "tools": 6,
+      "new_schemas": 6
+    },
+    "message_normalization_detail": {
+      "before_ms": 0,
+      "normalize_ms": 0,
+      "images_ms": 0,
+      "post_process_ms": 0,
+      "after_ms": 0,
+      "other_ms": 0,
+      "messages": 10,
+      "wire_messages": 2
+    },
+    "request_build_detail": {
+      "records_ms": 1,
+      "system_ms": 1,
+      "headers_ms": 0,
+      "cache_break_record_ms": 0,
+      "plans_ms": 0,
+      "retry_setup_ms": 0,
+      "sent_build_ms": 1,
+      "record_attempt_ms": 0,
+      "other_ms": 0,
+      "sent_build_safety_context_ms": 0,
+      "sent_build_cache_breakpoints_ms": 0,
+      "sent_build_surrogate_scan_ms": 0
+    },
+    "first_content_frame_ms": 1326,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

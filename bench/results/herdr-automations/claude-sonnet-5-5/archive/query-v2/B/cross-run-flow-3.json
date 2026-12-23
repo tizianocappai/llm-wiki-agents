@@ -1,0 +1,208 @@
+{
+  "id": "cross-run-flow",
+  "kind": "cross-cutting",
+  "cond": "B",
+  "rep": 3,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 118870,
+    "output_tokens": 4336,
+    "cache_read_tokens": 96635,
+    "cost_usd": 0.1419395,
+    "turns": 15,
+    "duration_ms": 30941,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "score": 1.0,
+  "answer": "From the moment a cron occurrence comes due to the agent working, the path runs through these functions in order. The wiki covers the outline. I read the code for the function names, so those parts are marked.\n\n**1. Daemon tick: `daemon.Run`**\n- `daemon.Run` holds the machine-wide lock and settles the backend. It builds the runner with `runner.NewWith(host.For(host.Resolve(backend)), n)`.\n- It calls `evaluate` once at startup, then on every `tick.C`. The wiki says the tick is 30 s and wall-clock based, with no timers ([daemon](knowledge/wiki/entities/daemon.md), [wall-clock-scheduling](knowledge/wiki/concepts/wall-clock-scheduling.md)).\n- Before `evaluate`, each tick checks whether the daemon should exit or restart. It uses `noSessionLeft`, `shouldRelaunch` and `restart`, and `runs.Busy()` gates the exit and relaunch. [code: `internal/daemon/daemon.go:83-117`]\n\n**2. Decision: `evaluate`, then `schedule.Plan`**\n- `evaluate` calls `config.Load`, then `reportInvalid`. It then calls `schedule.Plan(cfg, state, time.Now())`.\n- `Plan` is pure. It compares now against the cron occurrences and returns decisions as values, and it fires nothing ([schedule](knowledge/wiki/entities/schedule.md)).\n- Each decision has a kind: `Register`, `Missed`, `Paused` or `Fire`.\n  - `Missed` goes to `recordMissed`.\n  - `Paused` goes to `recordPassedOver`.\n  - `Fire` is our case. Its trigger is `cron`, or `catchup` if it is late but still inside `catch_up_minutes`.\n- The wiki also says an occurrence older than the catch-up window is recorded `missed` ([wall-clock-scheduling](knowledge/wiki/concepts/wall-clock-scheduling.md)).\n- [not in wiki] For a `Fire`, `evaluate` starts `runs.Run(a, trigger)` in a new goroutine. Later in the same call it runs `n.Tick` and, if anything changed, `state.save()`. [code: `daemon.go:145-188`]\n\n**3. Lifecycle: `Runner.Run`**\n- `Runner.Run` first claims the per-automation in-flight slot with `inFlight.LoadOrStore`. If the slot is taken, it calls `record(... StatusSkipped ...)` and returns. The occurrence is dropped, not queued ([run-lifecycle](knowledge/wiki/concepts/run-lifecycle.md), [runner](knowledge/wiki/entities/runner.md)).\n- If the automation has a `gate`, it runs `runGate`. Exit 75 records `skipped` and returns `ErrGateSkipped`. Any other gate failure records `failed` ([run-gate](knowledge/wiki/concepts/run-gate.md)).\n- It then calls `record(... StatusScheduled ...)`. `record` is the only writer of history and the only caller of notify.\n- [not in wiki] The calls above are in `internal/runner/runner.go:63-92`.\n\n**4. Provisioning: `host.Provision`**\n- `Runner.Run` calls `r.host.Provision(a)`. The wiki says this is delegated to the host seam ([host](knowledge/wiki/entities/host.md)).\n- [not in wiki] On the herdr backend, `live.Provision` switches on `a.Workspace`:\n  - `worktree` calls `ops.WorktreeCreate`.\n  - `existing` calls `ops.TabCreate`.\n  - `root` calls `ops.WorkspaceCreate`.\n- It returns a `Session` holding the workspace, pane and herdr session IDs. The hc backend has its own `hcHost.Provision`, which uses `hcHost.worktree`.\n- On success, `Run` calls `record(... StatusRunning ...)`. [code: `internal/host/host.go:102-120`]\n\n**5. Agent work: `host.Do`**\n- [not in wiki] `Runner.Run` calls `host.Do(session, a, timeout)`.\n- `live.Do` calls `workFor(a).do(...)`. That picks `hwfWork` when `a.Workflow` is set, and `agentWork` otherwise.\n- `agentWork.do` runs three steps in order:\n  1. `start` calls `ops.AgentStart` with `agentArgs`, which adds `--model` and `--mcp-config` in front of `agent_args`. It retries while the pane has no shell yet and swaps the name on a name clash.\n  2. `submit` calls `ops.AgentSubmit` with the prompt. If herdr reports `stalled`, it uses `working`, `AgentSubmitPending` and a retype as fallbacks.\n  3. `await` waits for the agent to finish, up to `timeout`.\n- The agent is working once `submit` succeeds, or once `working()` confirms it left idle. [code: `host/agent.go:22-117`]\n- The run is then recorded as `done`. For `failed` or `cancelled`, `statusFor(err)` decides which.\n- With `close_workspace: on-success`, `host.Close` runs after `done` is recorded ([workspace-modes](knowledge/wiki/concepts/workspace-modes.md)).\n\n**Gaps**\n- The wiki's \"30 s\" tick comes from ADR 0002's title. Its own note says the value was not checked in `daemon.go`. The code uses the constant `tickInterval`, and I did not read its value.\n- I did not read `schedule.Plan`'s internals, `await`, or the hc `Do` path.\n\nThis walkthrough has lasting value, and I haven't written anything. Do you want me to file it as `wiki/syntheses/cron-to-agent-flow.md`? I would also update `index.md` and add a `query` entry to the log.",
+  "output": {
+    "duration_api_ms": 30347,
+    "stop_reason": "end_turn",
+    "session_id": "e6158f87-bc2b-47f3-8c41-c9a477e799b1",
+    "total_cost_usd": 0.1419395,
+    "usage": {
+      "input_tokens": 12,
+      "cache_creation_input_tokens": 22223,
+      "cache_read_input_tokens": 96635,
+      "output_tokens": 4336,
+      "output_tokens_details": {
+        "thinking_tokens": 194
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 22223,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 2095,
+          "cache_read_input_tokens": 26281,
+          "cache_creation_input_tokens": 3238,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 3238
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-sonnet-5-5": {
+        "inputTokens": 12,
+        "outputTokens": 4336,
+        "cacheReadInputTokens": 96635,
+        "cacheCreationInputTokens": 22223,
+        "webSearchRequests": 0,
+        "costUSD": 0.1419395,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 194,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 22223,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 15,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "From the moment a cron occurrence comes due to the agent working, the path runs through these functions in order. The wiki covers the outline. I read the code for the function names, so those parts are marked.\n\n**1. Daemon tick: `daemon.Run`**\n- `daemon.Run` holds the machine-wide lock and settles the backend. It builds the runner with `runner.NewWith(host.For(host.Resolve(backend)), n)`.\n- It calls `evaluate` once at startup, then on every `tick.C`. The wiki says the tick is 30 s and wall-clock based, with no timers ([daemon](knowledge/wiki/entities/daemon.md), [wall-clock-scheduling](knowledge/wiki/concepts/wall-clock-scheduling.md)).\n- Before `evaluate`, each tick checks whether the daemon should exit or restart. It uses `noSessionLeft`, `shouldRelaunch` and `restart`, and `runs.Busy()` gates the exit and relaunch. [code: `internal/daemon/daemon.go:83-117`]\n\n**2. Decision: `evaluate`, then `schedule.Plan`**\n- `evaluate` calls `config.Load`, then `reportInvalid`. It then calls `schedule.Plan(cfg, state, time.Now())`.\n- `Plan` is pure. It compares now against the cron occurrences and returns decisions as values, and it fires nothing ([schedule](knowledge/wiki/entities/schedule.md)).\n- Each decision has a kind: `Register`, `Missed`, `Paused` or `Fire`.\n  - `Missed` goes to `recordMissed`.\n  - `Paused` goes to `recordPassedOver`.\n  - `Fire` is our case. Its trigger is `cron`, or `catchup` if it is late but still inside `catch_up_minutes`.\n- The wiki also says an occurrence older than the catch-up window is recorded `missed` ([wall-clock-scheduling](knowledge/wiki/concepts/wall-clock-scheduling.md)).\n- [not in wiki] For a `Fire`, `evaluate` starts `runs.Run(a, trigger)` in a new goroutine. Later in the same call it runs `n.Tick` and, if anything changed, `state.save()`. [code: `daemon.go:145-188`]\n\n**3. Lifecycle: `Runner.Run`**\n- `Runner.Run` first claims the per-automation in-flight slot with `inFlight.LoadOrStore`. If the slot is taken, it calls `record(... StatusSkipped ...)` and returns. The occurrence is dropped, not queued ([run-lifecycle](knowledge/wiki/concepts/run-lifecycle.md), [runner](knowledge/wiki/entities/runner.md)).\n- If the automation has a `gate`, it runs `runGate`. Exit 75 records `skipped` and returns `ErrGateSkipped`. Any other gate failure records `failed` ([run-gate](knowledge/wiki/concepts/run-gate.md)).\n- It then calls `record(... StatusScheduled ...)`. `record` is the only writer of history and the only caller of notify.\n- [not in wiki] The calls above are in `internal/runner/runner.go:63-92`.\n\n**4. Provisioning: `host.Provision`**\n- `Runner.Run` calls `r.host.Provision(a)`. The wiki says this is delegated to the host seam ([host](knowledge/wiki/entities/host.md)).\n- [not in wiki] On the herdr backend, `live.Provision` switches on `a.Workspace`:\n  - `worktree` calls `ops.WorktreeCreate`.\n  - `existing` calls `ops.TabCreate`.\n  - `root` calls `ops.WorkspaceCreate`.\n- It returns a `Session` holding the workspace, pane and herdr session IDs. The hc backend has its own `hcHost.Provision`, which uses `hcHost.worktree`.\n- On success, `Run` calls `record(... StatusRunning ...)`. [code: `internal/host/host.go:102-120`]\n\n**5. Agent work: `host.Do`**\n- [not in wiki] `Runner.Run` calls `host.Do(session, a, timeout)`.\n- `live.Do` calls `workFor(a).do(...)`. That picks `hwfWork` when `a.Workflow` is set, and `agentWork` otherwise.\n- `agentWork.do` runs three steps in order:\n  1. `start` calls `ops.AgentStart` with `agentArgs`, which adds `--model` and `--mcp-config` in front of `agent_args`. It retries while the pane has no shell yet and swaps the name on a name clash.\n  2. `submit` calls `ops.AgentSubmit` with the prompt. If herdr reports `stalled`, it uses `working`, `AgentSubmitPending` and a retype as fallbacks.\n  3. `await` waits for the agent to finish, up to `timeout`.\n- The agent is working once `submit` succeeds, or once `working()` confirms it left idle. [code: `host/agent.go:22-117`]\n- The run is then recorded as `done`. For `failed` or `cancelled`, `statusFor(err)` decides which.\n- With `close_workspace: on-success`, `host.Close` runs after `done` is recorded ([workspace-modes](knowledge/wiki/concepts/workspace-modes.md)).\n\n**Gaps**\n- The wiki's \"30 s\" tick comes from ADR 0002's title. Its own note says the value was not checked in `daemon.go`. The code uses the constant `tickInterval`, and I did not read its value.\n- I did not read `schedule.Plan`'s internals, `await`, or the hc `Do` path.\n\nThis walkthrough has lasting value, and I haven't written anything. Do you want me to file it as `wiki/syntheses/cron-to-agent-flow.md`? I would also update `index.md` and add a `query` entry to the log.",
+    "ttft_ms": 1950,
+    "type": "result",
+    "duration_ms": 30941,
+    "uuid": "24acc9b2-3598-4daf-aefb-ff7feefbd81d",
+    "ttft_stream_ms": 1425,
+    "time_to_request_ms": 421,
+    "time_to_request_phases_ms": {
+      "other": 1,
+      "system_prompt": 45,
+      "resume_other": 0,
+      "process_user_input": 0,
+      "input_attachments": 2,
+      "input_hooks": 0,
+      "conversation_append": 0,
+      "tool_pool_refresh": 0,
+      "init_message": 1,
+      "init_frame_send": 0,
+      "engine_pickup": 0,
+      "loop_entry": 3,
+      "message_prep": 0,
+      "model_config_wait": 1,
+      "autocompact": 0,
+      "request_announcements": 365,
+      "query_setup": 0,
+      "model_gates": 0,
+      "tool_schema_build": 1,
+      "message_normalization": 0,
+      "client_creation": 1,
+      "request_build": 1
+    },
+    "turn_start_resume_kind": "none",
+    "process_turn_index": 0,
+    "time_to_request_loop_lag_ms": 3,
+    "time_to_request_cpu_ms": 73,
+    "time_to_request_major_faults": 1,
+    "input_attachments_detail": {
+      "slowest_producer": "deferred_tools_delta",
+      "slowest_producer_ms": 0,
+      "cpu_ms": 1,
+      "major_faults": 0,
+      "setup_ms": 0,
+      "prompt_producers_ms": 0,
+      "ambient_start_ms": 0,
+      "ambient_wait_ms": 0,
+      "render_ms": 0,
+      "producers": 42,
+      "token_counts": 0
+    },
+    "tool_schema_build_detail": {
+      "betas_ms": 0,
+      "waits_ms": 0,
+      "placement_ms": 0,
+      "render_ms": 1,
+      "after_ms": 0,
+      "other_ms": 0,
+      "tools": 6,
+      "new_schemas": 6
+    },
+    "message_normalization_detail": {
+      "before_ms": 0,
+      "normalize_ms": 0,
+      "images_ms": 0,
+      "post_process_ms": 0,
+      "after_ms": 0,
+      "other_ms": 0,
+      "messages": 10,
+      "wire_messages": 2
+    },
+    "request_build_detail": {
+      "records_ms": 0,
+      "system_ms": 0,
+      "headers_ms": 0,
+      "cache_break_record_ms": 1,
+      "plans_ms": 0,
+      "retry_setup_ms": 0,
+      "sent_build_ms": 0,
+      "record_attempt_ms": 0,
+      "other_ms": 0,
+      "sent_build_safety_context_ms": 0,
+      "sent_build_cache_breakpoints_ms": 0,
+      "sent_build_surrogate_scan_ms": 0
+    },
+    "first_content_frame_ms": 1425,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

@@ -1,0 +1,205 @@
+{
+  "id": "lookup-cli-app",
+  "kind": "lookup",
+  "cond": "A",
+  "rep": 2,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.353 (Claude Code)",
+  "date": "2026-12-22",
+  "fixture": "22d924701a6ae2e4cd01e9a15bbaf3946094af65",
+  "metrics": {
+    "input_tokens": 46879,
+    "output_tokens": 1426,
+    "cache_read_tokens": 37610,
+    "cost_usd": 0.055081,
+    "turns": 4,
+    "duration_ms": 19404,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    true,
+    true
+  ],
+  "score": 1.0,
+  "answer": "The lookup happens in `ScriptInfo.load_app()` in `src/flask/cli.py:333`. It tries these sources in order.\n\n1. **`create_app` callable.** If the `ScriptInfo` was built with one, `load_app()` calls it and uses the result. This is for custom `FlaskGroup` setups.\n\n2. **`--app` option or `FLASK_APP`.** `_set_app` (`cli.py:440`) stores the value in `info.app_import_path`. The value looks like `module`, `module:name` or `module:factory(args)`.\n   - `load_app()` splits it on the first `:` that isn't part of a Windows path, using `re.split(r\":(?![\\\\/])\", ...)`.\n   - `prepare_import()` (`cli.py:200`) turns the path part into a module name. It strips `.py` and `__init__`. It walks up through directories that contain `__init__.py`, then inserts the first directory without one into `sys.path`.\n   - `locate_app()` (`cli.py:241`) imports the module. If the import fails inside the module, it reports the traceback. If the module can't be found, it reports that.\n\n3. **Default files.** If no import path was given, `load_app()` tries `wsgi.py` and then `app.py` in the current directory. It calls `locate_app(..., raise_if_not_found=False)`, so a missing file is skipped and the next one is tried.\n\n4. **Error.** If nothing is found, it raises `NoAppException(\"Could not locate a Flask application...\")`.\n\nAfter the module is imported, how the app is picked depends on whether you gave a name:\n\n- **No name** (`find_best_app`, `cli.py:41`):\n  1. It looks for a module attribute called `app` or `application` that is a `Flask` instance.\n  2. Otherwise, if the module has exactly one `Flask` instance, it uses that. If there are several, it raises an error.\n  3. Otherwise it calls `create_app()` or `make_app()` with no arguments, if either exists.\n  4. If none of these work, it raises an error.\n- **With a name** (`find_app_by_string`, `cli.py:120`):\n  - The string is parsed with `ast`. It must be a plain name, or a call to a plain name, such as `create_app('dev')`. Call arguments must be literals, because they are parsed with `ast.literal_eval`.\n  - It gets that attribute from the module. If the attribute is a function, it calls it with the given arguments. The result must be a `Flask` instance.\n\nOnce the app is loaded, `load_app()` sets `app.debug` from `get_debug_flag()`. It caches the app in `_loaded_app`, so later calls return the same one.",
+  "output": {
+    "duration_api_ms": 12746,
+    "stop_reason": "end_turn",
+    "session_id": "bf9c360a-13e0-4e82-89a6-8b2ee47f2d77",
+    "total_cost_usd": 0.055081,
+    "usage": {
+      "input_tokens": 8,
+      "cache_creation_input_tokens": 9261,
+      "cache_read_input_tokens": 37610,
+      "output_tokens": 1426,
+      "output_tokens_details": {
+        "thinking_tokens": 30
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 9261,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 879,
+          "cache_read_input_tokens": 14035,
+          "cache_creation_input_tokens": 564,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 564
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-sonnet-5-5": {
+        "inputTokens": 8,
+        "outputTokens": 1426,
+        "cacheReadInputTokens": 37610,
+        "cacheCreationInputTokens": 9261,
+        "webSearchRequests": 0,
+        "costUSD": 0.055081,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 30,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 9261,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 4,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "The lookup happens in `ScriptInfo.load_app()` in `src/flask/cli.py:333`. It tries these sources in order.\n\n1. **`create_app` callable.** If the `ScriptInfo` was built with one, `load_app()` calls it and uses the result. This is for custom `FlaskGroup` setups.\n\n2. **`--app` option or `FLASK_APP`.** `_set_app` (`cli.py:440`) stores the value in `info.app_import_path`. The value looks like `module`, `module:name` or `module:factory(args)`.\n   - `load_app()` splits it on the first `:` that isn't part of a Windows path, using `re.split(r\":(?![\\\\/])\", ...)`.\n   - `prepare_import()` (`cli.py:200`) turns the path part into a module name. It strips `.py` and `__init__`. It walks up through directories that contain `__init__.py`, then inserts the first directory without one into `sys.path`.\n   - `locate_app()` (`cli.py:241`) imports the module. If the import fails inside the module, it reports the traceback. If the module can't be found, it reports that.\n\n3. **Default files.** If no import path was given, `load_app()` tries `wsgi.py` and then `app.py` in the current directory. It calls `locate_app(..., raise_if_not_found=False)`, so a missing file is skipped and the next one is tried.\n\n4. **Error.** If nothing is found, it raises `NoAppException(\"Could not locate a Flask application...\")`.\n\nAfter the module is imported, how the app is picked depends on whether you gave a name:\n\n- **No name** (`find_best_app`, `cli.py:41`):\n  1. It looks for a module attribute called `app` or `application` that is a `Flask` instance.\n  2. Otherwise, if the module has exactly one `Flask` instance, it uses that. If there are several, it raises an error.\n  3. Otherwise it calls `create_app()` or `make_app()` with no arguments, if either exists.\n  4. If none of these work, it raises an error.\n- **With a name** (`find_app_by_string`, `cli.py:120`):\n  - The string is parsed with `ast`. It must be a plain name, or a call to a plain name, such as `create_app('dev')`. Call arguments must be literals, because they are parsed with `ast.literal_eval`.\n  - It gets that attribute from the module. If the attribute is a function, it calls it with the given arguments. The result must be a `Flask` instance.\n\nOnce the app is loaded, `load_app()` sets `app.debug` from `get_debug_flag()`. It caches the app in `_loaded_app`, so later calls return the same one.",
+    "ttft_ms": 7375,
+    "type": "result",
+    "duration_ms": 19404,
+    "uuid": "5edd777a-240f-46d5-bf20-c90aaeb76b20",
+    "ttft_stream_ms": 6516,
+    "time_to_request_ms": 5386,
+    "time_to_request_phases_ms": {
+      "other": 1,
+      "system_prompt": 24,
+      "resume_other": 0,
+      "process_user_input": 0,
+      "input_attachments": 1,
+      "input_hooks": 1,
+      "conversation_append": 0,
+      "tool_pool_refresh": 0,
+      "init_message": 0,
+      "init_frame_send": 1,
+      "engine_pickup": 0,
+      "loop_entry": 0,
+      "message_prep": 1,
+      "model_config_wait": 0,
+      "autocompact": 0,
+      "request_announcements": 5354,
+      "query_setup": 0,
+      "model_gates": 0,
+      "tool_schema_build": 1,
+      "message_normalization": 0,
+      "client_creation": 1,
+      "request_build": 1
+    },
+    "turn_start_resume_kind": "none",
+    "process_turn_index": 0,
+    "time_to_request_loop_lag_ms": 2,
+    "time_to_request_cpu_ms": 122,
+    "time_to_request_major_faults": 1,
+    "input_attachments_detail": {
+      "slowest_producer": "deferred_tools_delta",
+      "slowest_producer_ms": 0,
+      "cpu_ms": 1,
+      "major_faults": 0,
+      "setup_ms": 0,
+      "prompt_producers_ms": 0,
+      "ambient_start_ms": 0,
+      "ambient_wait_ms": 0,
+      "render_ms": 0,
+      "producers": 42,
+      "token_counts": 0
+    },
+    "tool_schema_build_detail": {
+      "betas_ms": 0,
+      "waits_ms": 0,
+      "placement_ms": 0,
+      "render_ms": 1,
+      "after_ms": 0,
+      "other_ms": 0,
+      "tools": 6,
+      "new_schemas": 6
+    },
+    "message_normalization_detail": {
+      "before_ms": 0,
+      "normalize_ms": 0,
+      "images_ms": 0,
+      "post_process_ms": 0,
+      "after_ms": 0,
+      "other_ms": 0,
+      "messages": 10,
+      "wire_messages": 2
+    },
+    "request_build_detail": {
+      "records_ms": 0,
+      "system_ms": 0,
+      "headers_ms": 0,
+      "cache_break_record_ms": 1,
+      "plans_ms": 0,
+      "retry_setup_ms": 0,
+      "sent_build_ms": 0,
+      "record_attempt_ms": 0,
+      "other_ms": 0,
+      "sent_build_safety_context_ms": 0,
+      "sent_build_cache_breakpoints_ms": 0,
+      "sent_build_surrogate_scan_ms": 0
+    },
+    "first_content_frame_ms": 6516,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2026-12-24T11:31:40.411Z"
+  }
+}

@@ -1,0 +1,236 @@
+{
+  "step": "bootstrap",
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.353 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 276768,
+    "output_tokens": 17551,
+    "cache_read_tokens": 237783,
+    "cost_usd": 0.35518829999999996,
+    "turns": 26,
+    "duration_ms": 119810,
+    "permission_denials": 4,
+    "is_error": false
+  },
+  "output": {
+    "duration_api_ms": 105388,
+    "stop_reason": "end_turn",
+    "session_id": "1112d100-a313-48ea-9d03-e9815ddb375e",
+    "total_cost_usd": 0.35518829999999996,
+    "usage": {
+      "input_tokens": 20,
+      "cache_creation_input_tokens": 38965,
+      "cache_read_input_tokens": 237783,
+      "output_tokens": 17551,
+      "output_tokens_details": {
+        "thinking_tokens": 717
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 38965,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 920,
+          "cache_read_input_tokens": 45692,
+          "cache_creation_input_tokens": 556,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 556
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-sonnet-5-5": {
+        "inputTokens": 20,
+        "outputTokens": 17551,
+        "cacheReadInputTokens": 237783,
+        "cacheCreationInputTokens": 38965,
+        "webSearchRequests": 0,
+        "costUSD": 0.35518829999999996,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 717,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 38965,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_01HqLG4KmTBorRShSqvyaGHz",
+        "tool_input": {
+          "command": "sed -n 1,40p README.md; grep -n 'case \"' main.go | head -40; for f in internal/*/*.go; do case $f in *_test.go) ;; *) awk 'FNR==1{p=0} /^\\/\\/ Package/{p=1} p&&/^\\/\\/ /{print FILENAME\": \"$0} /^package/{p=0}' $f | head -6;; esac; done; head -12 app/RECIPE.md; for f in docs/adr/*.md; do echo \"$f: $(sed -n 1p $f) | $(grep -m1 -i '^status' $f)\"; done; head -15 skills/creating-automations/SKILL.md; cat .github/workflows/ci.yml | head -30"
+        }
+      },
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_014Q9wXEfaTpxVWK1SF63osv",
+        "tool_input": {
+          "command": "for f in docs/adr/*.md; do echo \"== $f\"; sed -n 1,12p $f | cut -c1-300; done; cat internal/host/select.go; sed -n 1,50p internal/host/ops.go; grep -n 'func ' internal/schedule/schedule.go internal/history/history.go internal/runner/runner.go | head -50; grep -n 'Interval\\|Ticker\\|time.Sleep' internal/daemon/daemon.go | head"
+        }
+      },
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_019L5dbkyrRVskLb83hUuS3S",
+        "tool_input": {
+          "command": "cd <work>/build-herdr-automations/knowledge/wiki && SHA=dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977 && S=codebase-dbb3e7d\nfm(){ # type paths...\n t=$1; shift; echo \"---\"; echo \"type: $t\"; echo \"sources:\"; echo \"  - $S\"; echo \"updated: 2026-12-23\"; if [ $# -gt 0 ]; then echo \"code_paths:\"; for p in \"$@\"; do echo \"  - $p\"; done; echo \"verified_at: $SHA\"; fi; echo \"---\"; }\ncat > sources/$S.md <<EOF\n---\ntype: source\nsources:\n  - $S\nupdated: 2026-12-23\nverified_at: $SHA\n---\n# Codebase snapshot at dbb3e7d\n\nReference source for the code map. The code is not copied into \\`raw/\\`; it is read at commit \\`$SHA\\` (HEAD, \"release: v0.15.0\", branch detached HEAD).\n\nRead for this map: \\`go.mod\\`, \\`herdr-plugin.toml\\`, \\`automations.example.yaml\\`, \\`CONTEXT.md\\`, \\`README.md\\` (head), the first lines of each \\`docs/adr/*.md\\`, package doc comments in \\`internal/*\\`, and the \\`case\\` list in \\`main.go\\`. Function bodies were mostly not read; see uncertain points in the log entry.\n\nTop level: \\`main.go\\` (CLI), \\`internal/\\` (17 packages), \\`app/\\` (JS mod for the Herdr desktop app), \\`skills/creating-automations/\\`, \\`scripts/\\` (install, demo recording), \\`docs/adr/\\` (15 ADRs), \\`.github/workflows/\\` (ci, release).\nEOF\ncat > overview.md <<EOF\n---\ntype: overview\nsources:\n  - $S\nupdated: 2026-12-23\ncode_paths:\n  - main.go\n  - internal/\n  - herdr-plugin.toml\n  - go.mod\nverified_at: $SHA\n---\n# Overview\n\nherdr-automations (Go module \\`github.com/DnzzL/herdr-automations\\`, Go 1.26) is a plugin for [Herdr](https://herdr.dev) that runs cron-scheduled agent prompts: a prompt (or a delegated herdr-workflows workflow), a cron line and a repo; each run starts an agent in a fresh git worktree or in the repo root ([source](sources/$S.md): \\`README.md\\`, \\`herdr-plugin.toml\\`).\n\n## How it fits together\n\n- One binary, many subcommands ([cli-main](entities/cli-main.md)): \\`daemon\\`, \\`service\\`, \\`add\\`, \\`list\\`, \\`run\\`, \\`pause\\`, \\`resume\\`, \\`history\\`, \\`cleanup\\`, \\`put\\`, \\`rm\\`, \\`seen\\`, \\`pane\\`, \\`install-cli\\`, \\`version\\`.\n- [config](entities/config.md) loads \\`automations.yaml\\`, the single source of truth, partially (bad entries become diagnostics).\n- [daemon](entities/daemon.md) ticks, asks [schedule](entities/schedule.md) what is due, and hands it to [runner](entities/runner.md).\n- [runner](entities/runner.md) owns the run lifecycle and writes [history](entities/history.md); all machine-touching work goes through the [host](entities/host.md) seam, which has two backends (herdr TUI server, herdr-core \"hc\").\n- [pane](entities/pane.md) is the TUI board; \\`app/\\` is the desktop-app panel that reads only the CLI's \\`--json\\` output.\n- [cleanup](entities/cleanup.md) removes finished worktrees, only on explicit request.\n\nConcepts: [run lifecycle](concepts/run-lifecycle.md), [wall-clock scheduling and catch-up](concepts/wall-clock-scheduling.md), [the host seam and backends](concepts/host-seam-and-backends.md).\n\nDomain vocabulary is defined in \\`CONTEXT.md\\` (automation, occurrence, run, trigger, session vs Herdr session, work, diagnostic, decision, candidate, verdict).\nEOF\ncat > entities/cli-main.md <<EOF\n$(fm entity main.go herdr-plugin.toml internal/shim internal/service internal/wizard internal/detach)\n# CLI entry point (main.go)\n\n\\`main.go\\` dispatches subcommands with a \\`case\\` on the first argument: daemon, service (install/uninstall/status), add, list/ls, cleanup (\\`--dry-run\\`, \\`--yes\\`), run, pause, resume, history, put, rm, seen, pane, install-cli, version ([source](../sources/$S.md)).\n\n\\`herdr-plugin.toml\\` (id \\`dnzzl.automations\\`, version 0.15.0, min Herdr 0.8.0, platforms linux/macos) declares: a build step (\\`scripts/install.sh\\`), a startup hook running \\`daemon\\`, actions \\`run-now\\` and \\`install-cli\\`, and the overlay pane \\`board\\` running \\`pane\\`.\n\nHelper packages: \\`internal/wizard\\` (\\`add\\`: stdin Q&A that appends a validated entry and previews next runs), \\`internal/shim\\` (puts the command on PATH, asking Herdr each time where the plugin lives), \\`internal/service\\` (launchd / systemd user unit / Windows Run value, so the scheduler runs without a window, ADR 0011), \\`internal/detach\\` (processes that outlive the starter: \\`run --bg\\`, Windows scheduler).\nEOF\ncat > entities/config.md <<EOF\n$(fm entity internal/config automations.example.yaml)\n# config\n\nLoads and validates \\`automations.yaml\\`; wizard, pane and daemon read or rewrite it. Loading is partial: an invalid entry becomes a Diagnostic and the rest still runs (ADR 0005) ([source](../sources/$S.md)). \\`edit.go\\` rewrites the file.\n\nFields seen in \\`automations.example.yaml\\`: name, cron, repo, workspace (\\`worktree\\`|\\`root\\`), session (a Herdr session), agent, model, prompt or workflow, mcp_config, timeout_minutes, env (hc backend only, not Windows), catch_up_minutes, close_workspace (\\`never\\`, \\`on-success\\`), disabled. Model names are not validated (ADR 0003). A \\`Backend\\` type has \\`auto\\`, \\`herdr\\`, \\`hc\\` values. Gate (ADR 0014) is a pre-check that can skip a run; its exact field is not listed here [inferred: not read].\n\nRelated: [schedule](schedule.md), [host](host.md).\nEOF\ncat > entities/schedule.md <<EOF\n$(fm entity internal/schedule)\n# schedule\n\nPure decision logic: \\`Plan(cfg, state, now)\\` returns what should happen now as values (fire, missed, register); it fires nothing and touches no files. Also \\`NextRun\\`, \\`Collisions\\` and \\`CollidesWith\\` (cron overlaps, used for previews) ([source](../sources/$S.md)). Uses \\`robfig/cron/v3\\`.\n\nSee [wall-clock scheduling](../concepts/wall-clock-scheduling.md). Consumed by [daemon](daemon.md).\nEOF\ncat > entities/daemon.md <<EOF\n$(fm entity internal/daemon internal/detach)\n# daemon\n\nThe long-running scheduler started by the plugin startup hook. Every tick it re-reads \\`automations.yaml\\`, calls [schedule](schedule.md), and acts through [runner](runner.md) and notify. It re-executes itself when the plugin binary is upgraded (\\`shouldRelaunch\\`, \\`binaryStamp\\`), and records passed-over and missed occurrences and newly invalid automations ([source](../sources/$S.md)). The tick is every 30 seconds per ADR 0002.\n\nHas a lock (\\`lock*.go\\`, per-OS files for unix/windows) so only one runs [inferred from file names]. \\`noSessionLeft\\` and the \\`standby\\` parameter relate to ADR 0010 \"the daemon belongs to no session\" [inferred: bodies not read].\n\n\\`internal/notify\\` turns run and tick outcomes into Herdr toasts and never lets a toast fail a run.\nEOF\ncat > entities/runner.md <<EOF\n$(fm entity internal/runner)\n# runner\n\nExecutes one automation end to end (\\`Runner.Run(automation, trigger)\\`) and records each state transition in [history](history.md). Handles the lifecycle: skip an overlapping run, run the gate (\\`runGate\\`), record the outcome, decide whether a failure was a failure at all (\\`statusFor\\`) ([source](../sources/$S.md)). Provisioning and talking to the agent are delegated to the [host](host.md) seam; notification to \\`internal/notify\\`.\n\nSee [run lifecycle](../concepts/run-lifecycle.md).\nEOF\ncat > entities/host.md <<EOF\n$(fm entity internal/host internal/herdr internal/hc internal/hostpath)\n# host (and the Herdr clients)\n\n\\`internal/host\\` is the two-method seam between a run and the machine: provision a place, then do the work (ADR 0004). Files: \\`host.go\\`, \\`agent.go\\` (agent work), \\`workflow.go\\` (hwf delegation), \\`hc.go\\` (herdr-core implementation), \\`select.go\\`, \\`ops.go\\` ([source](../sources/$S.md)). \\`select.go\\`: \\`Resolve\\` settles \\`auto\\` to hc when \\`hc.Available()\\`, else the herdr TUI server; \\`For\\` returns the matching Host.\n\nClients: \\`internal/herdr\\` (thin client over the \\`herdr\\` CLI), \\`internal/hc\\` (thin client over herdr-core's CLI, the desktop app's backend). \\`internal/hostpath\\` finds the herdr binary, config dir, state dir and plugin checkout: Herdr env var first, then asking the herdr CLI, then Herdr's default layout.\n\nSee [host seam and backends](../concepts/host-seam-and-backends.md).\nEOF\ncat > entities/history.md <<EOF\n$(fm entity internal/history internal/api)\n# history and the JSON API\n\n\\`internal/history\\` appends one JSONL record per run to \\`history.jsonl\\` in the plugin state dir. Append-only; readers reconstruct the latest state per run ID. Functions: \\`NewID\\`, \\`Append\\`, \\`Runs\\`, \\`LastRun\\`, \\`MarkSeen\\`, \\`MarkAllSeen\\` ([source](../sources/$S.md)).\n\n\\`internal/api\\` defines the structs printed by \\`--json\\`, the contract the app panel reads; renaming a field breaks the panel (ADR 0011).\nEOF\ncat > entities/cleanup.md <<EOF\n$(fm entity internal/cleanup)\n# cleanup\n\nRemoves run worktrees whose work has demonstrably landed. Never scheduled (ADR 0001): an open workspace is the signal that a run is unread, so the default is to keep. Builds Candidates with a Verdict (merged / workspace still open / commits not in the default branch) ([source](../sources/$S.md): \\`CONTEXT.md\\`). \\`hc.go\\` is the herdr-core variant. CLI: \\`cleanup --dry-run\\`, \\`--yes\\`.\nEOF\ncat > entities/pane.md <<EOF\n$(fm entity internal/pane app)\n# pane and app panel\n\n\\`internal/pane\\`: the Herdr overlay pane \"board\", a live list of automations with schedule and last run and one-key run-now (Bubble Tea / lipgloss, per \\`go.mod\\`) ([source](../sources/$S.md)).\n\n\\`app/mods/automations\\` (\\`main.js\\`, \\`mod.json\\`): a JavaScript mod for the Herdr desktop app, showing an inbox of runs and automations. It only talks to the CLI (ADR 0011); install notes are in \\`app/RECIPE.md\\`. The mod's internals were not read.\nEOF\ncat > concepts/run-lifecycle.md <<EOF\n$(fm concept internal/runner internal/history internal/cleanup)\n# Run lifecycle\n\nStates: \\`scheduled\\` \u2192 \\`running\\` \u2192 \\`done\\` | \\`failed\\` | \\`cancelled\\`. Cancelled means the run's workspace was closed by someone, not a failure. Triggers: \\`cron\\`, \\`catchup\\`, \\`manual\\`. Occurrences dropped because the previous run is still working are \\`skipped\\` (never queued, ADR 0006); \\`missed\\` means the machine slept past the catch-up window; \\`invalid\\` means the entry could not be read. Failures are announced (ADR 0007); \\`close_workspace: on-success\\` may close a done run's workspace (ADR 0012) ([source](../sources/$S.md): \\`CONTEXT.md\\`, ADRs). See [runner](../entities/runner.md), [history](../entities/history.md).\nEOF\ncat > concepts/wall-clock-scheduling.md <<EOF\n$(fm concept internal/schedule internal/daemon)\n# Wall-clock scheduling and catch-up\n\nThe scheduler does not arm timers: \\`schedule.Plan\\` is called every 30 s with \\`time.Now()\\` and compares it to cron occurrences (ADR 0002), so sleep and wake need no special handling. \\`catch_up_minutes\\` is how late an occurrence may still start; \\`-1\\` means only on time. No event triggers exist (ADR 0008) ([source](../sources/$S.md)). See [schedule](../entities/schedule.md), [daemon](../entities/daemon.md).\nEOF\ncat > concepts/host-seam-and-backends.md <<EOF\n$(fm concept internal/host internal/hc internal/herdr)\n# Host seam and backends\n\nThe runner never spawns Herdr processes itself: it calls Host's provision and do-work methods (ADR 0004), so sequencing and retry logic is testable. Two backends: the herdr TUI server and herdr-core (\\`hc\\`, desktop app), chosen by \\`backend\\` (auto/herdr/hc). Windows is community-supported and hc-only (ADR 0013); \\`env\\` applies to hc only (ADR 0015) ([source](../sources/$S.md)). See [host](../entities/host.md).\nEOF\npython3 - <<'EOF'\nimport re\np='index.md'; t=open(p).read()\nt=t.replace(\"## Overview\\n\",\"## Overview\\n\\n- [Overview](overview.md) \u2014 what herdr-automations is and how its parts fit together\\n\")\nt=t.replace(\"## Sources\\n\",\"## Sources\\n\\n- [Codebase at dbb3e7d](sources/codebase-dbb3e7d.md) \u2014 reference snapshot of the code at v0.15.0\\n\")\ne=[(\"cli-main\",\"CLI entry point, plugin manifest, wizard, shim, service\"),(\"config\",\"automations.yaml loading, partial validation\"),(\"schedule\",\"pure what-is-due-now decisions\"),(\"daemon\",\"30 s scheduler loop with side effects\"),(\"runner\",\"one run end to end\"),(\"host\",\"host seam, herdr and hc clients, hostpath\"),(\"history\",\"JSONL run log and --json API\"),(\"cleanup\",\"explicit worktree reaping\"),(\"pane\",\"TUI board and desktop app panel\")]\nt=t.replace(\"## Entities\\n\",\"## Entities\\n\\n\"+\"\\n\".join(f\"- [{n}](entities/{n}.md) \u2014 {d}\" for n,d in e)+\"\\n\")\nc=[(\"run-lifecycle\",\"run states, triggers, skipped/missed\"),(\"wall-clock-scheduling\",\"no timers, catch-up window\"),(\"host-seam-and-backends\",\"two-method seam, herdr vs hc\")]\nt=t.replace(\"## Concepts\\n\",\"## Concepts\\n\\n\"+\"\\n\".join(f\"- [{n}](concepts/{n}.md) \u2014 {d}\" for n,d in c)+\"\\n\")\nopen(p,'w').write(t)\nEOF\nprintf '\\n## [2026-12-23] bootstrap | First code map at dbb3e7d\\n\\nCreated source codebase-dbb3e7d, updated overview, 9 entity pages and 3 concept pages (verified_at %s). Function bodies were largely not read; claims marked [inferred] need checking.\\n' \"$SHA\" >> log.md\nls -R . | head -40"
+        }
+      },
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_01DLcZTTCydRDKe3EisacxdH",
+        "tool_input": {
+          "command": "cd <work>/build-herdr-automations/knowledge/wiki && printf '\\n## [2026-12-23] bootstrap | First code map at dbb3e7d\\n\\nCreated source codebase-dbb3e7d, updated overview, added 9 entity and 3 concept pages (verified_at dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977). Most function bodies were not read; claims marked [inferred] need checking.\\n' >> log.md && tail -5 log.md"
+        }
+      }
+    ],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 26,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "I've written the first code map: 14 pages under `knowledge/wiki/`, all with `verified_at` set to `dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977`. I didn't re-read the files after writing them or run a link check, and the log entry went in with the Edit tool.\n\n## Pages\n- **Updated:** `overview.md`.\n- **Created:**\n  - Source `sources/codebase-dbb3e7d.md`, the reference source, so nothing was copied into `raw/`.\n  - Nine entity pages: `cli-main`, `config`, `schedule`, `daemon`, `runner`, `host`, `history`, `cleanup` and `pane`.\n  - Three concept pages: `run-lifecycle`, `wall-clock-scheduling` and `host-seam-and-backends`.\n  - `index.md` and `log.md` are updated, with the bootstrap entry appended to the log.\n- **Setup:** `knowledge/CLAUDE.md` and the root `CLAUDE.md` pointer already existed, so I left them alone. I skipped the custom commands.\n\n## Uncertain points\n- I mostly read doc comments, ADR titles and openings, `CONTEXT.md`, the manifest and the `case` list in `main.go`. I read almost no function bodies, so details like the exact gate config field are not confirmed.\n- I marked as `[inferred]` the single-instance lock in the daemon, the daemon's `standby` and `noSessionLeft` link to ADR 0010, `cleanup/hc.go` being the herdr-core variant, and the gate field name.\n- The 30 s tick comes from ADR 0002's text, not from `daemon.go`.\n- `app/mods/automations/main.js` and the shell and PowerShell install scripts were not read. The wizard, notify and shim packages are only summarised from their doc comments.\n\n## Documents worth copying into `raw/` later (not copied)\n1. `README.md`\n2. `CONTEXT.md`\n3. `docs/adr/0001` to `0015`, ingested one at a time or in batches. `0004`, `0011`, `0002`, `0005` and `0014` carry the most architecture.\n4. `CHANGELOG.md`\n5. `CONTRIBUTING.md`\n6. `app/RECIPE.md`\n7. `skills/creating-automations/SKILL.md`\n8. `automations.example.yaml`\n\n## Recommended next ingests\nFirst `CONTEXT.md`, then ADRs 0004, 0011, 0002, 0005 and 0014, then the README. A `wiki doctor` run would then cover the modules I didn't give pages, such as `wizard`, `shim`, `service`, `notify`, `detach` and `scripts/`.",
+    "ttft_ms": 2073,
+    "type": "result",
+    "duration_ms": 119810,
+    "uuid": "3d2d2ff3-88fa-4bc7-a1f5-fe21e3f273dd",
+    "tool_calls": {
+      "refused": {
+        "read_only": 0,
+        "sent": 0,
+        "may_change": 4
+      },
+      "not_refused": {
+        "read_only": 5,
+        "sent": 0,
+        "may_change": 16
+      }
+    },
+    "ttft_stream_ms": 1581,
+    "time_to_request_ms": 1088,
+    "time_to_request_phases_ms": {
+      "other": 1,
+      "system_prompt": 34,
+      "resume_other": 0,
+      "process_user_input": 1,
+      "input_attachments": 1,
+      "input_hooks": 0,
+      "conversation_append": 0,
+      "tool_pool_refresh": 1,
+      "init_message": 0,
+      "init_frame_send": 0,
+      "engine_pickup": 0,
+      "loop_entry": 1,
+      "message_prep": 0,
+      "model_config_wait": 0,
+      "autocompact": 1,
+      "request_announcements": 1045,
+      "query_setup": 1,
+      "model_gates": 0,
+      "tool_schema_build": 0,
+      "message_normalization": 1,
+      "client_creation": 0,
+      "request_build": 1
+    },
+    "turn_start_resume_kind": "none",
+    "process_turn_index": 0,
+    "time_to_request_loop_lag_ms": 3,
+    "time_to_request_cpu_ms": 87,
+    "time_to_request_major_faults": 0,
+    "input_attachments_detail": {
+      "slowest_producer": "deferred_tools_delta",
+      "slowest_producer_ms": 1,
+      "cpu_ms": 1,
+      "major_faults": 0,
+      "setup_ms": 0,
+      "prompt_producers_ms": 0,
+      "ambient_start_ms": 0,
+      "ambient_wait_ms": 0,
+      "render_ms": 0,
+      "producers": 42,
+      "token_counts": 0
+    },
+    "tool_schema_build_detail": {
+      "betas_ms": 0,
+      "waits_ms": 0,
+      "placement_ms": 0,
+      "render_ms": 0,
+      "after_ms": 0,
+      "other_ms": 0,
+      "tools": 6,
+      "new_schemas": 6
+    },
+    "message_normalization_detail": {
+      "before_ms": 0,
+      "normalize_ms": 0,
+      "images_ms": 0,
+      "post_process_ms": 0,
+      "after_ms": 0,
+      "other_ms": 1,
+      "messages": 10,
+      "wire_messages": 2
+    },
+    "request_build_detail": {
+      "records_ms": 0,
+      "system_ms": 0,
+      "headers_ms": 0,
+      "cache_break_record_ms": 1,
+      "plans_ms": 0,
+      "retry_setup_ms": 0,
+      "sent_build_ms": 0,
+      "record_attempt_ms": 0,
+      "other_ms": 0,
+      "sent_build_safety_context_ms": 0,
+      "sent_build_cache_breakpoints_ms": 0,
+      "sent_build_surrogate_scan_ms": 0
+    },
+    "first_content_frame_ms": 1581,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2026-12-24T11:31:40.411Z"
+  }
+}

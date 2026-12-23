@@ -1,0 +1,225 @@
+{
+  "id": "lookup-tick-interval",
+  "kind": "lookup",
+  "cond": "B",
+  "rep": 3,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.353 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 129141,
+    "output_tokens": 2414,
+    "cache_read_tokens": 114562,
+    "cost_usd": 0.0938802,
+    "turns": 11,
+    "duration_ms": 30453,
+    "permission_denials": 1,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    true,
+    true
+  ],
+  "score": 1.0,
+  "answer": "The daemon checks the schedule every **30 seconds**. The interval is defined in `internal/daemon/daemon.go:32`:\n\n```go\nconst tickInterval = 30 * time.Second\n```\n\n**From the wiki:**\n- Each tick calls `schedule.Plan` with `time.Now()` and compares it to the cron occurrences. No timers are armed ([wall-clock-scheduling](wiki/concepts/wall-clock-scheduling.md), [ADR 0002](wiki/sources/adr-0002-wall-clock-not-timers.md)).\n- The daemon re-reads `automations.yaml` every tick, so config edits take effect within 30 seconds ([daemon](wiki/entities/daemon.md), [README](wiki/sources/readme.md)).\n- After a sleep or wake, a run resumes within one tick of waking ([ADR 0002](wiki/sources/adr-0002-wall-clock-not-timers.md)).\n\n**Not in the wiki:** the wiki doesn't name the file or constant. The daemon page says the interval was \"not verified in `daemon.go`\". I got the location by grepping the code. The grep also showed `tickInterval` used in `time.NewTicker` at `daemon.go:78` and in a `time.Sleep` at `daemon.go:43`. I didn't read the surrounding code, so I can't say how those two uses differ.\n\nI appended a query entry to `wiki/log.md`. I did not edit the daemon page or file a synthesis. I can update `entities/daemon.md` with the verified location if you want.",
+  "output": {
+    "duration_api_ms": 18983,
+    "stop_reason": "end_turn",
+    "session_id": "f7dc66b5-7aea-40c8-ab83-e08e13a41acb",
+    "total_cost_usd": 0.0938802,
+    "usage": {
+      "input_tokens": 16,
+      "cache_creation_input_tokens": 14563,
+      "cache_read_input_tokens": 114562,
+      "output_tokens": 2414,
+      "output_tokens_details": {
+        "thinking_tokens": 156
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 14563,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 518,
+          "cache_read_input_tokens": 19322,
+          "cache_creation_input_tokens": 579,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 579
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-sonnet-5-5": {
+        "inputTokens": 16,
+        "outputTokens": 2414,
+        "cacheReadInputTokens": 114562,
+        "cacheCreationInputTokens": 14563,
+        "webSearchRequests": 0,
+        "costUSD": 0.0938802,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 156,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 14563,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_01BxNRfg9EzDu85R3sfERk1Y",
+        "tool_input": {
+          "command": "printf '\\n## [2026-12-23] query | Daemon tick interval and where it is defined\\nAnswered from [daemon](entities/daemon.md) and [wall-clock-scheduling](concepts/wall-clock-scheduling.md): 30 s. The wiki did not name the definition site; checked `internal/daemon/daemon.go:32` (`const tickInterval = 30 * time.Second`) directly. Nothing filed.\\n' >> wiki/log.md"
+        }
+      }
+    ],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 11,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "The daemon checks the schedule every **30 seconds**. The interval is defined in `internal/daemon/daemon.go:32`:\n\n```go\nconst tickInterval = 30 * time.Second\n```\n\n**From the wiki:**\n- Each tick calls `schedule.Plan` with `time.Now()` and compares it to the cron occurrences. No timers are armed ([wall-clock-scheduling](wiki/concepts/wall-clock-scheduling.md), [ADR 0002](wiki/sources/adr-0002-wall-clock-not-timers.md)).\n- The daemon re-reads `automations.yaml` every tick, so config edits take effect within 30 seconds ([daemon](wiki/entities/daemon.md), [README](wiki/sources/readme.md)).\n- After a sleep or wake, a run resumes within one tick of waking ([ADR 0002](wiki/sources/adr-0002-wall-clock-not-timers.md)).\n\n**Not in the wiki:** the wiki doesn't name the file or constant. The daemon page says the interval was \"not verified in `daemon.go`\". I got the location by grepping the code. The grep also showed `tickInterval` used in `time.NewTicker` at `daemon.go:78` and in a `time.Sleep` at `daemon.go:43`. I didn't read the surrounding code, so I can't say how those two uses differ.\n\nI appended a query entry to `wiki/log.md`. I did not edit the daemon page or file a synthesis. I can update `entities/daemon.md` with the verified location if you want.",
+    "ttft_ms": 1790,
+    "type": "result",
+    "duration_ms": 30453,
+    "uuid": "ed02dd92-94c6-4a66-b2b1-68fbc8467118",
+    "tool_calls": {
+      "refused": {
+        "read_only": 0,
+        "sent": 0,
+        "may_change": 1
+      },
+      "not_refused": {
+        "read_only": 7,
+        "sent": 0,
+        "may_change": 2
+      }
+    },
+    "ttft_stream_ms": 1282,
+    "time_to_request_ms": 562,
+    "time_to_request_phases_ms": {
+      "other": 1,
+      "system_prompt": 38,
+      "resume_other": 0,
+      "process_user_input": 0,
+      "input_attachments": 2,
+      "input_hooks": 0,
+      "conversation_append": 0,
+      "tool_pool_refresh": 1,
+      "init_message": 0,
+      "init_frame_send": 0,
+      "engine_pickup": 0,
+      "loop_entry": 3,
+      "message_prep": 0,
+      "model_config_wait": 1,
+      "autocompact": 0,
+      "request_announcements": 512,
+      "query_setup": 0,
+      "model_gates": 0,
+      "tool_schema_build": 2,
+      "message_normalization": 0,
+      "client_creation": 0,
+      "request_build": 2
+    },
+    "turn_start_resume_kind": "none",
+    "process_turn_index": 0,
+    "time_to_request_loop_lag_ms": 2,
+    "time_to_request_cpu_ms": 80,
+    "time_to_request_major_faults": 1,
+    "input_attachments_detail": {
+      "slowest_producer": "deferred_tools_delta",
+      "slowest_producer_ms": 1,
+      "cpu_ms": 1,
+      "major_faults": 0,
+      "setup_ms": 0,
+      "prompt_producers_ms": 0,
+      "ambient_start_ms": 0,
+      "ambient_wait_ms": 0,
+      "render_ms": 0,
+      "producers": 42,
+      "token_counts": 0
+    },
+    "tool_schema_build_detail": {
+      "betas_ms": 0,
+      "waits_ms": 0,
+      "placement_ms": 0,
+      "render_ms": 1,
+      "after_ms": 0,
+      "other_ms": 1,
+      "tools": 6,
+      "new_schemas": 6
+    },
+    "message_normalization_detail": {
+      "before_ms": 0,
+      "normalize_ms": 0,
+      "images_ms": 0,
+      "post_process_ms": 0,
+      "after_ms": 0,
+      "other_ms": 0,
+      "messages": 10,
+      "wire_messages": 2
+    },
+    "request_build_detail": {
+      "records_ms": 0,
+      "system_ms": 0,
+      "headers_ms": 0,
+      "cache_break_record_ms": 1,
+      "plans_ms": 0,
+      "retry_setup_ms": 0,
+      "sent_build_ms": 0,
+      "record_attempt_ms": 0,
+      "other_ms": 1,
+      "sent_build_safety_context_ms": 0,
+      "sent_build_cache_breakpoints_ms": 0,
+      "sent_build_surrogate_scan_ms": 0
+    },
+    "first_content_frame_ms": 1282,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

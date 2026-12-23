@@ -1,0 +1,205 @@
+{
+  "id": "lookup-history-file",
+  "kind": "lookup",
+  "cond": "B",
+  "rep": 1,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 76597,
+    "output_tokens": 1826,
+    "cache_read_tokens": 64888,
+    "cost_usd": 0.07156480000000001,
+    "turns": 8,
+    "duration_ms": 14098,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    true,
+    true
+  ],
+  "score": 1.0,
+  "answer": "**Where it's stored**\n\n- The wiki says the run history is `history.jsonl` in the plugin state dir ([history](knowledge/wiki/entities/history.md)). It doesn't give the resolved path, so the rest of this section comes from the code.\n- `internal/history/history.go:98` builds the path as `config.StateDir()/history.jsonl`.\n- `StateDir()` (`internal/hostpath/hostpath.go:105`) returns `$HERDR_PLUGIN_STATE_DIR` when it is set. Otherwise it returns `~/.local/state/herdr/plugins/<PluginID>/`.\n- The scheduler state sits in the same folder: `schedule.json`, `daemon.pid` and `daemon.log`.\n\n**What writes it**\n\nThe wiki says `internal/history` is append-only, and that `record` in the [runner](knowledge/wiki/entities/runner.md) is the only writer of history. The code shows other writers too.\n\n- `history.Append` (`internal/history/history.go:102`) is the base writer. It creates the state dir and appends one JSONL record.\n- Run records come from `internal/runner/runner.go:196`. This is the `record` function the wiki describes.\n- The daemon also calls `Append` directly at `internal/daemon/daemon.go:214`, `:240` and `:255` [not in wiki]. I didn't open these call sites, so I haven't confirmed which records they write. The `skipped` and `missed` states from [run-lifecycle](knowledge/wiki/concepts/run-lifecycle.md) are likely candidates.\n- `MarkSeen` and `MarkAllSeen` write the \"read\" events. They are called from the CLI at `main.go:129` and `:131`.\n\nThe runner's claim that `record` is the only writer is therefore not fully accurate. The daemon writes history too.\n\nDo you want me to file this in `wiki/syntheses/` and note the daemon-writer discrepancy? Nothing has been written.",
+  "output": {
+    "duration_api_ms": 13517,
+    "stop_reason": "end_turn",
+    "session_id": "438dadee-3f2d-46f2-b114-06f43a0f0dd3",
+    "total_cost_usd": 0.07156480000000001,
+    "usage": {
+      "input_tokens": 10,
+      "cache_creation_input_tokens": 11699,
+      "cache_read_input_tokens": 64888,
+      "output_tokens": 1826,
+      "output_tokens_details": {
+        "thinking_tokens": 24
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 11699,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 657,
+          "cache_read_input_tokens": 17738,
+          "cache_creation_input_tokens": 1257,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 1257
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-sonnet-5-5": {
+        "inputTokens": 10,
+        "outputTokens": 1826,
+        "cacheReadInputTokens": 64888,
+        "cacheCreationInputTokens": 11699,
+        "webSearchRequests": 0,
+        "costUSD": 0.07156480000000001,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 24,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 11699,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 8,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "**Where it's stored**\n\n- The wiki says the run history is `history.jsonl` in the plugin state dir ([history](knowledge/wiki/entities/history.md)). It doesn't give the resolved path, so the rest of this section comes from the code.\n- `internal/history/history.go:98` builds the path as `config.StateDir()/history.jsonl`.\n- `StateDir()` (`internal/hostpath/hostpath.go:105`) returns `$HERDR_PLUGIN_STATE_DIR` when it is set. Otherwise it returns `~/.local/state/herdr/plugins/<PluginID>/`.\n- The scheduler state sits in the same folder: `schedule.json`, `daemon.pid` and `daemon.log`.\n\n**What writes it**\n\nThe wiki says `internal/history` is append-only, and that `record` in the [runner](knowledge/wiki/entities/runner.md) is the only writer of history. The code shows other writers too.\n\n- `history.Append` (`internal/history/history.go:102`) is the base writer. It creates the state dir and appends one JSONL record.\n- Run records come from `internal/runner/runner.go:196`. This is the `record` function the wiki describes.\n- The daemon also calls `Append` directly at `internal/daemon/daemon.go:214`, `:240` and `:255` [not in wiki]. I didn't open these call sites, so I haven't confirmed which records they write. The `skipped` and `missed` states from [run-lifecycle](knowledge/wiki/concepts/run-lifecycle.md) are likely candidates.\n- `MarkSeen` and `MarkAllSeen` write the \"read\" events. They are called from the CLI at `main.go:129` and `:131`.\n\nThe runner's claim that `record` is the only writer is therefore not fully accurate. The daemon writes history too.\n\nDo you want me to file this in `wiki/syntheses/` and note the daemon-writer discrepancy? Nothing has been written.",
+    "ttft_ms": 1708,
+    "type": "result",
+    "duration_ms": 14098,
+    "uuid": "77c618e7-64e1-458f-969d-5055cff63a33",
+    "ttft_stream_ms": 1190,
+    "time_to_request_ms": 328,
+    "time_to_request_phases_ms": {
+      "other": 1,
+      "system_prompt": 32,
+      "resume_other": 0,
+      "process_user_input": 1,
+      "input_attachments": 1,
+      "input_hooks": 0,
+      "conversation_append": 0,
+      "tool_pool_refresh": 0,
+      "init_message": 1,
+      "init_frame_send": 1,
+      "engine_pickup": 0,
+      "loop_entry": 2,
+      "message_prep": 0,
+      "model_config_wait": 0,
+      "autocompact": 0,
+      "request_announcements": 286,
+      "query_setup": 0,
+      "model_gates": 0,
+      "tool_schema_build": 1,
+      "message_normalization": 0,
+      "client_creation": 1,
+      "request_build": 1
+    },
+    "turn_start_resume_kind": "none",
+    "process_turn_index": 0,
+    "time_to_request_loop_lag_ms": 1,
+    "time_to_request_cpu_ms": 67,
+    "time_to_request_major_faults": 1,
+    "input_attachments_detail": {
+      "slowest_producer": "deferred_tools_delta",
+      "slowest_producer_ms": 0,
+      "cpu_ms": 1,
+      "major_faults": 0,
+      "setup_ms": 0,
+      "prompt_producers_ms": 0,
+      "ambient_start_ms": 0,
+      "ambient_wait_ms": 0,
+      "render_ms": 0,
+      "producers": 42,
+      "token_counts": 0
+    },
+    "tool_schema_build_detail": {
+      "betas_ms": 0,
+      "waits_ms": 0,
+      "placement_ms": 0,
+      "render_ms": 1,
+      "after_ms": 0,
+      "other_ms": 0,
+      "tools": 6,
+      "new_schemas": 6
+    },
+    "message_normalization_detail": {
+      "before_ms": 0,
+      "normalize_ms": 0,
+      "images_ms": 0,
+      "post_process_ms": 0,
+      "after_ms": 0,
+      "other_ms": 0,
+      "messages": 10,
+      "wire_messages": 2
+    },
+    "request_build_detail": {
+      "records_ms": 0,
+      "system_ms": 0,
+      "headers_ms": 0,
+      "cache_break_record_ms": 1,
+      "plans_ms": 0,
+      "retry_setup_ms": 0,
+      "sent_build_ms": 0,
+      "record_attempt_ms": 0,
+      "other_ms": 0,
+      "sent_build_safety_context_ms": 0,
+      "sent_build_cache_breakpoints_ms": 0,
+      "sent_build_surrogate_scan_ms": 0
+    },
+    "first_content_frame_ms": 1190,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

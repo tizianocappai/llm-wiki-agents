@@ -1,0 +1,207 @@
+{
+  "id": "why-wall-clock",
+  "kind": "decision",
+  "cond": "B",
+  "rep": 1,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 39684,
+    "output_tokens": 1098,
+    "cache_read_tokens": 31090,
+    "cost_usd": 0.048452999999999996,
+    "turns": 5,
+    "duration_ms": 8182,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "score": 1.0,
+  "answer": "The scheduler doesn't arm timers because timers drift across sleep on macOS. Instead it checks the wall clock on a fixed tick.\n\n**Why**\n- macOS suspends the monotonic clock while the machine sleeps. A timer set for \"in 15 hours\" therefore fires after 15 *awake* hours. A 9am Monday run once silently never happened because of this ([ADR 0002](knowledge/wiki/sources/adr-0002-wall-clock-not-timers.md)).\n\n**What it does instead**\n- `schedule.Plan` runs every 30 seconds with `time.Now()`. It compares that time to the cron occurrences and to the last occurrence recorded. No timers are armed for future occurrences ([wall-clock-scheduling](knowledge/wiki/concepts/wall-clock-scheduling.md)).\n\n**What this gives you**\n- A run resumes within one tick of waking, so sleep and wake need no special handling.\n- Catch-up is easy to express. `catch_up_minutes` sets how late an occurrence may still start, and the default is 2 hours. Older occurrences are recorded as `missed` ([README](knowledge/wiki/sources/readme.md)).\n- Every occurrence between ticks is visible, so the `missed` count can be computed.\n\n**Cost**\n- `schedule.State` must be persisted. Otherwise a restart would replay the morning's runs.\n\nNothing was missing from the wiki for this question. The related pages are [schedule](knowledge/wiki/entities/schedule.md) and [daemon](knowledge/wiki/entities/daemon.md).\n\nThis answer mostly restates the existing concept page. If you want it filed in `wiki/syntheses/` anyway, tell me and I'll do it.",
+  "output": {
+    "duration_api_ms": 7874,
+    "stop_reason": "end_turn",
+    "session_id": "d5e57316-c801-4fff-9f14-0dc55f6e1ac6",
+    "total_cost_usd": 0.048452999999999996,
+    "usage": {
+      "input_tokens": 6,
+      "cache_creation_input_tokens": 8588,
+      "cache_read_input_tokens": 31090,
+      "output_tokens": 1098,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 8588,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 581,
+          "cache_read_input_tokens": 14581,
+          "cache_creation_input_tokens": 1303,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 1303
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-sonnet-5-5": {
+        "inputTokens": 6,
+        "outputTokens": 1098,
+        "cacheReadInputTokens": 31090,
+        "cacheCreationInputTokens": 8588,
+        "webSearchRequests": 0,
+        "costUSD": 0.048452999999999996,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 8588,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 5,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "The scheduler doesn't arm timers because timers drift across sleep on macOS. Instead it checks the wall clock on a fixed tick.\n\n**Why**\n- macOS suspends the monotonic clock while the machine sleeps. A timer set for \"in 15 hours\" therefore fires after 15 *awake* hours. A 9am Monday run once silently never happened because of this ([ADR 0002](knowledge/wiki/sources/adr-0002-wall-clock-not-timers.md)).\n\n**What it does instead**\n- `schedule.Plan` runs every 30 seconds with `time.Now()`. It compares that time to the cron occurrences and to the last occurrence recorded. No timers are armed for future occurrences ([wall-clock-scheduling](knowledge/wiki/concepts/wall-clock-scheduling.md)).\n\n**What this gives you**\n- A run resumes within one tick of waking, so sleep and wake need no special handling.\n- Catch-up is easy to express. `catch_up_minutes` sets how late an occurrence may still start, and the default is 2 hours. Older occurrences are recorded as `missed` ([README](knowledge/wiki/sources/readme.md)).\n- Every occurrence between ticks is visible, so the `missed` count can be computed.\n\n**Cost**\n- `schedule.State` must be persisted. Otherwise a restart would replay the morning's runs.\n\nNothing was missing from the wiki for this question. The related pages are [schedule](knowledge/wiki/entities/schedule.md) and [daemon](knowledge/wiki/entities/daemon.md).\n\nThis answer mostly restates the existing concept page. If you want it filed in `wiki/syntheses/` anyway, tell me and I'll do it.",
+    "ttft_ms": 1469,
+    "type": "result",
+    "duration_ms": 8182,
+    "uuid": "2518f73f-c4d6-4893-952d-ffd5ce9cc358",
+    "ttft_stream_ms": 938,
+    "time_to_request_ms": 267,
+    "time_to_request_phases_ms": {
+      "other": 1,
+      "system_prompt": 40,
+      "resume_other": 0,
+      "process_user_input": 0,
+      "input_attachments": 1,
+      "input_hooks": 1,
+      "conversation_append": 0,
+      "tool_pool_refresh": 0,
+      "init_message": 1,
+      "init_frame_send": 0,
+      "engine_pickup": 0,
+      "loop_entry": 3,
+      "message_prep": 0,
+      "model_config_wait": 1,
+      "autocompact": 0,
+      "request_announcements": 216,
+      "query_setup": 0,
+      "model_gates": 0,
+      "tool_schema_build": 1,
+      "message_normalization": 0,
+      "client_creation": 1,
+      "request_build": 1
+    },
+    "turn_start_resume_kind": "none",
+    "process_turn_index": 0,
+    "time_to_request_loop_lag_ms": 2,
+    "time_to_request_cpu_ms": 70,
+    "time_to_request_major_faults": 10,
+    "input_attachments_detail": {
+      "slowest_producer": "deferred_tools_delta",
+      "slowest_producer_ms": 0,
+      "cpu_ms": 1,
+      "major_faults": 0,
+      "setup_ms": 0,
+      "prompt_producers_ms": 0,
+      "ambient_start_ms": 0,
+      "ambient_wait_ms": 0,
+      "render_ms": 0,
+      "producers": 42,
+      "token_counts": 0
+    },
+    "tool_schema_build_detail": {
+      "betas_ms": 0,
+      "waits_ms": 0,
+      "placement_ms": 0,
+      "render_ms": 1,
+      "after_ms": 0,
+      "other_ms": 0,
+      "tools": 6,
+      "new_schemas": 6
+    },
+    "message_normalization_detail": {
+      "before_ms": 0,
+      "normalize_ms": 0,
+      "images_ms": 0,
+      "post_process_ms": 0,
+      "after_ms": 0,
+      "other_ms": 0,
+      "messages": 10,
+      "wire_messages": 2
+    },
+    "request_build_detail": {
+      "records_ms": 0,
+      "system_ms": 0,
+      "headers_ms": 0,
+      "cache_break_record_ms": 1,
+      "plans_ms": 0,
+      "retry_setup_ms": 0,
+      "sent_build_ms": 0,
+      "record_attempt_ms": 0,
+      "other_ms": 0,
+      "sent_build_safety_context_ms": 0,
+      "sent_build_cache_breakpoints_ms": 0,
+      "sent_build_surrogate_scan_ms": 0
+    },
+    "first_content_frame_ms": 938,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

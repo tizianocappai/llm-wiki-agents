@@ -1,0 +1,225 @@
+{
+  "id": "lookup-cli-app",
+  "kind": "lookup",
+  "cond": "B",
+  "rep": 3,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.353 (Claude Code)",
+  "date": "2026-12-22",
+  "fixture": "22d924701a6ae2e4cd01e9a15bbaf3946094af65",
+  "metrics": {
+    "input_tokens": 81112,
+    "output_tokens": 1694,
+    "cache_read_tokens": 70632,
+    "cost_usd": 0.0658992,
+    "turns": 7,
+    "duration_ms": 25293,
+    "permission_denials": 1,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    true,
+    false
+  ],
+  "score": 0.6666666666666666,
+  "answer": "The query is logged in `wiki/log.md`, so the wiki side is finished. The wiki doesn't explain how the CLI finds the app. It only says that `ScriptInfo` locates and loads it, and that is an inference. The lookup order, the `--app` / `FLASK_APP` handling and the factory-name detection are all not in the wiki.\n\nDo you want me to read `src/flask/cli.py` and add the answer? I would file it in `wiki/syntheses/` and update the CLI page. I'll wait for your OK before writing either.",
+  "output": {
+    "duration_api_ms": 13465,
+    "stop_reason": "end_turn",
+    "session_id": "aba71120-14b6-4886-866f-5b6b72f7e4b2",
+    "total_cost_usd": 0.0658992,
+    "usage": {
+      "input_tokens": 12,
+      "cache_creation_input_tokens": 10468,
+      "cache_read_input_tokens": 70632,
+      "output_tokens": 1694,
+      "output_tokens_details": {
+        "thinking_tokens": 97
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 10468,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 178,
+          "cache_read_input_tokens": 15371,
+          "cache_creation_input_tokens": 435,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 435
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-sonnet-5-5": {
+        "inputTokens": 12,
+        "outputTokens": 1694,
+        "cacheReadInputTokens": 70632,
+        "cacheCreationInputTokens": 10468,
+        "webSearchRequests": 0,
+        "costUSD": 0.0658992,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 97,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 10468,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_015NZFoSGLnQaMrdSyaMKUCV",
+        "tool_input": {
+          "command": "printf '\\n## [2026-12-22] query | How does the flask CLI find the application to load?\\n\\nRead [CLI](entities/flask-cli.md). Wiki only says `ScriptInfo` locates and loads the app (inferred). Lookup order, `FLASK_APP` / `--app` handling and factory detection marked [not in wiki]. Nothing filed.\\n' >> log.md && tail -4 log.md"
+        }
+      }
+    ],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 7,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "The query is logged in `wiki/log.md`, so the wiki side is finished. The wiki doesn't explain how the CLI finds the app. It only says that `ScriptInfo` locates and loads it, and that is an inference. The lookup order, the `--app` / `FLASK_APP` handling and the factory-name detection are all not in the wiki.\n\nDo you want me to read `src/flask/cli.py` and add the answer? I would file it in `wiki/syntheses/` and update the CLI page. I'll wait for your OK before writing either.",
+    "ttft_ms": 6109,
+    "type": "result",
+    "duration_ms": 25293,
+    "uuid": "d5e25eb6-b2b2-4660-b6a3-cd7dc8040991",
+    "tool_calls": {
+      "refused": {
+        "read_only": 0,
+        "sent": 0,
+        "may_change": 1
+      },
+      "not_refused": {
+        "read_only": 4,
+        "sent": 0,
+        "may_change": 1
+      }
+    },
+    "ttft_stream_ms": 5659,
+    "time_to_request_ms": 4820,
+    "time_to_request_phases_ms": {
+      "other": 1,
+      "system_prompt": 46,
+      "resume_other": 0,
+      "process_user_input": 1,
+      "input_attachments": 0,
+      "input_hooks": 1,
+      "conversation_append": 0,
+      "tool_pool_refresh": 1,
+      "init_message": 0,
+      "init_frame_send": 1,
+      "engine_pickup": 0,
+      "loop_entry": 0,
+      "message_prep": 1,
+      "model_config_wait": 0,
+      "autocompact": 0,
+      "request_announcements": 4765,
+      "query_setup": 0,
+      "model_gates": 0,
+      "tool_schema_build": 1,
+      "message_normalization": 0,
+      "client_creation": 1,
+      "request_build": 1
+    },
+    "turn_start_resume_kind": "none",
+    "process_turn_index": 0,
+    "time_to_request_loop_lag_ms": 3,
+    "time_to_request_cpu_ms": 109,
+    "time_to_request_major_faults": 0,
+    "input_attachments_detail": {
+      "slowest_producer": "deferred_tools_delta",
+      "slowest_producer_ms": 0,
+      "cpu_ms": 1,
+      "major_faults": 0,
+      "setup_ms": 0,
+      "prompt_producers_ms": 0,
+      "ambient_start_ms": 0,
+      "ambient_wait_ms": 0,
+      "render_ms": 0,
+      "producers": 42,
+      "token_counts": 0
+    },
+    "tool_schema_build_detail": {
+      "betas_ms": 0,
+      "waits_ms": 0,
+      "placement_ms": 0,
+      "render_ms": 1,
+      "after_ms": 0,
+      "other_ms": 0,
+      "tools": 6,
+      "new_schemas": 6
+    },
+    "message_normalization_detail": {
+      "before_ms": 0,
+      "normalize_ms": 0,
+      "images_ms": 0,
+      "post_process_ms": 0,
+      "after_ms": 0,
+      "other_ms": 0,
+      "messages": 10,
+      "wire_messages": 2
+    },
+    "request_build_detail": {
+      "records_ms": 0,
+      "system_ms": 0,
+      "headers_ms": 0,
+      "cache_break_record_ms": 1,
+      "plans_ms": 0,
+      "retry_setup_ms": 0,
+      "sent_build_ms": 0,
+      "record_attempt_ms": 0,
+      "other_ms": 0,
+      "sent_build_safety_context_ms": 0,
+      "sent_build_cache_breakpoints_ms": 0,
+      "sent_build_surrogate_scan_ms": 0
+    },
+    "first_content_frame_ms": 5659,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2026-12-24T11:31:40.411Z"
+  }
+}

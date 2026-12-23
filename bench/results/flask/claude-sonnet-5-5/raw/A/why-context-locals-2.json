@@ -1,0 +1,206 @@
+{
+  "id": "why-context-locals",
+  "kind": "decision",
+  "cond": "A",
+  "rep": 2,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.353 (Claude Code)",
+  "date": "2026-12-22",
+  "fixture": "22d924701a6ae2e4cd01e9a15bbaf3946094af65",
+  "metrics": {
+    "input_tokens": 8942,
+    "output_tokens": 1065,
+    "cache_read_tokens": 5338,
+    "cost_usd": 0.025595800000000002,
+    "turns": 1,
+    "duration_ms": 16184,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    true,
+    true,
+    false
+  ],
+  "score": 0.75,
+  "answer": "Flask uses context locals mainly for ergonomics and to keep views simple. They come with real costs.\n\n## Why Flask does it\n\n1. **Simple view signatures.** A view is usually `def index():`. Without context locals, every view, helper and template function would take `request`, `session` and `g` as parameters. Most code only needs one or two of them, and passing them through every layer is tedious.\n\n2. **Deep call stacks.** Code far from the view, such as a helper, a model method or a template filter, can use `request` or `current_app` directly. Otherwise you would have to thread the object through every intermediate function.\n\n3. **Thread and concurrency safety.** `request` isn't one global object. It is a proxy (`werkzeug.local.LocalProxy`) that looks up the current context in a `ContextVar`. Older versions used thread or greenlet locals. Each request, thread or async task sees its own request, so concurrent requests don't interfere.\n\n4. **Multiple apps and testability.** Because `current_app` is resolved at call time, extensions and blueprints don't need an app instance at import time. This is why the app-factory pattern works. Tests can also use `app.test_request_context()` to set up the environment.\n\n5. **A decorator-friendly design.** Flask was built around the module-level `@app.route` style. Context locals let you write short, readable modules in that style.\n\n## Trade-offs\n\n**Costs**\n\n- **Hidden dependencies.** A function's signature doesn't show that it needs a request. This makes code harder to read and reason about.\n- **Context errors.** Using `request` outside a request or app context raises `RuntimeError: Working outside of request context`. This shows up in CLI commands, background threads, Celery tasks and at import time.\n- **Threads and async.** A new thread doesn't inherit the context automatically. You need `copy_current_request_context` or `with app.app_context():`. Streaming responses and generators have similar problems.\n- **Harder unit testing.** Functions that use `request` need a context to run, so you often have to push one or mock the proxy. Plain functions that take arguments are easier to test.\n- **Proxy quirks.** A proxy isn't the real object. `isinstance` checks and identity checks can behave unexpectedly. You sometimes need `request._get_current_object()`, for example when passing it to another thread.\n- **Magic and coupling.** The code is tied to Flask's context machinery. The pattern is often called \"global state in disguise\", and it can encourage business logic to depend on the web layer.\n\n**Benefits**\n\n- Less boilerplate and a lower learning curve.\n- A cleaner public API for extensions.\n- Safe concurrent use without much effort from the user.\n\n## How other frameworks differ\n\nDjango, FastAPI and Starlette pass `request` explicitly (`def view(request)`). That makes dependencies visible and testing easier, but it adds verbosity. FastAPI also uses dependency injection to keep it manageable.\n\n## Practical guidance\n\nUse the proxies at the edges, in views, hooks and extensions. Keep your business logic in plain functions that take explicit arguments, such as `get_user(user_id)` rather than one that reads `session`. This gives you Flask's convenience at the boundary and testable, explicit code underneath.",
+  "output": {
+    "duration_api_ms": 9983,
+    "stop_reason": "end_turn",
+    "session_id": "a0bbf605-9916-425f-810f-7eec26fa4097",
+    "total_cost_usd": 0.025595800000000002,
+    "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 3602,
+      "cache_read_input_tokens": 5338,
+      "output_tokens": 1065,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 3602,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 1065,
+          "cache_read_input_tokens": 5338,
+          "cache_creation_input_tokens": 3602,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 3602
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-sonnet-5-5": {
+        "inputTokens": 2,
+        "outputTokens": 1065,
+        "cacheReadInputTokens": 5338,
+        "cacheCreationInputTokens": 3602,
+        "webSearchRequests": 0,
+        "costUSD": 0.025595800000000002,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 3602,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 1,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "Flask uses context locals mainly for ergonomics and to keep views simple. They come with real costs.\n\n## Why Flask does it\n\n1. **Simple view signatures.** A view is usually `def index():`. Without context locals, every view, helper and template function would take `request`, `session` and `g` as parameters. Most code only needs one or two of them, and passing them through every layer is tedious.\n\n2. **Deep call stacks.** Code far from the view, such as a helper, a model method or a template filter, can use `request` or `current_app` directly. Otherwise you would have to thread the object through every intermediate function.\n\n3. **Thread and concurrency safety.** `request` isn't one global object. It is a proxy (`werkzeug.local.LocalProxy`) that looks up the current context in a `ContextVar`. Older versions used thread or greenlet locals. Each request, thread or async task sees its own request, so concurrent requests don't interfere.\n\n4. **Multiple apps and testability.** Because `current_app` is resolved at call time, extensions and blueprints don't need an app instance at import time. This is why the app-factory pattern works. Tests can also use `app.test_request_context()` to set up the environment.\n\n5. **A decorator-friendly design.** Flask was built around the module-level `@app.route` style. Context locals let you write short, readable modules in that style.\n\n## Trade-offs\n\n**Costs**\n\n- **Hidden dependencies.** A function's signature doesn't show that it needs a request. This makes code harder to read and reason about.\n- **Context errors.** Using `request` outside a request or app context raises `RuntimeError: Working outside of request context`. This shows up in CLI commands, background threads, Celery tasks and at import time.\n- **Threads and async.** A new thread doesn't inherit the context automatically. You need `copy_current_request_context` or `with app.app_context():`. Streaming responses and generators have similar problems.\n- **Harder unit testing.** Functions that use `request` need a context to run, so you often have to push one or mock the proxy. Plain functions that take arguments are easier to test.\n- **Proxy quirks.** A proxy isn't the real object. `isinstance` checks and identity checks can behave unexpectedly. You sometimes need `request._get_current_object()`, for example when passing it to another thread.\n- **Magic and coupling.** The code is tied to Flask's context machinery. The pattern is often called \"global state in disguise\", and it can encourage business logic to depend on the web layer.\n\n**Benefits**\n\n- Less boilerplate and a lower learning curve.\n- A cleaner public API for extensions.\n- Safe concurrent use without much effort from the user.\n\n## How other frameworks differ\n\nDjango, FastAPI and Starlette pass `request` explicitly (`def view(request)`). That makes dependencies visible and testing easier, but it adds verbosity. FastAPI also uses dependency injection to keep it manageable.\n\n## Practical guidance\n\nUse the proxies at the edges, in views, hooks and extensions. Keep your business logic in plain functions that take explicit arguments, such as `get_user(user_id)` rather than one that reads `session`. This gives you Flask's convenience at the boundary and testable, explicit code underneath.",
+    "ttft_ms": 16175,
+    "type": "result",
+    "duration_ms": 16184,
+    "uuid": "0e3ee981-e32f-49f9-abd4-50bc848857b9",
+    "ttft_stream_ms": 7258,
+    "time_to_request_ms": 6199,
+    "time_to_request_phases_ms": {
+      "other": 1,
+      "system_prompt": 24,
+      "resume_other": 0,
+      "process_user_input": 0,
+      "input_attachments": 1,
+      "input_hooks": 0,
+      "conversation_append": 0,
+      "tool_pool_refresh": 1,
+      "init_message": 0,
+      "init_frame_send": 0,
+      "engine_pickup": 0,
+      "loop_entry": 1,
+      "message_prep": 0,
+      "model_config_wait": 0,
+      "autocompact": 1,
+      "request_announcements": 6166,
+      "query_setup": 0,
+      "model_gates": 0,
+      "tool_schema_build": 1,
+      "message_normalization": 1,
+      "client_creation": 0,
+      "request_build": 2
+    },
+    "turn_start_resume_kind": "none",
+    "process_turn_index": 0,
+    "time_to_request_loop_lag_ms": 5,
+    "time_to_request_cpu_ms": 127,
+    "time_to_request_major_faults": 1,
+    "input_attachments_detail": {
+      "slowest_producer": "deferred_tools_delta",
+      "slowest_producer_ms": 0,
+      "cpu_ms": 1,
+      "major_faults": 0,
+      "setup_ms": 0,
+      "prompt_producers_ms": 0,
+      "ambient_start_ms": 0,
+      "ambient_wait_ms": 0,
+      "render_ms": 0,
+      "producers": 42,
+      "token_counts": 0
+    },
+    "tool_schema_build_detail": {
+      "betas_ms": 0,
+      "waits_ms": 0,
+      "placement_ms": 0,
+      "render_ms": 1,
+      "after_ms": 0,
+      "other_ms": 0,
+      "tools": 6,
+      "new_schemas": 6
+    },
+    "message_normalization_detail": {
+      "before_ms": 0,
+      "normalize_ms": 0,
+      "images_ms": 0,
+      "post_process_ms": 0,
+      "after_ms": 0,
+      "other_ms": 1,
+      "messages": 10,
+      "wire_messages": 2
+    },
+    "request_build_detail": {
+      "records_ms": 0,
+      "system_ms": 0,
+      "headers_ms": 0,
+      "cache_break_record_ms": 1,
+      "plans_ms": 0,
+      "retry_setup_ms": 0,
+      "sent_build_ms": 0,
+      "record_attempt_ms": 0,
+      "other_ms": 1,
+      "sent_build_safety_context_ms": 0,
+      "sent_build_cache_breakpoints_ms": 0,
+      "sent_build_surrogate_scan_ms": 0
+    },
+    "first_content_frame_ms": 7258,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2026-12-24T11:31:40.411Z"
+  }
+}

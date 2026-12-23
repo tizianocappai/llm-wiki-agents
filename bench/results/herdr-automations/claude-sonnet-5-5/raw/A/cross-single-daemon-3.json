@@ -1,0 +1,205 @@
+{
+  "id": "cross-single-daemon",
+  "kind": "cross-cutting",
+  "cond": "A",
+  "rep": 3,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.353 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 44473,
+    "output_tokens": 1193,
+    "cache_read_tokens": 36573,
+    "cost_usd": 0.047171300000000006,
+    "turns": 5,
+    "duration_ms": 12141,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    false,
+    true
+  ],
+  "score": 0.6666666666666666,
+  "answer": "**One daemon per machine**\n\n- The daemon takes an OS file lock on `daemon.pid` in the state dir (`acquireLock` in `internal/daemon/lock.go:30`).\n- The lock decides whether a daemon is live. The PID written in the file is only informational, because a stale PID can be reused by an unrelated process.\n- The OS drops the lock when the holder exits, however it exits. A daemon killed along with its Herdr server therefore can't leave a stale lock behind.\n- Every Herdr session's startup hook tries to launch the daemon. The first one gets the lock. The others get `ErrAlreadyRunning`, which is expected and not an error: the hook exits 0 and reports which daemon is already serving.\n- `Running()` checks for a daemon by trying a non-blocking lock on the same file.\n\n**When a Herdr session stops**\n\nThis is ADR 0010, \"the daemon belongs to no Herdr session\".\n\n- The daemon outlives the session that started it and keeps the lock. It serves all sessions, and each automation can name its own with `session:`.\n- It shuts down only when no Herdr session is running at all. `noSessionLeft` (`internal/daemon/daemon.go:139`) checks that, and `daemon.go:90` logs \"no Herdr session is running, shutting down\".\n- The shutdown check is skipped in two cases: while a run is still busy (`!runs.Busy()`), and for a daemon in standby mode or with a non-Herdr backend (the `hc` backend needs no session).\n- If listing sessions fails, the daemon does not exit.\n- Before this ADR, the daemon survived its session, kept the lock, and every run failed against the dead socket.",
+  "output": {
+    "duration_api_ms": 11566,
+    "stop_reason": "end_turn",
+    "session_id": "84ea9a12-e965-4c9e-b3f5-0df529dfc01a",
+    "total_cost_usd": 0.047171300000000006,
+    "usage": {
+      "input_tokens": 8,
+      "cache_creation_input_tokens": 7892,
+      "cache_read_input_tokens": 36573,
+      "output_tokens": 1193,
+      "output_tokens_details": {
+        "thinking_tokens": 46
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 7892,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 557,
+          "cache_read_input_tokens": 12581,
+          "cache_creation_input_tokens": 649,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 649
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-sonnet-5-5": {
+        "inputTokens": 8,
+        "outputTokens": 1193,
+        "cacheReadInputTokens": 36573,
+        "cacheCreationInputTokens": 7892,
+        "webSearchRequests": 0,
+        "costUSD": 0.047171300000000006,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 46,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 7892,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 5,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "**One daemon per machine**\n\n- The daemon takes an OS file lock on `daemon.pid` in the state dir (`acquireLock` in `internal/daemon/lock.go:30`).\n- The lock decides whether a daemon is live. The PID written in the file is only informational, because a stale PID can be reused by an unrelated process.\n- The OS drops the lock when the holder exits, however it exits. A daemon killed along with its Herdr server therefore can't leave a stale lock behind.\n- Every Herdr session's startup hook tries to launch the daemon. The first one gets the lock. The others get `ErrAlreadyRunning`, which is expected and not an error: the hook exits 0 and reports which daemon is already serving.\n- `Running()` checks for a daemon by trying a non-blocking lock on the same file.\n\n**When a Herdr session stops**\n\nThis is ADR 0010, \"the daemon belongs to no Herdr session\".\n\n- The daemon outlives the session that started it and keeps the lock. It serves all sessions, and each automation can name its own with `session:`.\n- It shuts down only when no Herdr session is running at all. `noSessionLeft` (`internal/daemon/daemon.go:139`) checks that, and `daemon.go:90` logs \"no Herdr session is running, shutting down\".\n- The shutdown check is skipped in two cases: while a run is still busy (`!runs.Busy()`), and for a daemon in standby mode or with a non-Herdr backend (the `hc` backend needs no session).\n- If listing sessions fails, the daemon does not exit.\n- Before this ADR, the daemon survived its session, kept the lock, and every run failed against the dead socket.",
+    "ttft_ms": 1539,
+    "type": "result",
+    "duration_ms": 12141,
+    "uuid": "36f53901-9078-4bcc-a53c-96e00d95ba77",
+    "ttft_stream_ms": 1015,
+    "time_to_request_ms": 455,
+    "time_to_request_phases_ms": {
+      "other": 1,
+      "system_prompt": 30,
+      "resume_other": 0,
+      "process_user_input": 0,
+      "input_attachments": 1,
+      "input_hooks": 1,
+      "conversation_append": 0,
+      "tool_pool_refresh": 0,
+      "init_message": 1,
+      "init_frame_send": 0,
+      "engine_pickup": 0,
+      "loop_entry": 2,
+      "message_prep": 0,
+      "model_config_wait": 0,
+      "autocompact": 0,
+      "request_announcements": 415,
+      "query_setup": 0,
+      "model_gates": 0,
+      "tool_schema_build": 2,
+      "message_normalization": 0,
+      "client_creation": 1,
+      "request_build": 1
+    },
+    "turn_start_resume_kind": "none",
+    "process_turn_index": 0,
+    "time_to_request_loop_lag_ms": 1,
+    "time_to_request_cpu_ms": 73,
+    "time_to_request_major_faults": 1,
+    "input_attachments_detail": {
+      "slowest_producer": "deferred_tools_delta",
+      "slowest_producer_ms": 0,
+      "cpu_ms": 1,
+      "major_faults": 0,
+      "setup_ms": 0,
+      "prompt_producers_ms": 0,
+      "ambient_start_ms": 0,
+      "ambient_wait_ms": 0,
+      "render_ms": 0,
+      "producers": 41,
+      "token_counts": 0
+    },
+    "tool_schema_build_detail": {
+      "betas_ms": 0,
+      "waits_ms": 0,
+      "placement_ms": 0,
+      "render_ms": 1,
+      "after_ms": 0,
+      "other_ms": 1,
+      "tools": 6,
+      "new_schemas": 6
+    },
+    "message_normalization_detail": {
+      "before_ms": 0,
+      "normalize_ms": 0,
+      "images_ms": 0,
+      "post_process_ms": 0,
+      "after_ms": 0,
+      "other_ms": 0,
+      "messages": 10,
+      "wire_messages": 2
+    },
+    "request_build_detail": {
+      "records_ms": 0,
+      "system_ms": 0,
+      "headers_ms": 0,
+      "cache_break_record_ms": 1,
+      "plans_ms": 0,
+      "retry_setup_ms": 0,
+      "sent_build_ms": 0,
+      "record_attempt_ms": 0,
+      "other_ms": 0,
+      "sent_build_safety_context_ms": 0,
+      "sent_build_cache_breakpoints_ms": 0,
+      "sent_build_surrogate_scan_ms": 0
+    },
+    "first_content_frame_ms": 1015,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

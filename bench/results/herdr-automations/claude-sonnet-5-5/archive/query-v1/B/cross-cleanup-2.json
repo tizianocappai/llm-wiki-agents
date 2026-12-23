@@ -1,0 +1,207 @@
+{
+  "id": "cross-cleanup",
+  "kind": "cross-cutting",
+  "cond": "B",
+  "rep": 2,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.353 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 72320,
+    "output_tokens": 1874,
+    "cache_read_tokens": 59911,
+    "cost_usd": 0.0743471,
+    "turns": 7,
+    "duration_ms": 25000,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "score": 1.0,
+  "answer": "Cleanup removes a run worktree only when its work has demonstrably landed. Otherwise it keeps the worktree and prints the reason. This comes from the wiki's [cleanup](wiki/entities/cleanup.md) page.\n\n**What it removes**\n- It removes a worktree only if the run's branch is an ancestor of the default branch. That means the branch was merged, or the agent made no commit ([README](wiki/sources/readme.md)).\n\n**What it keeps**\n- **Open workspace:** an open workspace means the run is still unread, so the default is to keep it ([ADR 0001](wiki/sources/adr-0001-cleanup-is-never-scheduled.md)).\n- **Unique commits:** commits that are not in the default branch are kept.\n- **Dirty checkout:** git refuses to remove a dirty worktree, and cleanup never forces it ([README](wiki/sources/readme.md)).\n- **Verdicts:** each candidate gets one of three verdicts: merged, workspace still open, or commits not in the default branch ([codebase snapshot](wiki/sources/codebase-dbb3e7d.md)).\n\n**How it runs**\n- It runs only when you ask: `herdr-automations cleanup` (with `--dry-run` or `--yes`) or `c` on the board. It asks once before removing. It is never scheduled or wired into the daemon tick ([ADR 0001](wiki/sources/adr-0001-cleanup-is-never-scheduled.md)).\n\n**Branch deletion**\n- Under herdr, it deletes the branch only with `git branch -d`.\n- Under hc, it first checks all other branches and remotes, then uses `-D`.\n- A branch's own pushed copy does not count as landed ([README](wiki/sources/readme.md), [ADR 0011](wiki/sources/adr-0011-the-app-backend.md)).\n\n**hc backend differences** ([ADR 0011](wiki/sources/adr-0011-the-app-backend.md))\n- It reads `git worktree list`.\n- A worktree counts as open if a live `hc` terminal has its folder inside.\n- Dirty worktrees are kept.\n- If `hc` can't answer, it fails and removes nothing.\n\n**Workspace modes** ([workspace-modes](wiki/concepts/workspace-modes.md))\n- `existing`-mode runs create no worktree, so there is nothing to remove.\n- `close_workspace: on-success` closes the workspace but leaves the worktree. Cleanup then reaps it once it has landed ([ADR 0012](wiki/sources/adr-0012-a-successful-run-may-close-its-workspace.md)).\n\n**Not in wiki**\n- The exact code path that computes the verdict is not in the wiki. The snapshot only mentions it in a package comment. The wiki also says `hc.go` is the herdr-core variant, but that is inferred from the file name.\n\nI logged the query in `wiki/log.md`. I didn't file a synthesis. Say so if you want this answer saved in `wiki/syntheses/`.",
+  "output": {
+    "duration_api_ms": 13084,
+    "stop_reason": "end_turn",
+    "session_id": "466ae751-746d-42f6-a6ca-b3473b3c90cc",
+    "total_cost_usd": 0.0743471,
+    "usage": {
+      "input_tokens": 10,
+      "cache_creation_input_tokens": 12399,
+      "cache_read_input_tokens": 59911,
+      "output_tokens": 1874,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 12399,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 1016,
+          "cache_read_input_tokens": 17486,
+          "cache_creation_input_tokens": 251,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 251
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-sonnet-5-5": {
+        "inputTokens": 10,
+        "outputTokens": 1874,
+        "cacheReadInputTokens": 59911,
+        "cacheCreationInputTokens": 12399,
+        "webSearchRequests": 0,
+        "costUSD": 0.0743471,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 12399,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 7,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "Cleanup removes a run worktree only when its work has demonstrably landed. Otherwise it keeps the worktree and prints the reason. This comes from the wiki's [cleanup](wiki/entities/cleanup.md) page.\n\n**What it removes**\n- It removes a worktree only if the run's branch is an ancestor of the default branch. That means the branch was merged, or the agent made no commit ([README](wiki/sources/readme.md)).\n\n**What it keeps**\n- **Open workspace:** an open workspace means the run is still unread, so the default is to keep it ([ADR 0001](wiki/sources/adr-0001-cleanup-is-never-scheduled.md)).\n- **Unique commits:** commits that are not in the default branch are kept.\n- **Dirty checkout:** git refuses to remove a dirty worktree, and cleanup never forces it ([README](wiki/sources/readme.md)).\n- **Verdicts:** each candidate gets one of three verdicts: merged, workspace still open, or commits not in the default branch ([codebase snapshot](wiki/sources/codebase-dbb3e7d.md)).\n\n**How it runs**\n- It runs only when you ask: `herdr-automations cleanup` (with `--dry-run` or `--yes`) or `c` on the board. It asks once before removing. It is never scheduled or wired into the daemon tick ([ADR 0001](wiki/sources/adr-0001-cleanup-is-never-scheduled.md)).\n\n**Branch deletion**\n- Under herdr, it deletes the branch only with `git branch -d`.\n- Under hc, it first checks all other branches and remotes, then uses `-D`.\n- A branch's own pushed copy does not count as landed ([README](wiki/sources/readme.md), [ADR 0011](wiki/sources/adr-0011-the-app-backend.md)).\n\n**hc backend differences** ([ADR 0011](wiki/sources/adr-0011-the-app-backend.md))\n- It reads `git worktree list`.\n- A worktree counts as open if a live `hc` terminal has its folder inside.\n- Dirty worktrees are kept.\n- If `hc` can't answer, it fails and removes nothing.\n\n**Workspace modes** ([workspace-modes](wiki/concepts/workspace-modes.md))\n- `existing`-mode runs create no worktree, so there is nothing to remove.\n- `close_workspace: on-success` closes the workspace but leaves the worktree. Cleanup then reaps it once it has landed ([ADR 0012](wiki/sources/adr-0012-a-successful-run-may-close-its-workspace.md)).\n\n**Not in wiki**\n- The exact code path that computes the verdict is not in the wiki. The snapshot only mentions it in a package comment. The wiki also says `hc.go` is the herdr-core variant, but that is inferred from the file name.\n\nI logged the query in `wiki/log.md`. I didn't file a synthesis. Say so if you want this answer saved in `wiki/syntheses/`.",
+    "ttft_ms": 1756,
+    "type": "result",
+    "duration_ms": 25000,
+    "uuid": "82655a99-9a40-4ac2-84ca-51078be16381",
+    "ttft_stream_ms": 1277,
+    "time_to_request_ms": 604,
+    "time_to_request_phases_ms": {
+      "other": 1,
+      "system_prompt": 57,
+      "resume_other": 0,
+      "process_user_input": 1,
+      "input_attachments": 1,
+      "input_hooks": 1,
+      "conversation_append": 0,
+      "tool_pool_refresh": 0,
+      "init_message": 1,
+      "init_frame_send": 0,
+      "engine_pickup": 0,
+      "loop_entry": 2,
+      "message_prep": 1,
+      "model_config_wait": 0,
+      "autocompact": 0,
+      "request_announcements": 535,
+      "query_setup": 0,
+      "model_gates": 0,
+      "tool_schema_build": 1,
+      "message_normalization": 1,
+      "client_creation": 1,
+      "request_build": 1
+    },
+    "turn_start_resume_kind": "none",
+    "process_turn_index": 0,
+    "time_to_request_loop_lag_ms": 1,
+    "time_to_request_cpu_ms": 83,
+    "time_to_request_major_faults": 1,
+    "input_attachments_detail": {
+      "slowest_producer": "deferred_tools_delta",
+      "slowest_producer_ms": 1,
+      "cpu_ms": 1,
+      "major_faults": 0,
+      "setup_ms": 0,
+      "prompt_producers_ms": 0,
+      "ambient_start_ms": 0,
+      "ambient_wait_ms": 0,
+      "render_ms": 0,
+      "producers": 42,
+      "token_counts": 0
+    },
+    "tool_schema_build_detail": {
+      "betas_ms": 0,
+      "waits_ms": 0,
+      "placement_ms": 0,
+      "render_ms": 1,
+      "after_ms": 0,
+      "other_ms": 0,
+      "tools": 6,
+      "new_schemas": 6
+    },
+    "message_normalization_detail": {
+      "before_ms": 0,
+      "normalize_ms": 0,
+      "images_ms": 0,
+      "post_process_ms": 0,
+      "after_ms": 0,
+      "other_ms": 1,
+      "messages": 10,
+      "wire_messages": 2
+    },
+    "request_build_detail": {
+      "records_ms": 0,
+      "system_ms": 0,
+      "headers_ms": 0,
+      "cache_break_record_ms": 1,
+      "plans_ms": 0,
+      "retry_setup_ms": 0,
+      "sent_build_ms": 0,
+      "record_attempt_ms": 0,
+      "other_ms": 0,
+      "sent_build_safety_context_ms": 0,
+      "sent_build_cache_breakpoints_ms": 0,
+      "sent_build_surrogate_scan_ms": 0
+    },
+    "first_content_frame_ms": 1278,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2026-12-24T11:31:40.411Z"
+  }
+}

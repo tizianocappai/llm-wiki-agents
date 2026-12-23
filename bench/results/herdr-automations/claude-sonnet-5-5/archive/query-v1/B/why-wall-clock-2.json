@@ -1,0 +1,207 @@
+{
+  "id": "why-wall-clock",
+  "kind": "decision",
+  "cond": "B",
+  "rep": 2,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.353 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 69075,
+    "output_tokens": 1436,
+    "cache_read_tokens": 58034,
+    "cost_usd": 0.0643074,
+    "turns": 7,
+    "duration_ms": 18810,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "score": 1.0,
+  "answer": "The scheduler doesn't arm timers because on macOS a timer can fire hours late after the machine sleeps, and one scheduled run silently never happened.\n\n**The cause.** macOS suspends the monotonic clock during sleep. A timer armed for \"in 15 hours\" therefore fires after 15 *awake* hours. The failure that prompted the decision was a 9am Monday run that never ran ([ADR 0002](wiki/sources/adr-0002-wall-clock-not-timers.md)).\n\n**What it does instead.** Every 30 seconds the daemon calls `schedule.Plan` with `time.Now()` and compares it to the cron occurrences. It checks them against the last occurrence it recorded ([wall-clock-scheduling](wiki/concepts/wall-clock-scheduling.md)).\n\n**What that gives:**\n- A run resumes within one tick of the machine waking, so sleep and wake need no special handling.\n- Catch-up becomes expressible. `catch_up_minutes` is how late an occurrence may still start, and it defaults to 2 hours. Older occurrences are recorded as `missed` ([README](wiki/sources/readme.md)).\n- The `missed` count can be answered, because every occurrence between ticks is visible.\n\n**What it costs.** `schedule.State` has to be persisted. Without that, a restart would replay the morning's runs.\n\nThe ADR was accepted on 2026-08-25, with the decision made in commit b94280e. The wiki doesn't cover why 30 seconds was chosen as the tick interval. [not in wiki]\n\nThis answer is already well covered by the concept page, so I haven't filed a synthesis. I appended an entry to `wiki/log.md`.",
+  "output": {
+    "duration_api_ms": 11178,
+    "stop_reason": "end_turn",
+    "session_id": "0b948ea7-4b4b-4924-ab76-9acd219498ec",
+    "total_cost_usd": 0.0643074,
+    "usage": {
+      "input_tokens": 10,
+      "cache_creation_input_tokens": 11031,
+      "cache_read_input_tokens": 58034,
+      "output_tokens": 1436,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 11031,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 564,
+          "cache_read_input_tokens": 16109,
+          "cache_creation_input_tokens": 260,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 260
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-sonnet-5-5": {
+        "inputTokens": 10,
+        "outputTokens": 1436,
+        "cacheReadInputTokens": 58034,
+        "cacheCreationInputTokens": 11031,
+        "webSearchRequests": 0,
+        "costUSD": 0.0643074,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 11031,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 7,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "The scheduler doesn't arm timers because on macOS a timer can fire hours late after the machine sleeps, and one scheduled run silently never happened.\n\n**The cause.** macOS suspends the monotonic clock during sleep. A timer armed for \"in 15 hours\" therefore fires after 15 *awake* hours. The failure that prompted the decision was a 9am Monday run that never ran ([ADR 0002](wiki/sources/adr-0002-wall-clock-not-timers.md)).\n\n**What it does instead.** Every 30 seconds the daemon calls `schedule.Plan` with `time.Now()` and compares it to the cron occurrences. It checks them against the last occurrence it recorded ([wall-clock-scheduling](wiki/concepts/wall-clock-scheduling.md)).\n\n**What that gives:**\n- A run resumes within one tick of the machine waking, so sleep and wake need no special handling.\n- Catch-up becomes expressible. `catch_up_minutes` is how late an occurrence may still start, and it defaults to 2 hours. Older occurrences are recorded as `missed` ([README](wiki/sources/readme.md)).\n- The `missed` count can be answered, because every occurrence between ticks is visible.\n\n**What it costs.** `schedule.State` has to be persisted. Without that, a restart would replay the morning's runs.\n\nThe ADR was accepted on 2026-08-25, with the decision made in commit b94280e. The wiki doesn't cover why 30 seconds was chosen as the tick interval. [not in wiki]\n\nThis answer is already well covered by the concept page, so I haven't filed a synthesis. I appended an entry to `wiki/log.md`.",
+    "ttft_ms": 1433,
+    "type": "result",
+    "duration_ms": 18810,
+    "uuid": "0183a71b-d18f-4193-85f1-2e32c1baa237",
+    "ttft_stream_ms": 945,
+    "time_to_request_ms": 445,
+    "time_to_request_phases_ms": {
+      "other": 1,
+      "system_prompt": 37,
+      "resume_other": 0,
+      "process_user_input": 0,
+      "input_attachments": 1,
+      "input_hooks": 0,
+      "conversation_append": 1,
+      "tool_pool_refresh": 0,
+      "init_message": 0,
+      "init_frame_send": 0,
+      "engine_pickup": 1,
+      "loop_entry": 2,
+      "message_prep": 0,
+      "model_config_wait": 0,
+      "autocompact": 1,
+      "request_announcements": 399,
+      "query_setup": 0,
+      "model_gates": 0,
+      "tool_schema_build": 1,
+      "message_normalization": 0,
+      "client_creation": 0,
+      "request_build": 1
+    },
+    "turn_start_resume_kind": "none",
+    "process_turn_index": 0,
+    "time_to_request_loop_lag_ms": 5,
+    "time_to_request_cpu_ms": 78,
+    "time_to_request_major_faults": 1,
+    "input_attachments_detail": {
+      "slowest_producer": "deferred_tools_delta",
+      "slowest_producer_ms": 1,
+      "cpu_ms": 1,
+      "major_faults": 0,
+      "setup_ms": 0,
+      "prompt_producers_ms": 0,
+      "ambient_start_ms": 0,
+      "ambient_wait_ms": 0,
+      "render_ms": 0,
+      "producers": 42,
+      "token_counts": 0
+    },
+    "tool_schema_build_detail": {
+      "betas_ms": 0,
+      "waits_ms": 0,
+      "placement_ms": 0,
+      "render_ms": 1,
+      "after_ms": 0,
+      "other_ms": 0,
+      "tools": 6,
+      "new_schemas": 6
+    },
+    "message_normalization_detail": {
+      "before_ms": 0,
+      "normalize_ms": 0,
+      "images_ms": 0,
+      "post_process_ms": 0,
+      "after_ms": 0,
+      "other_ms": 0,
+      "messages": 10,
+      "wire_messages": 2
+    },
+    "request_build_detail": {
+      "records_ms": 0,
+      "system_ms": 0,
+      "headers_ms": 0,
+      "cache_break_record_ms": 1,
+      "plans_ms": 0,
+      "retry_setup_ms": 0,
+      "sent_build_ms": 0,
+      "record_attempt_ms": 0,
+      "other_ms": 0,
+      "sent_build_safety_context_ms": 0,
+      "sent_build_cache_breakpoints_ms": 0,
+      "sent_build_surrogate_scan_ms": 0
+    },
+    "first_content_frame_ms": 945,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

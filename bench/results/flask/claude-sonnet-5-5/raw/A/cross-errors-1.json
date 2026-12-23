@@ -1,0 +1,207 @@
+{
+  "id": "cross-errors",
+  "kind": "cross-cutting",
+  "cond": "A",
+  "rep": 1,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.353 (Claude Code)",
+  "date": "2026-12-22",
+  "fixture": "22d924701a6ae2e4cd01e9a15bbaf3946094af65",
+  "metrics": {
+    "input_tokens": 33273,
+    "output_tokens": 2131,
+    "cache_read_tokens": 23826,
+    "cost_usd": 0.0614686,
+    "turns": 5,
+    "duration_ms": 21032,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "score": 1.0,
+  "answer": "Flask handles errors in two layers. `full_dispatch_request` catches anything raised in a view, and `wsgi_app` catches whatever gets past that. The code is in `src/flask/app.py`.\n\n## The entry point\n\n`wsgi_app` (`app.py:1479`) pushes the request context and calls `full_dispatch_request()`. Inside that (`app.py:904`), the preprocessors and the view run in one `try` block:\n\n```python\ntry:\n    rv = self.preprocess_request()\n    if rv is None:\n        rv = self.dispatch_request()   # calls your view\nexcept Exception as e:\n    rv = self.handle_user_exception(e)\nreturn self.finalize_request(rv)\n```\n\nWhatever `handle_user_exception` returns goes through `finalize_request`. That calls `make_response`, then `process_response`, which runs the `after_request` functions.\n\n## HTTP exceptions\n\nExamples are `abort(404)` and any werkzeug `HTTPException`.\n\n1. `handle_user_exception` (`app.py:779`) sees an `HTTPException`. If `trap_http_exception` is false, it calls `handle_http_exception`.\n   - `trap_http_exception` is true only if `TRAP_HTTP_EXCEPTIONS` is set. It's also true for `BadRequestKeyError` when `TRAP_BAD_REQUEST_ERRORS` is set. A trapped exception skips step 2 and is treated like an unhandled error.\n2. `handle_http_exception` (`app.py:744`) returns the exception itself, unhandled, in three cases:\n   - `e.code is None`, which is the case for proxy exceptions.\n   - It's a `RoutingException`, such as the redirect for a missing trailing slash.\n   - No handler is registered.\n3. Otherwise it calls the registered handler, and the handler's return value becomes the response.\n4. If no handler ran, the `HTTPException` object is passed on as the return value. `make_response` then treats it as a WSGI response, so werkzeug renders its default HTML error page with the right status code.\n\nHandler lookup is in `_find_error_handler` (`sansio/app.py:823`). The order is:\n- blueprint handler for the status code\n- app handler for the status code\n- blueprint handler for the exception class\n- app handler for the exception class\n\nClass lookup walks the exception's MRO. A handler registered for `HTTPException` therefore catches every subclass that has no more specific handler.\n\n## Unhandled errors\n\nExamples are `ValueError` or `KeyError` raised in a view.\n\n1. `handle_user_exception` finds no handler for the exception class, so it runs a bare `raise` (`app.py:806`). A handler registered for a class in the exception's MRO, such as `Exception`, is used here instead.\n2. The re-raised exception escapes `full_dispatch_request` and is caught by the `except Exception` in `wsgi_app`. That calls `handle_exception` (`app.py:811`).\n3. `handle_exception` does the following:\n   - It sends the `got_request_exception` signal.\n   - If `PROPAGATE_EXCEPTIONS` is true, it re-raises. That setting defaults to true when `testing` or `debug` is on. In debug mode this is how the Werkzeug debugger gets the traceback.\n   - Otherwise it calls `log_exception`, which logs the traceback at error level.\n   - It wraps the original in `InternalServerError(original_exception=e)`.\n   - It looks up a handler for that `InternalServerError`, so a handler for `500` or `InternalServerError` is used if one exists. The handler gets the `InternalServerError`, and the original exception is on `e.original_exception`.\n   - It calls `finalize_request(server_error, from_error_handler=True)`. `after_request` functions still run. If finalizing fails, the failure is logged and ignored instead of raised.\n4. With no handler, the `InternalServerError` is rendered as the default 500 page.\n\n## Teardown\n\nThe `finally` block in `wsgi_app` calls `ctx.pop(error)`, so `teardown_request` functions run even when the error propagates. `BaseException` subclasses that aren't `Exception`, such as `KeyboardInterrupt`, skip `handle_exception`. They are re-raised after being recorded for teardown.",
+  "output": {
+    "duration_api_ms": 14647,
+    "stop_reason": "end_turn",
+    "session_id": "50d7f1a1-d889-4157-947c-2cc028ed5760",
+    "total_cost_usd": 0.0614686,
+    "usage": {
+      "input_tokens": 6,
+      "cache_creation_input_tokens": 9441,
+      "cache_read_input_tokens": 23826,
+      "output_tokens": 2131,
+      "output_tokens_details": {
+        "thinking_tokens": 18
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 9441,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 1433,
+          "cache_read_input_tokens": 9553,
+          "cache_creation_input_tokens": 5226,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 5226
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-sonnet-5-5": {
+        "inputTokens": 6,
+        "outputTokens": 2131,
+        "cacheReadInputTokens": 23826,
+        "cacheCreationInputTokens": 9441,
+        "webSearchRequests": 0,
+        "costUSD": 0.0614686,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 18,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 9441,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 5,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "Flask handles errors in two layers. `full_dispatch_request` catches anything raised in a view, and `wsgi_app` catches whatever gets past that. The code is in `src/flask/app.py`.\n\n## The entry point\n\n`wsgi_app` (`app.py:1479`) pushes the request context and calls `full_dispatch_request()`. Inside that (`app.py:904`), the preprocessors and the view run in one `try` block:\n\n```python\ntry:\n    rv = self.preprocess_request()\n    if rv is None:\n        rv = self.dispatch_request()   # calls your view\nexcept Exception as e:\n    rv = self.handle_user_exception(e)\nreturn self.finalize_request(rv)\n```\n\nWhatever `handle_user_exception` returns goes through `finalize_request`. That calls `make_response`, then `process_response`, which runs the `after_request` functions.\n\n## HTTP exceptions\n\nExamples are `abort(404)` and any werkzeug `HTTPException`.\n\n1. `handle_user_exception` (`app.py:779`) sees an `HTTPException`. If `trap_http_exception` is false, it calls `handle_http_exception`.\n   - `trap_http_exception` is true only if `TRAP_HTTP_EXCEPTIONS` is set. It's also true for `BadRequestKeyError` when `TRAP_BAD_REQUEST_ERRORS` is set. A trapped exception skips step 2 and is treated like an unhandled error.\n2. `handle_http_exception` (`app.py:744`) returns the exception itself, unhandled, in three cases:\n   - `e.code is None`, which is the case for proxy exceptions.\n   - It's a `RoutingException`, such as the redirect for a missing trailing slash.\n   - No handler is registered.\n3. Otherwise it calls the registered handler, and the handler's return value becomes the response.\n4. If no handler ran, the `HTTPException` object is passed on as the return value. `make_response` then treats it as a WSGI response, so werkzeug renders its default HTML error page with the right status code.\n\nHandler lookup is in `_find_error_handler` (`sansio/app.py:823`). The order is:\n- blueprint handler for the status code\n- app handler for the status code\n- blueprint handler for the exception class\n- app handler for the exception class\n\nClass lookup walks the exception's MRO. A handler registered for `HTTPException` therefore catches every subclass that has no more specific handler.\n\n## Unhandled errors\n\nExamples are `ValueError` or `KeyError` raised in a view.\n\n1. `handle_user_exception` finds no handler for the exception class, so it runs a bare `raise` (`app.py:806`). A handler registered for a class in the exception's MRO, such as `Exception`, is used here instead.\n2. The re-raised exception escapes `full_dispatch_request` and is caught by the `except Exception` in `wsgi_app`. That calls `handle_exception` (`app.py:811`).\n3. `handle_exception` does the following:\n   - It sends the `got_request_exception` signal.\n   - If `PROPAGATE_EXCEPTIONS` is true, it re-raises. That setting defaults to true when `testing` or `debug` is on. In debug mode this is how the Werkzeug debugger gets the traceback.\n   - Otherwise it calls `log_exception`, which logs the traceback at error level.\n   - It wraps the original in `InternalServerError(original_exception=e)`.\n   - It looks up a handler for that `InternalServerError`, so a handler for `500` or `InternalServerError` is used if one exists. The handler gets the `InternalServerError`, and the original exception is on `e.original_exception`.\n   - It calls `finalize_request(server_error, from_error_handler=True)`. `after_request` functions still run. If finalizing fails, the failure is logged and ignored instead of raised.\n4. With no handler, the `InternalServerError` is rendered as the default 500 page.\n\n## Teardown\n\nThe `finally` block in `wsgi_app` calls `ctx.pop(error)`, so `teardown_request` functions run even when the error propagates. `BaseException` subclasses that aren't `Exception`, such as `KeyboardInterrupt`, skip `handle_exception`. They are re-raised after being recorded for teardown.",
+    "ttft_ms": 6525,
+    "type": "result",
+    "duration_ms": 21032,
+    "uuid": "62f256b4-c251-4861-9858-5fc639fd83b2",
+    "ttft_stream_ms": 6456,
+    "time_to_request_ms": 5686,
+    "time_to_request_phases_ms": {
+      "other": 1,
+      "system_prompt": 27,
+      "resume_other": 0,
+      "process_user_input": 0,
+      "input_attachments": 1,
+      "input_hooks": 1,
+      "conversation_append": 0,
+      "tool_pool_refresh": 0,
+      "init_message": 0,
+      "init_frame_send": 1,
+      "engine_pickup": 0,
+      "loop_entry": 0,
+      "message_prep": 1,
+      "model_config_wait": 0,
+      "autocompact": 0,
+      "request_announcements": 5651,
+      "query_setup": 0,
+      "model_gates": 0,
+      "tool_schema_build": 1,
+      "message_normalization": 0,
+      "client_creation": 1,
+      "request_build": 1
+    },
+    "turn_start_resume_kind": "none",
+    "process_turn_index": 0,
+    "time_to_request_loop_lag_ms": 9,
+    "time_to_request_cpu_ms": 109,
+    "time_to_request_major_faults": 1,
+    "input_attachments_detail": {
+      "slowest_producer": "deferred_tools_delta",
+      "slowest_producer_ms": 0,
+      "cpu_ms": 1,
+      "major_faults": 0,
+      "setup_ms": 0,
+      "prompt_producers_ms": 0,
+      "ambient_start_ms": 0,
+      "ambient_wait_ms": 0,
+      "render_ms": 0,
+      "producers": 42,
+      "token_counts": 0
+    },
+    "tool_schema_build_detail": {
+      "betas_ms": 0,
+      "waits_ms": 0,
+      "placement_ms": 0,
+      "render_ms": 1,
+      "after_ms": 0,
+      "other_ms": 0,
+      "tools": 6,
+      "new_schemas": 6
+    },
+    "message_normalization_detail": {
+      "before_ms": 0,
+      "normalize_ms": 0,
+      "images_ms": 0,
+      "post_process_ms": 0,
+      "after_ms": 0,
+      "other_ms": 0,
+      "messages": 10,
+      "wire_messages": 2
+    },
+    "request_build_detail": {
+      "records_ms": 0,
+      "system_ms": 0,
+      "headers_ms": 0,
+      "cache_break_record_ms": 1,
+      "plans_ms": 0,
+      "retry_setup_ms": 0,
+      "sent_build_ms": 0,
+      "record_attempt_ms": 0,
+      "other_ms": 0,
+      "sent_build_safety_context_ms": 0,
+      "sent_build_cache_breakpoints_ms": 0,
+      "sent_build_surrogate_scan_ms": 0
+    },
+    "first_content_frame_ms": 6457,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2026-12-24T11:31:40.411Z"
+  }
+}

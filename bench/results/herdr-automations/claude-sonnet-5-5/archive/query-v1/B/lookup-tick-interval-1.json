@@ -1,0 +1,205 @@
+{
+  "id": "lookup-tick-interval",
+  "kind": "lookup",
+  "cond": "B",
+  "rep": 1,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.353 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 88947,
+    "output_tokens": 1912,
+    "cache_read_tokens": 76308,
+    "cost_usd": 0.0772828,
+    "turns": 9,
+    "duration_ms": 26662,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    false,
+    true
+  ],
+  "score": 0.6666666666666666,
+  "answer": "The daemon checks the schedule every 30 seconds. The wiki doesn't say where that interval is defined.\n\n- **How often:** Every tick, the daemon calls `schedule.Plan` with `time.Now()`. It compares that to the cron occurrences and the last one recorded, and no timers are armed ([ADR 0002](wiki/sources/adr-0002-wall-clock-not-timers.md), [wall-clock-scheduling](wiki/concepts/wall-clock-scheduling.md)). Each tick also re-reads `automations.yaml`, so config edits take effect within 30 seconds ([daemon](wiki/entities/daemon.md), [README](wiki/sources/readme.md)).\n- **Where it's defined:** [not in wiki]. The 30 s figure comes from ADR 0002's text. The [daemon](wiki/entities/daemon.md) page says the interval was \"not verified in `daemon.go`\". No page names a constant or variable for it. The code is under `internal/daemon`, and `daemon.go` is the likely place, but that's a guess.\n\nI can grep `internal/daemon` for the constant, confirm it, and file the answer in `wiki/syntheses/`. I haven't read the code, because a wiki query only reads wiki pages.\n\nI appended a query entry to `wiki/log.md` and filed nothing else.",
+  "output": {
+    "duration_api_ms": 15262,
+    "stop_reason": "end_turn",
+    "session_id": "a463b1ff-a8b9-409a-8844-01a779e3e3e1",
+    "total_cost_usd": 0.0772828,
+    "usage": {
+      "input_tokens": 12,
+      "cache_creation_input_tokens": 12627,
+      "cache_read_input_tokens": 76308,
+      "output_tokens": 1912,
+      "output_tokens_details": {
+        "thinking_tokens": 76
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 12627,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 448,
+          "cache_read_input_tokens": 17505,
+          "cache_creation_input_tokens": 460,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 460
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-sonnet-5-5": {
+        "inputTokens": 12,
+        "outputTokens": 1912,
+        "cacheReadInputTokens": 76308,
+        "cacheCreationInputTokens": 12627,
+        "webSearchRequests": 0,
+        "costUSD": 0.0772828,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 76,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 12627,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 9,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "The daemon checks the schedule every 30 seconds. The wiki doesn't say where that interval is defined.\n\n- **How often:** Every tick, the daemon calls `schedule.Plan` with `time.Now()`. It compares that to the cron occurrences and the last one recorded, and no timers are armed ([ADR 0002](wiki/sources/adr-0002-wall-clock-not-timers.md), [wall-clock-scheduling](wiki/concepts/wall-clock-scheduling.md)). Each tick also re-reads `automations.yaml`, so config edits take effect within 30 seconds ([daemon](wiki/entities/daemon.md), [README](wiki/sources/readme.md)).\n- **Where it's defined:** [not in wiki]. The 30 s figure comes from ADR 0002's text. The [daemon](wiki/entities/daemon.md) page says the interval was \"not verified in `daemon.go`\". No page names a constant or variable for it. The code is under `internal/daemon`, and `daemon.go` is the likely place, but that's a guess.\n\nI can grep `internal/daemon` for the constant, confirm it, and file the answer in `wiki/syntheses/`. I haven't read the code, because a wiki query only reads wiki pages.\n\nI appended a query entry to `wiki/log.md` and filed nothing else.",
+    "ttft_ms": 2914,
+    "type": "result",
+    "duration_ms": 26662,
+    "uuid": "0d89c0a4-43d3-4ed8-91c9-cfd82d3ebda0",
+    "ttft_stream_ms": 2424,
+    "time_to_request_ms": 1625,
+    "time_to_request_phases_ms": {
+      "other": 1,
+      "system_prompt": 27,
+      "resume_other": 0,
+      "process_user_input": 1,
+      "input_attachments": 1,
+      "input_hooks": 0,
+      "conversation_append": 0,
+      "tool_pool_refresh": 0,
+      "init_message": 1,
+      "init_frame_send": 0,
+      "engine_pickup": 0,
+      "loop_entry": 0,
+      "message_prep": 1,
+      "model_config_wait": 0,
+      "autocompact": 0,
+      "request_announcements": 1590,
+      "query_setup": 0,
+      "model_gates": 0,
+      "tool_schema_build": 1,
+      "message_normalization": 0,
+      "client_creation": 0,
+      "request_build": 2
+    },
+    "turn_start_resume_kind": "none",
+    "process_turn_index": 0,
+    "time_to_request_loop_lag_ms": 1,
+    "time_to_request_cpu_ms": 76,
+    "time_to_request_major_faults": 0,
+    "input_attachments_detail": {
+      "slowest_producer": "deferred_tools_delta",
+      "slowest_producer_ms": 0,
+      "cpu_ms": 1,
+      "major_faults": 0,
+      "setup_ms": 0,
+      "prompt_producers_ms": 0,
+      "ambient_start_ms": 0,
+      "ambient_wait_ms": 0,
+      "render_ms": 0,
+      "producers": 42,
+      "token_counts": 0
+    },
+    "tool_schema_build_detail": {
+      "betas_ms": 0,
+      "waits_ms": 0,
+      "placement_ms": 0,
+      "render_ms": 1,
+      "after_ms": 0,
+      "other_ms": 0,
+      "tools": 6,
+      "new_schemas": 6
+    },
+    "message_normalization_detail": {
+      "before_ms": 0,
+      "normalize_ms": 0,
+      "images_ms": 0,
+      "post_process_ms": 0,
+      "after_ms": 0,
+      "other_ms": 0,
+      "messages": 10,
+      "wire_messages": 2
+    },
+    "request_build_detail": {
+      "records_ms": 0,
+      "system_ms": 0,
+      "headers_ms": 0,
+      "cache_break_record_ms": 1,
+      "plans_ms": 0,
+      "retry_setup_ms": 0,
+      "sent_build_ms": 0,
+      "record_attempt_ms": 0,
+      "other_ms": 1,
+      "sent_build_safety_context_ms": 0,
+      "sent_build_cache_breakpoints_ms": 0,
+      "sent_build_surrogate_scan_ms": 0
+    },
+    "first_content_frame_ms": 2424,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2026-12-24T11:31:40.411Z"
+  }
+}

@@ -1,0 +1,208 @@
+{
+  "id": "cross-run-flow",
+  "kind": "cross-cutting",
+  "cond": "A",
+  "rep": 1,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.353 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 91947,
+    "output_tokens": 3671,
+    "cache_read_tokens": 72637,
+    "cost_usd": 0.12118970000000001,
+    "turns": 11,
+    "duration_ms": 30604,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "score": 1.0,
+  "answer": "This is the path for the default Herdr backend. The code is under `internal/`.\n\n## 1. The daemon wakes up\n- `daemon.Run` (`daemon/daemon.go:37`) holds a lock and sets up a `time.NewTicker(tickInterval)` that fires every 30 seconds.\n- It also calls `evaluate` once at startup, so it doesn't wait a full tick to notice anything already due.\n- The scheduler reads the wall clock on each tick and arms no per-occurrence timers. macOS suspends the monotonic clock during sleep, so a timer set for a 9am run would fire late (`schedule.go:71`).\n\n## 2. `evaluate` (`daemon.go:145`)\n- `config.Load` reads `automations.yaml`. If the load fails, the schedule stays untouched.\n- `reportInvalid` logs broken entries.\n- `schedule.Plan(cfg, State{LastOccurrence}, time.Now())` decides what to do.\n\n## 3. `schedule.Plan` (`schedule/schedule.go:75`)\nFor each enabled automation:\n1. `config.CronParser.Parse(a.Cron)` parses the cron expression.\n2. If the automation has no `LastOccurrence`, `Plan` records `now` and returns a `Register` decision. It never fires on first sight.\n3. Otherwise `due(sched, last, now)` (`schedule.go:160`) calls `sched.Next(last)`.\n   - If that time is after `now`, nothing is due.\n   - If not, it loops on `sched.Next` to find the latest occurrence at or before `now` and counts the earlier ones it skipped.\n4. `Plan` stores the occurrence in `LastOccurrence`, then applies these rules in order:\n   - If `cfg.Paused` is set, it returns `Paused`.\n   - If occurrences were skipped, it adds a `Missed` decision (\"machine unavailable\").\n   - If `now - occ` exceeds `a.CatchUp()`, it returns `Missed` and doesn't fire.\n   - Otherwise it returns `Fire`. The trigger is `TriggerCron`, or `TriggerCatchup` if the run is more than a minute late.\n\n## 4. Dispatch back in `evaluate`\n- For a `Fire` decision, `evaluate` starts `go runs.Run(a, trigger)` (`daemon.go:174`). Each run gets its own goroutine, so a long run never blocks the ticker.\n- It then calls `n.Tick(missed, invalid)` to toast missed or invalid automations, and `state.save()` if anything changed.\n\n## 5. `Runner.Run` (`runner/runner.go:63`)\n1. **In-flight check.** `inFlight.LoadOrStore(a.Name)` drops the occurrence if the previous run is still going. `record` writes a `skipped` entry. Occurrences are dropped, not queued (ADR 0006).\n2. **Gate.** If the automation has a gate, `runGate` runs it in `a.Repo` with a 60-second timeout. Exit code 75 records `skipped` and returns `ErrGateSkipped`. Any other failure records `failed`.\n3. `record(... StatusScheduled)` writes the history entry.\n4. `r.host.Provision(a)` opens the workspace (see 6).\n5. `record(... StatusRunning)` is written once the workspace exists.\n6. `r.host.Do(session, a, timeout)` starts the agent (see 7).\n\n## 6. `live.Provision` (`host/host.go:102`)\nIt switches on `a.Workspace`:\n- **worktree:** `ops.WorktreeCreate` makes an `auto/<slug>-<timestamp>` branch.\n- **existing:** `ops.TabCreate` adds a tab in the named workspace.\n- **root:** `ops.WorkspaceCreate`.\n\nIt returns a `Session` with the workspace ID, pane ID and Herdr session.\n\n## 7. `live.Do`\n`live.Do` (`host.go:123`) calls `workFor(a).do`. That is `agentWork.do` (`host/agent.go:22`), unless the automation names a workflow, in which case it is `hwfWork.do`. `agentWork.do` runs three steps:\n1. **`start`** (`agent.go:58`) calls `ops.AgentStart(name, agent, paneID, args)`.\n   - It retries while herdr reports the pane has no shell yet (`CodePaneBusy`).\n   - On `CodeNameTaken` it falls back to a pane-marked agent name.\n2. **`submit`** (`agent.go:87`) calls `ops.AgentSubmit(paneID, prompt)`. This is the moment the agent starts working.\n   - A freshly started agent can be reported ready before it accepts input, so on `CodeStalled` the code recovers in steps.\n   - It polls `working` (which uses `AgentStatus`), then `AgentSubmitPending` to press Enter, then retypes the prompt.\n   - If the agent never leaves idle, it fails with \"the agent never started working\".\n3. **`await`** (`agent.go:141`) waits in slices until the agent settles, the run is cancelled, or the timeout passes.\n\nAfter `Do` returns, `Run` records `done`, or `failed`/`timeout` through `statusFor`. If `CloseWorkspace` is `CloseOnSuccess`, it then calls `host.Close`.\n\nThe agent is working once `AgentSubmit` succeeds in `submit`, or once `working` sees a status other than idle or unknown. That is when the history entry is already `running`.\n\nThe `hc` backend has its own `hcHost.Provision` and `hcHost.Do` (`host/hc.go`). Everything up to `Runner.Run` is the same for both backends.",
+  "output": {
+    "duration_api_ms": 26052,
+    "stop_reason": "end_turn",
+    "session_id": "3c78d807-fbf9-4e00-8689-db3dab42b49c",
+    "total_cost_usd": 0.12118970000000001,
+    "usage": {
+      "input_tokens": 12,
+      "cache_creation_input_tokens": 19298,
+      "cache_read_input_tokens": 72637,
+      "output_tokens": 3671,
+      "output_tokens_details": {
+        "thinking_tokens": 51
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 19298,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 1965,
+          "cache_read_input_tokens": 20781,
+          "cache_creation_input_tokens": 3855,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 3855
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-sonnet-5-5": {
+        "inputTokens": 12,
+        "outputTokens": 3671,
+        "cacheReadInputTokens": 72637,
+        "cacheCreationInputTokens": 19298,
+        "webSearchRequests": 0,
+        "costUSD": 0.12118970000000001,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 51,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 19298,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 11,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "This is the path for the default Herdr backend. The code is under `internal/`.\n\n## 1. The daemon wakes up\n- `daemon.Run` (`daemon/daemon.go:37`) holds a lock and sets up a `time.NewTicker(tickInterval)` that fires every 30 seconds.\n- It also calls `evaluate` once at startup, so it doesn't wait a full tick to notice anything already due.\n- The scheduler reads the wall clock on each tick and arms no per-occurrence timers. macOS suspends the monotonic clock during sleep, so a timer set for a 9am run would fire late (`schedule.go:71`).\n\n## 2. `evaluate` (`daemon.go:145`)\n- `config.Load` reads `automations.yaml`. If the load fails, the schedule stays untouched.\n- `reportInvalid` logs broken entries.\n- `schedule.Plan(cfg, State{LastOccurrence}, time.Now())` decides what to do.\n\n## 3. `schedule.Plan` (`schedule/schedule.go:75`)\nFor each enabled automation:\n1. `config.CronParser.Parse(a.Cron)` parses the cron expression.\n2. If the automation has no `LastOccurrence`, `Plan` records `now` and returns a `Register` decision. It never fires on first sight.\n3. Otherwise `due(sched, last, now)` (`schedule.go:160`) calls `sched.Next(last)`.\n   - If that time is after `now`, nothing is due.\n   - If not, it loops on `sched.Next` to find the latest occurrence at or before `now` and counts the earlier ones it skipped.\n4. `Plan` stores the occurrence in `LastOccurrence`, then applies these rules in order:\n   - If `cfg.Paused` is set, it returns `Paused`.\n   - If occurrences were skipped, it adds a `Missed` decision (\"machine unavailable\").\n   - If `now - occ` exceeds `a.CatchUp()`, it returns `Missed` and doesn't fire.\n   - Otherwise it returns `Fire`. The trigger is `TriggerCron`, or `TriggerCatchup` if the run is more than a minute late.\n\n## 4. Dispatch back in `evaluate`\n- For a `Fire` decision, `evaluate` starts `go runs.Run(a, trigger)` (`daemon.go:174`). Each run gets its own goroutine, so a long run never blocks the ticker.\n- It then calls `n.Tick(missed, invalid)` to toast missed or invalid automations, and `state.save()` if anything changed.\n\n## 5. `Runner.Run` (`runner/runner.go:63`)\n1. **In-flight check.** `inFlight.LoadOrStore(a.Name)` drops the occurrence if the previous run is still going. `record` writes a `skipped` entry. Occurrences are dropped, not queued (ADR 0006).\n2. **Gate.** If the automation has a gate, `runGate` runs it in `a.Repo` with a 60-second timeout. Exit code 75 records `skipped` and returns `ErrGateSkipped`. Any other failure records `failed`.\n3. `record(... StatusScheduled)` writes the history entry.\n4. `r.host.Provision(a)` opens the workspace (see 6).\n5. `record(... StatusRunning)` is written once the workspace exists.\n6. `r.host.Do(session, a, timeout)` starts the agent (see 7).\n\n## 6. `live.Provision` (`host/host.go:102`)\nIt switches on `a.Workspace`:\n- **worktree:** `ops.WorktreeCreate` makes an `auto/<slug>-<timestamp>` branch.\n- **existing:** `ops.TabCreate` adds a tab in the named workspace.\n- **root:** `ops.WorkspaceCreate`.\n\nIt returns a `Session` with the workspace ID, pane ID and Herdr session.\n\n## 7. `live.Do`\n`live.Do` (`host.go:123`) calls `workFor(a).do`. That is `agentWork.do` (`host/agent.go:22`), unless the automation names a workflow, in which case it is `hwfWork.do`. `agentWork.do` runs three steps:\n1. **`start`** (`agent.go:58`) calls `ops.AgentStart(name, agent, paneID, args)`.\n   - It retries while herdr reports the pane has no shell yet (`CodePaneBusy`).\n   - On `CodeNameTaken` it falls back to a pane-marked agent name.\n2. **`submit`** (`agent.go:87`) calls `ops.AgentSubmit(paneID, prompt)`. This is the moment the agent starts working.\n   - A freshly started agent can be reported ready before it accepts input, so on `CodeStalled` the code recovers in steps.\n   - It polls `working` (which uses `AgentStatus`), then `AgentSubmitPending` to press Enter, then retypes the prompt.\n   - If the agent never leaves idle, it fails with \"the agent never started working\".\n3. **`await`** (`agent.go:141`) waits in slices until the agent settles, the run is cancelled, or the timeout passes.\n\nAfter `Do` returns, `Run` records `done`, or `failed`/`timeout` through `statusFor`. If `CloseWorkspace` is `CloseOnSuccess`, it then calls `host.Close`.\n\nThe agent is working once `AgentSubmit` succeeds in `submit`, or once `working` sees a status other than idle or unknown. That is when the history entry is already `running`.\n\nThe `hc` backend has its own `hcHost.Provision` and `hcHost.Do` (`host/hc.go`). Everything up to `Runner.Run` is the same for both backends.",
+    "ttft_ms": 3191,
+    "type": "result",
+    "duration_ms": 30604,
+    "uuid": "f7ff5bc4-d141-4f8f-a484-76b1d6231009",
+    "ttft_stream_ms": 3020,
+    "time_to_request_ms": 1881,
+    "time_to_request_phases_ms": {
+      "other": 1,
+      "system_prompt": 25,
+      "resume_other": 0,
+      "process_user_input": 0,
+      "input_attachments": 1,
+      "input_hooks": 0,
+      "conversation_append": 0,
+      "tool_pool_refresh": 1,
+      "init_message": 0,
+      "init_frame_send": 0,
+      "engine_pickup": 1,
+      "loop_entry": 0,
+      "message_prep": 0,
+      "model_config_wait": 1,
+      "autocompact": 0,
+      "request_announcements": 1848,
+      "query_setup": 0,
+      "model_gates": 0,
+      "tool_schema_build": 1,
+      "message_normalization": 0,
+      "client_creation": 1,
+      "request_build": 1
+    },
+    "turn_start_resume_kind": "none",
+    "process_turn_index": 0,
+    "time_to_request_loop_lag_ms": 2,
+    "time_to_request_cpu_ms": 82,
+    "time_to_request_major_faults": 0,
+    "input_attachments_detail": {
+      "slowest_producer": "deferred_tools_delta",
+      "slowest_producer_ms": 0,
+      "cpu_ms": 1,
+      "major_faults": 0,
+      "setup_ms": 0,
+      "prompt_producers_ms": 0,
+      "ambient_start_ms": 0,
+      "ambient_wait_ms": 0,
+      "render_ms": 0,
+      "producers": 42,
+      "token_counts": 0
+    },
+    "tool_schema_build_detail": {
+      "betas_ms": 0,
+      "waits_ms": 0,
+      "placement_ms": 0,
+      "render_ms": 1,
+      "after_ms": 0,
+      "other_ms": 0,
+      "tools": 6,
+      "new_schemas": 6
+    },
+    "message_normalization_detail": {
+      "before_ms": 0,
+      "normalize_ms": 0,
+      "images_ms": 0,
+      "post_process_ms": 0,
+      "after_ms": 0,
+      "other_ms": 0,
+      "messages": 10,
+      "wire_messages": 2
+    },
+    "request_build_detail": {
+      "records_ms": 0,
+      "system_ms": 0,
+      "headers_ms": 0,
+      "cache_break_record_ms": 1,
+      "plans_ms": 0,
+      "retry_setup_ms": 0,
+      "sent_build_ms": 0,
+      "record_attempt_ms": 0,
+      "other_ms": 0,
+      "sent_build_safety_context_ms": 0,
+      "sent_build_cache_breakpoints_ms": 0,
+      "sent_build_surrogate_scan_ms": 0
+    },
+    "first_content_frame_ms": 3020,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2026-12-24T11:31:40.411Z"
+  }
+}
