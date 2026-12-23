@@ -125,6 +125,7 @@ Type these as plain messages in any agent:
 | You have a question about the project | `wiki query <question>` |
 | After a release, or once a week | `wiki lint`: contradictions, broken links, pages made stale by later commits |
 | After a big refactor, or when you inherit the repo | `wiki doctor`: docs and code the wiki does not cover yet |
+| You want to see how the pages connect | `wiki diagram`: writes `knowledge/diagram.html`, an interactive map that opens offline |
 | You forget a command, or want examples for your repo | `wiki help`: each command, with an example to copy |
 | You want to file the decisions of this session now | `wiki decisions`: the pending list, after you [add decision capture](#capture-decisions) |
 

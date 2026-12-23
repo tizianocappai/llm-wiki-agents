@@ -19,6 +19,10 @@ wiki doctor
 ```
 
 ```
+wiki diagram
+```
+
+```
 wiki help
 ```
 

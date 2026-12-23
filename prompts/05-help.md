@@ -29,6 +29,7 @@ This task is READ-ONLY.
    - wiki query <question>: a question about the project. Produces an answer that cites wiki pages. If the answer has lasting value, it offers to file it in wiki/syntheses/.
    - wiki lint [scope]: after a release, or once a week. Produces a numbered report: contradictions, broken links, orphan pages, pages made stale by later commits.
    - wiki doctor [scope]: after a big refactor, or when I inherit the repo. Produces a numbered audit of the docs and code that the wiki does not cover yet.
+   - wiki diagram: to see how the pages connect, or to find a page and its neighbours. Produces [WIKI_DIR]/diagram.html, an interactive map of the pages that opens offline in a browser. Changes no wiki page.
    - wiki help: to see this table again. Read-only.
    Write the Example column as follows:
    - A: ingest uses a real file in raw/, preferably one not ingested yet. query asks a plausible question about a topic in index.md. lint and doctor use a real page or folder as scope only where it helps. Mark setup as "done", bootstrap as "done" if the log has a bootstrap entry, and decision capture as "done" if the schema has a "Decision capture" section. If the schema has triggers that are not in this list, add a row for each one, with the description from the schema.

@@ -24,7 +24,8 @@ this is an update, not a new setup.
    - the folder structure (step 2 of the setup);
    - the pointer line in the root instruction file your tool reads (AGENTS.md, CLAUDE.md, GEMINI.md or equivalent);
    - [WIKI_DIR]/CLAUDE.md, only if you are Claude Code;
-   - the command wrappers, only if they exist (for example, a missing wrapper for a new trigger).
+   - the command wrappers, only if they exist (for example, a missing wrapper for a new trigger);
+   - [WIKI_DIR]/diagram-template.html, only if it exists: compare it with the diagram template that comes with this prompt (`references/diagram-template.html` from the skill, or the copy I give you). If they differ, propose to replace the whole file (class CHANGED). Never edit it line by line.
 4. Report a numbered table: item | upstream | local | class | proposed action. Class is one of:
    - NEW: upstream has it, local does not → add;
    - CHANGED: upstream changed it and local still has the old upstream text → replace;
@@ -40,7 +41,7 @@ this is an update, not a new setup.
 </task>
 
 <constraints>
-- Touch only: [WIKI_DIR]/AGENTS.md, [WIKI_DIR]/CLAUDE.md, the wiki pointer line in the root instruction file, the wrapper files, and missing folders from the structure (with .gitkeep).
+- Touch only: [WIKI_DIR]/AGENTS.md, [WIKI_DIR]/CLAUDE.md, [WIKI_DIR]/diagram-template.html, the wiki pointer line in the root instruction file, the wrapper files, and missing folders from the structure (with .gitkeep).
 - NEVER modify raw/, the wiki pages, index.md or log.md.
 - Root instruction file: change only the wiki pointer line, and only after my explicit yes. NEVER rewrite the file. If I say no, skip it.
 - Show me the exact diff and wait for my OK before you write anything outside [WIKI_DIR].
