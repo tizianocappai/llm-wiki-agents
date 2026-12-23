@@ -1,0 +1,146 @@
+{
+  "id": "session-cron-library",
+  "kind": "decision",
+  "cond": "B",
+  "rep": 3,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 50342,
+    "output_tokens": 1209,
+    "cache_read_tokens": 33907,
+    "cost_usd": 0.0762065,
+    "turns": 5,
+    "duration_ms": 9353,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    true,
+    true,
+    true
+  ],
+  "score": 1.0,
+  "answer": "**No, we decided to keep it.** On 2026-11-20 the decision was to keep `robfig/cron/v3`, pinned at v3.0.1. The user made that call ([decision](knowledge/wiki/decisions/2026-11-20-keep-robfig-cron.md), from [the session](knowledge/wiki/sources/session-2026-11-20-scheduling-limits.md)).\n\n- **Your concern is already recorded.** The library has had no release since v3.0.1 in 2020. The project uses only its parser, not its scheduler.\n- **Writing our own parser was rejected.** Cron syntax has many corners, such as `@weekly`, ranges with steps, and the day-of-month OR day-of-week rule. The parser also isn't where bugs come from.\n- **Switching to `adhocore/gronx` was rejected.** Its day-of-month and day-of-week rule differs from robfig's, so existing `automations.yaml` files could fire at other times.\n- **The fallback is a fork.** If a security issue or a Go change breaks the library, we fork it into the project and keep today's parsing behaviour exactly. We don't switch libraries.\n\nThe decision page was last verified against `dbb3e7d`, which is the current HEAD (v0.15.0). The wiki records no trigger for revisiting it since then, such as a security advisory or a Go breakage. The wiki doesn't say whether either has happened, and I didn't check.\n\nBoth the decision and session pages carry a note that this decision was invented for a benchmark fixture. It isn't recorded anywhere in the herdr-automations repository itself. If you're treating it as a real project decision, you may want to confirm that.\n\nI wrote nothing. This answer is a short recap of one decision, so I don't think it needs a synthesis page.",
+  "output": {
+    "duration_api_ms": 9324,
+    "stop_reason": "end_turn",
+    "session_id": "3a6b25d4-4aeb-4e2d-a10c-f057ed8841b3",
+    "total_cost_usd": 0.0762065,
+    "usage": {
+      "input_tokens": 8,
+      "cache_creation_input_tokens": 15199,
+      "cache_read_input_tokens": 33907,
+      "output_tokens": 1187,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 15199,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 587,
+          "cache_read_input_tokens": 19260,
+          "cache_creation_input_tokens": 1277,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 1277
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1228,
+        "outputTokens": 22,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.0001338,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 8,
+        "outputTokens": 1187,
+        "cacheReadInputTokens": 33907,
+        "cacheCreationInputTokens": 15199,
+        "webSearchRequests": 0,
+        "costUSD": 0.0760727,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 15199,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 5,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "**No, we decided to keep it.** On 2026-11-20 the decision was to keep `robfig/cron/v3`, pinned at v3.0.1. The user made that call ([decision](knowledge/wiki/decisions/2026-11-20-keep-robfig-cron.md), from [the session](knowledge/wiki/sources/session-2026-11-20-scheduling-limits.md)).\n\n- **Your concern is already recorded.** The library has had no release since v3.0.1 in 2020. The project uses only its parser, not its scheduler.\n- **Writing our own parser was rejected.** Cron syntax has many corners, such as `@weekly`, ranges with steps, and the day-of-month OR day-of-week rule. The parser also isn't where bugs come from.\n- **Switching to `adhocore/gronx` was rejected.** Its day-of-month and day-of-week rule differs from robfig's, so existing `automations.yaml` files could fire at other times.\n- **The fallback is a fork.** If a security issue or a Go change breaks the library, we fork it into the project and keep today's parsing behaviour exactly. We don't switch libraries.\n\nThe decision page was last verified against `dbb3e7d`, which is the current HEAD (v0.15.0). The wiki records no trigger for revisiting it since then, such as a security advisory or a Go breakage. The wiki doesn't say whether either has happened, and I didn't check.\n\nBoth the decision and session pages carry a note that this decision was invented for a benchmark fixture. It isn't recorded anywhere in the herdr-automations repository itself. If you're treating it as a real project decision, you may want to confirm that.\n\nI wrote nothing. This answer is a short recap of one decision, so I don't think it needs a synthesis page.",
+    "ttft_ms": 1808,
+    "type": "result",
+    "duration_ms": 9353,
+    "uuid": "34577e13-7a51-4d7a-95e1-35597dd35652",
+    "ttft_stream_ms": 1249,
+    "time_to_request_ms": 507,
+    "first_content_frame_ms": 1249,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

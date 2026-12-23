@@ -1,0 +1,146 @@
+{
+  "id": "session-cron-library",
+  "kind": "decision",
+  "cond": "B",
+  "rep": 1,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 51554,
+    "output_tokens": 1297,
+    "cache_read_tokens": 34512,
+    "cost_usd": 0.07957499999999999,
+    "turns": 5,
+    "duration_ms": 10574,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    true,
+    true,
+    true
+  ],
+  "score": 1.0,
+  "answer": "**No. The wiki records a decision to keep the dependency, not replace it.** That decision is [Keep robfig/cron/v3](knowledge/wiki/decisions/2026-11-20-keep-robfig-cron.md). It was made by the user on 2026-11-20 and is marked accepted. It came out of [Session 2026-11-20](knowledge/wiki/sources/session-2026-11-20-scheduling-limits.md).\n\n- **Your concern is already in the record.** `robfig/cron/v3` has had no release since v3.0.1 in 2020. The project uses only its parser, not its scheduler.\n- **Writing our own parser was rejected.** Cron syntax has many corners (`@weekly`, ranges with steps, day-of-month OR day-of-week). The parser isn't where bugs come from.\n- **Switching to `adhocore/gronx` was rejected.** Its day-of-month/day-of-week rule differs from robfig's, so existing `automations.yaml` files could fire at different times.\n- **What we decided:** keep it pinned at v3.0.1. If a security issue or a Go change breaks it, fork it into the project instead of switching library. A fork would keep today's parsing behaviour exactly.\n\nNothing in the wiki says the decision was revisited after 2026-11-20. The newer decision pages (v1.0 criteria, tick interval, single config file) don't mention it.\n\nBoth the decision page and the session source carry a note that the decision was invented for a benchmark fixture. It isn't a decision of the upstream herdr-automations project, and its repository records nothing about it. I've reported it as the wiki states it.\n\nI didn't check `go.mod` or the code. The wiki says the dependency is still `robfig/cron/v3` at dbb3e7d ([codebase source](knowledge/wiki/sources/codebase-dbb3e7d.md)).\n\nThis answer is short and wouldn't gain much from a synthesis page, so I haven't offered to file one. I wrote nothing.",
+  "output": {
+    "duration_api_ms": 10568,
+    "stop_reason": "end_turn",
+    "session_id": "c289ff67-885f-4e53-9cbb-a1132e8f5ae7",
+    "total_cost_usd": 0.07957499999999999,
+    "usage": {
+      "input_tokens": 8,
+      "cache_creation_input_tokens": 15806,
+      "cache_read_input_tokens": 34512,
+      "output_tokens": 1275,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 15806,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 663,
+          "cache_read_input_tokens": 19867,
+          "cache_creation_input_tokens": 1277,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 1277
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1228,
+        "outputTokens": 22,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.0001338,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 8,
+        "outputTokens": 1275,
+        "cacheReadInputTokens": 34512,
+        "cacheCreationInputTokens": 15806,
+        "webSearchRequests": 0,
+        "costUSD": 0.0794412,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 15806,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 5,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "**No. The wiki records a decision to keep the dependency, not replace it.** That decision is [Keep robfig/cron/v3](knowledge/wiki/decisions/2026-11-20-keep-robfig-cron.md). It was made by the user on 2026-11-20 and is marked accepted. It came out of [Session 2026-11-20](knowledge/wiki/sources/session-2026-11-20-scheduling-limits.md).\n\n- **Your concern is already in the record.** `robfig/cron/v3` has had no release since v3.0.1 in 2020. The project uses only its parser, not its scheduler.\n- **Writing our own parser was rejected.** Cron syntax has many corners (`@weekly`, ranges with steps, day-of-month OR day-of-week). The parser isn't where bugs come from.\n- **Switching to `adhocore/gronx` was rejected.** Its day-of-month/day-of-week rule differs from robfig's, so existing `automations.yaml` files could fire at different times.\n- **What we decided:** keep it pinned at v3.0.1. If a security issue or a Go change breaks it, fork it into the project instead of switching library. A fork would keep today's parsing behaviour exactly.\n\nNothing in the wiki says the decision was revisited after 2026-11-20. The newer decision pages (v1.0 criteria, tick interval, single config file) don't mention it.\n\nBoth the decision page and the session source carry a note that the decision was invented for a benchmark fixture. It isn't a decision of the upstream herdr-automations project, and its repository records nothing about it. I've reported it as the wiki states it.\n\nI didn't check `go.mod` or the code. The wiki says the dependency is still `robfig/cron/v3` at dbb3e7d ([codebase source](knowledge/wiki/sources/codebase-dbb3e7d.md)).\n\nThis answer is short and wouldn't gain much from a synthesis page, so I haven't offered to file one. I wrote nothing.",
+    "ttft_ms": 2058,
+    "type": "result",
+    "duration_ms": 10574,
+    "uuid": "eb78a547-c2eb-462c-adab-5f531419b6b6",
+    "ttft_stream_ms": 1288,
+    "time_to_request_ms": 394,
+    "first_content_frame_ms": 1289,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

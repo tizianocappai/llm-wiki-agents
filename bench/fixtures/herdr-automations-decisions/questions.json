@@ -1,0 +1,83 @@
+{
+  "_note": "Each fact is a case-insensitive regular expression. A run scores the share of facts its answer contains. Every answer exists only in wiki-overlay/ (decision pages captured from invented agent sessions); the repository at the commit in fixture.json has none of these facts. At most one fact per question (an anchor such as tickInterval or robfig/cron) can also be found in the code.",
+  "questions": [
+    {
+      "id": "session-history-rotation",
+      "kind": "decision",
+      "question": "history.jsonl grows without bound. What did we decide to do about it, and which alternatives did we reject?",
+      "facts": [
+        "10 ?MB",
+        "three (rotated )?files|3 (rotated )?files|history\\.jsonl\\.3",
+        "SQLite",
+        "90 days",
+        "v0\\.17"
+      ]
+    },
+    {
+      "id": "session-no-telemetry",
+      "kind": "decision",
+      "question": "Did we ever consider adding usage telemetry? What was decided and why?",
+      "facts": [
+        "PostHog",
+        "anonymous counters?",
+        "private repo",
+        "into an issue|in an issue|paste"
+      ]
+    },
+    {
+      "id": "session-no-global-cap",
+      "kind": "decision",
+      "question": "Why is there no setting that caps how many automations run at the same time?",
+      "facts": [
+        "max_parallel",
+        "\\b14\\b",
+        "more than 20|20 automations",
+        "order of the file|file order|order in the file"
+      ]
+    },
+    {
+      "id": "session-cron-library",
+      "kind": "decision",
+      "question": "The cron parser dependency looks unmaintained. Did we decide to replace it?",
+      "facts": [
+        "robfig/cron",
+        "gronx",
+        "own parser|write (our|its) own",
+        "fork"
+      ]
+    },
+    {
+      "id": "session-v1-criteria",
+      "kind": "decision",
+      "question": "What has to be true before we release v1.0?",
+      "facts": [
+        "frozen|freeze",
+        "30 consecutive days|30 days",
+        "\\bP1\\b",
+        "Linux CI|hc backend"
+      ]
+    },
+    {
+      "id": "session-tick-battery",
+      "kind": "decision",
+      "question": "Why does the daemon tick every 30 seconds and not every 10 seconds?",
+      "facts": [
+        "battery",
+        "0\\.4 ?%",
+        "second-level|seconds field|seconds-level",
+        "tickInterval"
+      ]
+    },
+    {
+      "id": "session-config-split",
+      "kind": "decision",
+      "question": "Can I split automations.yaml into one file per repo? If not, why not?",
+      "facts": [
+        "include:|include key|`include`",
+        "conf\\.d",
+        "Save",
+        "five users|more than 5|after v1\\.0"
+      ]
+    }
+  ]
+}

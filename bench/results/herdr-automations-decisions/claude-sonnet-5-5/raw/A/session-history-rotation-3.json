@@ -1,0 +1,147 @@
+{
+  "id": "session-history-rotation",
+  "kind": "decision",
+  "cond": "A",
+  "rep": 3,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 43785,
+    "output_tokens": 1149,
+    "cache_read_tokens": 35782,
+    "cost_usd": 0.04204480000000001,
+    "turns": 6,
+    "duration_ms": 21591,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    false,
+    false,
+    false,
+    false,
+    false
+  ],
+  "score": 0.0,
+  "answer": "I couldn't find a decision about `history.jsonl` growth, so I can't tell you what was decided or which alternatives were rejected.\n\n- **ADRs:** none of the 15 files in `docs/adr/` covers it. I searched them for rotation, retention, pruning, compaction and truncation. The only hits were unrelated: `notify` truncating notification bodies, and `lock.go` truncating the lock file.\n- **Code:** `internal/history/history.go` documents the file as \"Append-only: readers reconstruct the latest state per run ID.\" It has no rotation or size limit.\n- **Git history and memory:** the repo has one commit (`release: v0.15.0`) and I have no saved memory for this project, so neither records a discussion.\n\nThe one related decision is ADR 0001, which says cleanup is never scheduled. It covers worktrees, not the log. If the same reasoning applies, nothing should prune `history.jsonl` automatically. That is my inference from the ADR, not something the project decided.\n\nIf you made the decision in another session or an issue, paste it in and I'll write it up. Or I can draft an ADR 0016 with a recommendation on rotation. For that I'd need to check how readers use the file, since \"latest state per run ID\" means a naive truncation could drop the first record of a run that is still in progress.",
+  "output": {
+    "duration_api_ms": 10097,
+    "stop_reason": "end_turn",
+    "session_id": "46f62833-0a7b-4d4e-b4f4-17785f0a282b",
+    "total_cost_usd": 0.04204480000000001,
+    "usage": {
+      "input_tokens": 8,
+      "cache_creation_input_tokens": 6764,
+      "cache_read_input_tokens": 35782,
+      "output_tokens": 1126,
+      "output_tokens_details": {
+        "thinking_tokens": 32
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 6764,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 427,
+          "cache_read_input_tokens": 11575,
+          "cache_creation_input_tokens": 527,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 527
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1231,
+        "outputTokens": 23,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.00013460000000000002,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 8,
+        "outputTokens": 1126,
+        "cacheReadInputTokens": 35782,
+        "cacheCreationInputTokens": 6764,
+        "webSearchRequests": 0,
+        "costUSD": 0.04191020000000001,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 32,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 6764,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 6,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "I couldn't find a decision about `history.jsonl` growth, so I can't tell you what was decided or which alternatives were rejected.\n\n- **ADRs:** none of the 15 files in `docs/adr/` covers it. I searched them for rotation, retention, pruning, compaction and truncation. The only hits were unrelated: `notify` truncating notification bodies, and `lock.go` truncating the lock file.\n- **Code:** `internal/history/history.go` documents the file as \"Append-only: readers reconstruct the latest state per run ID.\" It has no rotation or size limit.\n- **Git history and memory:** the repo has one commit (`release: v0.15.0`) and I have no saved memory for this project, so neither records a discussion.\n\nThe one related decision is ADR 0001, which says cleanup is never scheduled. It covers worktrees, not the log. If the same reasoning applies, nothing should prune `history.jsonl` automatically. That is my inference from the ADR, not something the project decided.\n\nIf you made the decision in another session or an issue, paste it in and I'll write it up. Or I can draft an ADR 0016 with a recommendation on rotation. For that I'd need to check how readers use the file, since \"latest state per run ID\" means a naive truncation could drop the first record of a run that is still in progress.",
+    "ttft_ms": 1645,
+    "type": "result",
+    "duration_ms": 21591,
+    "uuid": "9a400d77-89a3-4531-92cf-f747616bae98",
+    "ttft_stream_ms": 1410,
+    "time_to_request_ms": 491,
+    "first_content_frame_ms": 1410,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

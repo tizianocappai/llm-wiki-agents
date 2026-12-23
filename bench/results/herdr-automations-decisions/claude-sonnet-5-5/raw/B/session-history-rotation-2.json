@@ -1,0 +1,147 @@
+{
+  "id": "session-history-rotation",
+  "kind": "decision",
+  "cond": "B",
+  "rep": 2,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 47013,
+    "output_tokens": 1274,
+    "cache_read_tokens": 32220,
+    "cost_usd": 0.0700925,
+    "turns": 5,
+    "duration_ms": 10236,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "score": 1.0,
+  "answer": "**Decision:** rotate `history.jsonl` by size. The user accepted this on 2026-11-12 ([decision page](../knowledge/wiki/decisions/2026-11-12-history-rotation.md)).\n\n- **Trigger:** rotate when the file passes 10 MB.\n- **Retention:** keep three rotated files, `history.jsonl.1` to `history.jsonl.3`. That caps history at about 40 MB on disk.\n- **Reading:** readers that need an automation's last run fall back to the rotated files.\n- **Side effect:** `MarkSeen` has to work on a record that has moved to `history.jsonl.1`.\n- **Status:** planned for v0.17. It is **not implemented** at `dbb3e7d` (v0.15.0).\n\n**Why it came up:** the file is append-only and never trimmed. A dozen automations running every 15 minutes write about 1 MB a month, and the board and panel read the whole file at start.\n\n**Rejected alternatives**\n1. **SQLite.** It needs cgo or a pure-Go driver, which adds several MB to the binary. That's too much for a log that is only appended and scanned.\n2. **Time-based retention** (drop records older than 90 days). The panel shows the last run of every automation, so a monthly automation would lose its last run.\n\n**Fixture note:** the wiki page says this decision was invented for the benchmark fixture `bench/fixtures/herdr-automations-decisions`. It is not a decision of the herdr-automations project, and nothing in that project's repository records it.\n\nEverything above is in the wiki, so I didn't need to check the code. I didn't check whether rotation exists in the code beyond the wiki's note that it's not implemented at `dbb3e7d`.\n\nThis answer is a plain lookup of an existing decision page, so I don't think it needs a synthesis. I can still file one in `wiki/syntheses/` if you want.",
+  "output": {
+    "duration_api_ms": 10157,
+    "stop_reason": "end_turn",
+    "session_id": "f074bcf4-02ec-4621-8fca-c68355fa0038",
+    "total_cost_usd": 0.0700925,
+    "usage": {
+      "input_tokens": 8,
+      "cache_creation_input_tokens": 13550,
+      "cache_read_input_tokens": 32220,
+      "output_tokens": 1252,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 13550,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 630,
+          "cache_read_input_tokens": 17567,
+          "cache_creation_input_tokens": 1321,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 1321
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1235,
+        "outputTokens": 22,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.0001345,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 8,
+        "outputTokens": 1252,
+        "cacheReadInputTokens": 32220,
+        "cacheCreationInputTokens": 13550,
+        "webSearchRequests": 0,
+        "costUSD": 0.06995799999999999,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 13550,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 5,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "**Decision:** rotate `history.jsonl` by size. The user accepted this on 2026-11-12 ([decision page](../knowledge/wiki/decisions/2026-11-12-history-rotation.md)).\n\n- **Trigger:** rotate when the file passes 10 MB.\n- **Retention:** keep three rotated files, `history.jsonl.1` to `history.jsonl.3`. That caps history at about 40 MB on disk.\n- **Reading:** readers that need an automation's last run fall back to the rotated files.\n- **Side effect:** `MarkSeen` has to work on a record that has moved to `history.jsonl.1`.\n- **Status:** planned for v0.17. It is **not implemented** at `dbb3e7d` (v0.15.0).\n\n**Why it came up:** the file is append-only and never trimmed. A dozen automations running every 15 minutes write about 1 MB a month, and the board and panel read the whole file at start.\n\n**Rejected alternatives**\n1. **SQLite.** It needs cgo or a pure-Go driver, which adds several MB to the binary. That's too much for a log that is only appended and scanned.\n2. **Time-based retention** (drop records older than 90 days). The panel shows the last run of every automation, so a monthly automation would lose its last run.\n\n**Fixture note:** the wiki page says this decision was invented for the benchmark fixture `bench/fixtures/herdr-automations-decisions`. It is not a decision of the herdr-automations project, and nothing in that project's repository records it.\n\nEverything above is in the wiki, so I didn't need to check the code. I didn't check whether rotation exists in the code beyond the wiki's note that it's not implemented at `dbb3e7d`.\n\nThis answer is a plain lookup of an existing decision page, so I don't think it needs a synthesis. I can still file one in `wiki/syntheses/` if you want.",
+    "ttft_ms": 2269,
+    "type": "result",
+    "duration_ms": 10236,
+    "uuid": "7e292c5e-3205-4b8f-87d8-6269a55a4349",
+    "ttft_stream_ms": 1634,
+    "time_to_request_ms": 583,
+    "first_content_frame_ms": 1635,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

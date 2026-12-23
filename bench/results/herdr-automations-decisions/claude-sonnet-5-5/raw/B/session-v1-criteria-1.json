@@ -1,0 +1,146 @@
+{
+  "id": "session-v1-criteria",
+  "kind": "decision",
+  "cond": "B",
+  "rep": 1,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 66368,
+    "output_tokens": 1442,
+    "cache_read_tokens": 51421,
+    "cost_usd": 0.0744016,
+    "turns": 5,
+    "duration_ms": 12705,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    true,
+    true,
+    true
+  ],
+  "score": 1.0,
+  "answer": "Three things have to be true before v1.0. The wiki records this as an accepted decision made by the user on 2026-12-02 ([v1.0 criteria](knowledge/wiki/decisions/2026-12-02-v1-criteria.md), from [session 2026-12-02](knowledge/wiki/sources/session-2026-12-02-release-and-tick.md)):\n\n1. **The `automations.yaml` schema is frozen.** No key is renamed or removed. Only new optional keys may be added.\n2. **The hc backend passes the Linux CI job on 30 consecutive days.**\n3. **There is no open P1 bug.**\n\n- **Key renames:** any rename has to happen before v1.0.\n- **Rejected options:** releasing on a fixed date, because a date says nothing about stability. Releasing when the feature list is complete, because there is no fixed feature list.\n- **Current state:** the project is at v0.15.0, the commit the wiki is verified against.\n\n**[not in wiki]:**\n- **What counts as P1:** the wiki doesn't define it. I searched the repo outside `knowledge/` for \"P1\" and \"priority\" and found nothing, so no priority scheme is documented.\n- **How \"30 consecutive days\" is measured:** it isn't specified, for example whether one failed run resets the count.\n\nThe decision page ends with a note saying it is a benchmark fixture. It was invented for `bench/fixtures/herdr-automations-decisions`, and the herdr-automations repository doesn't record it. Treat these criteria as fixture data, not as the real project's release policy.\n\nFor related background, see [Config](knowledge/wiki/entities/config.md) and [Backends: herdr vs hc](knowledge/wiki/concepts/backends-herdr-and-hc.md).\n\nI wrote nothing to the wiki. Do you want me to file this as a synthesis in `wiki/syntheses/`?",
+  "output": {
+    "duration_api_ms": 12201,
+    "stop_reason": "end_turn",
+    "session_id": "d705c4a3-7352-41fd-b234-9677b355c1e8",
+    "total_cost_usd": 0.0744016,
+    "usage": {
+      "input_tokens": 10,
+      "cache_creation_input_tokens": 13722,
+      "cache_read_input_tokens": 51421,
+      "output_tokens": 1422,
+      "output_tokens_details": {
+        "thinking_tokens": 116
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 13722,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 627,
+          "cache_read_input_tokens": 18733,
+          "cache_creation_input_tokens": 327,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 327
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1215,
+        "outputTokens": 20,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.0001315,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 10,
+        "outputTokens": 1422,
+        "cacheReadInputTokens": 51421,
+        "cacheCreationInputTokens": 13722,
+        "webSearchRequests": 0,
+        "costUSD": 0.0742701,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 116,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 13722,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 5,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "Three things have to be true before v1.0. The wiki records this as an accepted decision made by the user on 2026-12-02 ([v1.0 criteria](knowledge/wiki/decisions/2026-12-02-v1-criteria.md), from [session 2026-12-02](knowledge/wiki/sources/session-2026-12-02-release-and-tick.md)):\n\n1. **The `automations.yaml` schema is frozen.** No key is renamed or removed. Only new optional keys may be added.\n2. **The hc backend passes the Linux CI job on 30 consecutive days.**\n3. **There is no open P1 bug.**\n\n- **Key renames:** any rename has to happen before v1.0.\n- **Rejected options:** releasing on a fixed date, because a date says nothing about stability. Releasing when the feature list is complete, because there is no fixed feature list.\n- **Current state:** the project is at v0.15.0, the commit the wiki is verified against.\n\n**[not in wiki]:**\n- **What counts as P1:** the wiki doesn't define it. I searched the repo outside `knowledge/` for \"P1\" and \"priority\" and found nothing, so no priority scheme is documented.\n- **How \"30 consecutive days\" is measured:** it isn't specified, for example whether one failed run resets the count.\n\nThe decision page ends with a note saying it is a benchmark fixture. It was invented for `bench/fixtures/herdr-automations-decisions`, and the herdr-automations repository doesn't record it. Treat these criteria as fixture data, not as the real project's release policy.\n\nFor related background, see [Config](knowledge/wiki/entities/config.md) and [Backends: herdr vs hc](knowledge/wiki/concepts/backends-herdr-and-hc.md).\n\nI wrote nothing to the wiki. Do you want me to file this as a synthesis in `wiki/syntheses/`?",
+    "ttft_ms": 2280,
+    "type": "result",
+    "duration_ms": 12705,
+    "uuid": "37532724-4e3e-4850-89fa-054329524b2f",
+    "ttft_stream_ms": 1713,
+    "time_to_request_ms": 854,
+    "first_content_frame_ms": 1714,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

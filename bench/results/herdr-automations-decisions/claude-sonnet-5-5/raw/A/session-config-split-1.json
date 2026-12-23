@@ -1,0 +1,146 @@
+{
+  "id": "session-config-split",
+  "kind": "decision",
+  "cond": "A",
+  "rep": 1,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 49304,
+    "output_tokens": 1589,
+    "cache_read_tokens": 38569,
+    "cost_usd": 0.057671499999999994,
+    "turns": 6,
+    "duration_ms": 13721,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    false,
+    false,
+    true,
+    false
+  ],
+  "score": 0.25,
+  "answer": "**Not as it stands.** The plugin has no support for multiple config files, so you can't split it today. It would be a feature to build, not a setting to change.\n\n**Why it doesn't work now**\n- `Path()` is hard-coded to `<config-dir>/automations.yaml` (`internal/config/config.go:328`). `Load()` reads only that file (`config.go:335`).\n- Every writer assumes one file. Those are `Put`, `Remove` and `SetPaused` in `internal/config/edit.go`, plus `Save` in `config.go:454`. They parse that file as one YAML document, edit the node tree so comments survive, and write it back with a temp-file rename to `automations.yaml` (`edit.go:252-268`).\n- The package doc calls the file \"the single source of truth\". The wizard, the board pane, the daemon and the CLI all go through that one path.\n- A `repo:` key already exists on each automation, so the data is there. Nothing groups by it or reads more than one file.\n\n**What a split would involve**\n- **Loading:** read a glob such as `automations.d/*.yaml` and merge the results. Two files could define the same automation name, so you'd need a rule for that. You'd also have to decide how `backend:` is handled, since it's a top-level key today.\n- **Diagnostics:** they report `automations.yaml:3`. They'd need to carry the file name as well.\n- **Edits:** `Put`, `Remove` and `SetPaused` would need to know which file owns an automation. `Put` would also need to choose a file for a new one, for example by `repo`.\n- **Board `e` key:** it opens `$EDITOR` at the automation's line, so it would have to open the right file.\n- **Daemon:** it re-reads the config every tick, so it would have to cope with files appearing and disappearing.\n- **Docs and tests:** several tests, the README, `CONTEXT.md` and the skill doc all assume the one file.\n\n**Workaround today:** keep the one file and put each repo's entries together with YAML comments as section headers. The edit code preserves comments, so the grouping survives `add`, `pause` and similar commands.\n\nI can sketch the multi-file loader, or draft an ADR for it, if you want to go further. A merge-on-load design with an `automations.d/` directory looks like the smallest change.",
+  "output": {
+    "duration_api_ms": 13458,
+    "stop_reason": "end_turn",
+    "session_id": "29994d6a-81e4-40af-9c30-895101b6bf52",
+    "total_cost_usd": 0.057671499999999994,
+    "usage": {
+      "input_tokens": 8,
+      "cache_creation_input_tokens": 9506,
+      "cache_read_input_tokens": 38569,
+      "output_tokens": 1564,
+      "output_tokens_details": {
+        "thinking_tokens": 23
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 9506,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 757,
+          "cache_read_input_tokens": 12983,
+          "cache_creation_input_tokens": 1861,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 1861
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1221,
+        "outputTokens": 25,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.00013460000000000002,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 8,
+        "outputTokens": 1564,
+        "cacheReadInputTokens": 38569,
+        "cacheCreationInputTokens": 9506,
+        "webSearchRequests": 0,
+        "costUSD": 0.057536899999999995,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 23,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 9506,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 6,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "**Not as it stands.** The plugin has no support for multiple config files, so you can't split it today. It would be a feature to build, not a setting to change.\n\n**Why it doesn't work now**\n- `Path()` is hard-coded to `<config-dir>/automations.yaml` (`internal/config/config.go:328`). `Load()` reads only that file (`config.go:335`).\n- Every writer assumes one file. Those are `Put`, `Remove` and `SetPaused` in `internal/config/edit.go`, plus `Save` in `config.go:454`. They parse that file as one YAML document, edit the node tree so comments survive, and write it back with a temp-file rename to `automations.yaml` (`edit.go:252-268`).\n- The package doc calls the file \"the single source of truth\". The wizard, the board pane, the daemon and the CLI all go through that one path.\n- A `repo:` key already exists on each automation, so the data is there. Nothing groups by it or reads more than one file.\n\n**What a split would involve**\n- **Loading:** read a glob such as `automations.d/*.yaml` and merge the results. Two files could define the same automation name, so you'd need a rule for that. You'd also have to decide how `backend:` is handled, since it's a top-level key today.\n- **Diagnostics:** they report `automations.yaml:3`. They'd need to carry the file name as well.\n- **Edits:** `Put`, `Remove` and `SetPaused` would need to know which file owns an automation. `Put` would also need to choose a file for a new one, for example by `repo`.\n- **Board `e` key:** it opens `$EDITOR` at the automation's line, so it would have to open the right file.\n- **Daemon:** it re-reads the config every tick, so it would have to cope with files appearing and disappearing.\n- **Docs and tests:** several tests, the README, `CONTEXT.md` and the skill doc all assume the one file.\n\n**Workaround today:** keep the one file and put each repo's entries together with YAML comments as section headers. The edit code preserves comments, so the grouping survives `add`, `pause` and similar commands.\n\nI can sketch the multi-file loader, or draft an ADR for it, if you want to go further. A merge-on-load design with an `automations.d/` directory looks like the smallest change.",
+    "ttft_ms": 1758,
+    "type": "result",
+    "duration_ms": 13721,
+    "uuid": "23cab675-f70b-446c-b0be-db90d06395a2",
+    "ttft_stream_ms": 1507,
+    "time_to_request_ms": 872,
+    "first_content_frame_ms": 1507,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

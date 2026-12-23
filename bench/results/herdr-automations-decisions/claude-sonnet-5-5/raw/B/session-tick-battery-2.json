@@ -1,0 +1,146 @@
+{
+  "id": "session-tick-battery",
+  "kind": "decision",
+  "cond": "B",
+  "rep": 2,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 50665,
+    "output_tokens": 1326,
+    "cache_read_tokens": 34079,
+    "cost_usd": 0.0779787,
+    "turns": 5,
+    "duration_ms": 10884,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    true,
+    true,
+    true
+  ],
+  "score": 1.0,
+  "answer": "The daemon ticks every 30 s because the team looked at a 10 s tick and rejected it as too costly in battery for what it gained.\n\n**Why not 10 s** ([decision](knowledge/wiki/decisions/2026-12-02-tick-stays-30s.md), from [session 2026-12-02](knowledge/wiki/sources/session-2026-12-02-release-and-tick.md)):\n- On a local build, a 10 s tick used about 0.4% more battery over a night on a laptop running on battery.\n- The gain was small. Runs would start at most 20 s earlier. With a 30 s tick, a run can start up to 30 s after its minute.\n- The user made the decision. `tickInterval` stays at 30 s.\n\n**Related points:**\n- Arming a timer for the next occurrence was also rejected, under [ADR 0002](knowledge/wiki/sources/adr-0002-wall-clock-not-timers.md). The daemon calls `schedule.Plan` on `time.Now()` each tick instead. A run therefore resumes within one tick of the machine waking.\n- The same 30 s sets how fast other things take effect. The daemon re-reads `automations.yaml` each tick, so config edits are picked up within about 30 s. The login-service daemon also notices a plugin update within 30 s ([daemon](knowledge/wiki/entities/daemon.md)).\n- The decision should be revisited only if a seconds field (second-level cron) is added. Nobody has asked for one.\n- The docs say runs start \"within the minute\", but a run can start up to 30 s after it.\n\n**Caveat:** the decision page says it is a benchmark fixture. It was invented for `bench/fixtures/herdr-automations-decisions`. It isn't a decision of the herdr-automations project, and the project's repository doesn't record it. The 30 s value is in the code. The battery reasoning comes only from this wiki page.\n\nI wrote nothing. This answer is short and mostly restates one decision page. If you want it kept anyway, I can file it in `wiki/syntheses/`.",
+  "output": {
+    "duration_api_ms": 10768,
+    "stop_reason": "end_turn",
+    "session_id": "f912258a-cc41-4160-a37d-16b5926c9e5c",
+    "total_cost_usd": 0.0779787,
+    "usage": {
+      "input_tokens": 8,
+      "cache_creation_input_tokens": 15350,
+      "cache_read_input_tokens": 34079,
+      "output_tokens": 1302,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 15350,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 682,
+          "cache_read_input_tokens": 19433,
+          "cache_creation_input_tokens": 1255,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 1255
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1228,
+        "outputTokens": 24,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.0001348,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 8,
+        "outputTokens": 1302,
+        "cacheReadInputTokens": 34079,
+        "cacheCreationInputTokens": 15350,
+        "webSearchRequests": 0,
+        "costUSD": 0.0778439,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 15350,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 5,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "The daemon ticks every 30 s because the team looked at a 10 s tick and rejected it as too costly in battery for what it gained.\n\n**Why not 10 s** ([decision](knowledge/wiki/decisions/2026-12-02-tick-stays-30s.md), from [session 2026-12-02](knowledge/wiki/sources/session-2026-12-02-release-and-tick.md)):\n- On a local build, a 10 s tick used about 0.4% more battery over a night on a laptop running on battery.\n- The gain was small. Runs would start at most 20 s earlier. With a 30 s tick, a run can start up to 30 s after its minute.\n- The user made the decision. `tickInterval` stays at 30 s.\n\n**Related points:**\n- Arming a timer for the next occurrence was also rejected, under [ADR 0002](knowledge/wiki/sources/adr-0002-wall-clock-not-timers.md). The daemon calls `schedule.Plan` on `time.Now()` each tick instead. A run therefore resumes within one tick of the machine waking.\n- The same 30 s sets how fast other things take effect. The daemon re-reads `automations.yaml` each tick, so config edits are picked up within about 30 s. The login-service daemon also notices a plugin update within 30 s ([daemon](knowledge/wiki/entities/daemon.md)).\n- The decision should be revisited only if a seconds field (second-level cron) is added. Nobody has asked for one.\n- The docs say runs start \"within the minute\", but a run can start up to 30 s after it.\n\n**Caveat:** the decision page says it is a benchmark fixture. It was invented for `bench/fixtures/herdr-automations-decisions`. It isn't a decision of the herdr-automations project, and the project's repository doesn't record it. The 30 s value is in the code. The battery reasoning comes only from this wiki page.\n\nI wrote nothing. This answer is short and mostly restates one decision page. If you want it kept anyway, I can file it in `wiki/syntheses/`.",
+    "ttft_ms": 2170,
+    "type": "result",
+    "duration_ms": 10884,
+    "uuid": "3e609db0-8b66-449f-920c-7fc4098daa24",
+    "ttft_stream_ms": 1591,
+    "time_to_request_ms": 548,
+    "first_content_frame_ms": 1591,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

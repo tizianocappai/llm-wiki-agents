@@ -1,0 +1,146 @@
+{
+  "id": "session-cron-library",
+  "kind": "decision",
+  "cond": "A",
+  "rep": 2,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 42801,
+    "output_tokens": 1092,
+    "cache_read_tokens": 35623,
+    "cost_usd": 0.0382147,
+    "turns": 5,
+    "duration_ms": 25002,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    true,
+    false,
+    false
+  ],
+  "score": 0.5,
+  "answer": "No. I found no record that we decided to replace it.\n\n- **Dependency:** `go.mod` pins `github.com/robfig/cron/v3 v3.0.1`. The code uses it in `internal/schedule/schedule.go` and `config.CronParser`.\n- **Decision records:** none of the 15 ADRs in `docs/adr/` covers the cron library. The closest are 0002 (wall-clock, not timers) and 0006 (occurrences are dropped, not queued), and both are about scheduling behaviour.\n- **Other docs:** `CHANGELOG.md`, `CONTEXT.md` and `CONTRIBUTING.md` don't mention robfig, a replacement or maintenance concerns.\n- **Memory:** I have no saved notes for this project.\n\nThe decision may have been made somewhere I can't see, such as an issue, a PR or a chat. I only checked the repo's files, and I didn't look at git history beyond the latest commit.\n\nOn the dependency itself, v3.0.1 is the last robfig/cron release, and I haven't checked upstream activity. Replacing it would be fairly contained, because parsing and schedule walking sit behind `internal/schedule` and `config.CronParser`.\n\nIf you want to replace it, I can compare alternatives (for example `gronx` or `adhocore/gronx`) and draft an ADR.",
+  "output": {
+    "duration_api_ms": 10684,
+    "stop_reason": "end_turn",
+    "session_id": "4d7e1787-b3da-4c48-9a47-a3c4e32486f5",
+    "total_cost_usd": 0.0382147,
+    "usage": {
+      "input_tokens": 8,
+      "cache_creation_input_tokens": 5946,
+      "cache_read_input_tokens": 35623,
+      "output_tokens": 1072,
+      "output_tokens_details": {
+        "thinking_tokens": 31
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 5946,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 447,
+          "cache_read_input_tokens": 11126,
+          "cache_creation_input_tokens": 158,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 158
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1224,
+        "outputTokens": 20,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.00013240000000000002,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 8,
+        "outputTokens": 1072,
+        "cacheReadInputTokens": 35623,
+        "cacheCreationInputTokens": 5946,
+        "webSearchRequests": 0,
+        "costUSD": 0.0380823,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 31,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 5946,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 5,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "No. I found no record that we decided to replace it.\n\n- **Dependency:** `go.mod` pins `github.com/robfig/cron/v3 v3.0.1`. The code uses it in `internal/schedule/schedule.go` and `config.CronParser`.\n- **Decision records:** none of the 15 ADRs in `docs/adr/` covers the cron library. The closest are 0002 (wall-clock, not timers) and 0006 (occurrences are dropped, not queued), and both are about scheduling behaviour.\n- **Other docs:** `CHANGELOG.md`, `CONTEXT.md` and `CONTRIBUTING.md` don't mention robfig, a replacement or maintenance concerns.\n- **Memory:** I have no saved notes for this project.\n\nThe decision may have been made somewhere I can't see, such as an issue, a PR or a chat. I only checked the repo's files, and I didn't look at git history beyond the latest commit.\n\nOn the dependency itself, v3.0.1 is the last robfig/cron release, and I haven't checked upstream activity. Replacing it would be fairly contained, because parsing and schedule walking sit behind `internal/schedule` and `config.CronParser`.\n\nIf you want to replace it, I can compare alternatives (for example `gronx` or `adhocore/gronx`) and draft an ADR.",
+    "ttft_ms": 1739,
+    "type": "result",
+    "duration_ms": 25002,
+    "uuid": "de326a96-724c-42b0-95fb-3d024aa8f448",
+    "ttft_stream_ms": 1468,
+    "time_to_request_ms": 793,
+    "first_content_frame_ms": 1468,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

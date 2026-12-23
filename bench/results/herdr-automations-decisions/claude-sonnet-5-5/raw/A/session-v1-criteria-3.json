@@ -1,0 +1,146 @@
+{
+  "id": "session-v1-criteria",
+  "kind": "decision",
+  "cond": "A",
+  "rep": 3,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 49579,
+    "output_tokens": 1827,
+    "cache_read_tokens": 38595,
+    "cost_usd": 0.061117599999999994,
+    "turns": 5,
+    "duration_ms": 23790,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    false,
+    false,
+    false
+  ],
+  "score": 0.25,
+  "answer": "The repo doesn't define v1.0 criteria. There's no roadmap, milestone, or 1.0 checklist, and the changelog goes from v0.15.0 straight to \"next\". What follows is my reading of what v1.0 should mean here, based on the README's **Known gaps** section and the ADRs. The bar itself is your call.\n\n## 1. Known gaps closed or consciously accepted\nThese are the README's own admissions of untested or incomplete behavior:\n- **Overlap guard is per process.** `\u25b6` in the panel starts a separate process, so a manual run can overlap a scheduled run of the same automation. This is a correctness bug, not just a documentation gap.\n- **Pausing and resuming one automation** may record skipped occurrences as `missed`, while the global pause doesn't. The two should behave the same way.\n- **`close_workspace`** has only been tested against fakes. It needs one real end-to-end scheduled run. It also can't be set from the panel, although the v0.14.0 changelog says the panel now has a switch for it. Check whether that README line is stale.\n- **`env:`** hasn't been run against a real nvm install on macOS.\n- **Space adoption while the app is closed** is untested.\n- **`codex` under hc** is allowed but untested, and OpenCode doesn't report its state.\n\n## 2. Stability promises you'd be making\n1.0 usually means \"we won't break you\", so you need to decide and document what is frozen:\n- the `automations.yaml` schema (keys, defaults, the `backend`, `gate`, `env` and `close_workspace` semantics)\n- the CLI surface, including `list --json` and `put --entry`, which the panel depends on\n- the exit-code contract (for example, `gate` exits 75 to skip)\n- the `history` and run-state format on disk, with a migration story if it changes\n\nCONTRIBUTING.md and the README don't mention a compatibility policy. Write one before tagging.\n\n## 3. Platform support stated plainly\n- Windows is community-supported and was only checked by hand on Windows 10 by a contributor (ADR 0013). Decide whether 1.0 covers Windows or is \"macOS and Linux, Windows best effort\".\n- On Windows, a crashed scheduler isn't relaunched until the next login. Decide whether that's acceptable for 1.0.\n\n## 4. Install story\n- Installing the panel means cloning `main` and `tabs`, which the README says is temporary until Herdr makes panel buttons data-driven. That is an upstream dependency, so decide whether 1.0 waits on it.\n- The panel only finds the CLI on `PATH` or in `~/.local/bin`.\n\n## 5. Mechanical release checks\n- CI is green on macOS, Linux and Windows.\n- Checksum-verified release artifacts build for every listed platform, and the installers work against the tagged release.\n- The CHANGELOG has a v1.0.0 entry, and the README version pins are updated.\n\n## My suggestion\nTreat items 1 (overlap guard and pause/resume) and 2 (a written compatibility policy) as the real blockers. The rest can ship as documented known gaps.\n\nIf you want, I can turn this into a `docs/` checklist or a GitHub milestone, or check whether the `close_workspace` README line is stale.",
+  "output": {
+    "duration_api_ms": 16078,
+    "stop_reason": "end_turn",
+    "session_id": "ed3122bd-f4f5-46d1-9eac-369f50c52a4c",
+    "total_cost_usd": 0.061117599999999994,
+    "usage": {
+      "input_tokens": 8,
+      "cache_creation_input_tokens": 9765,
+      "cache_read_input_tokens": 38595,
+      "output_tokens": 1805,
+      "output_tokens_details": {
+        "thinking_tokens": 49
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 9765,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 1083,
+          "cache_read_input_tokens": 13961,
+          "cache_creation_input_tokens": 1142,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 1142
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1211,
+        "outputTokens": 22,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.0001321,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 8,
+        "outputTokens": 1805,
+        "cacheReadInputTokens": 38595,
+        "cacheCreationInputTokens": 9765,
+        "webSearchRequests": 0,
+        "costUSD": 0.0609855,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 49,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 9765,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 5,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "The repo doesn't define v1.0 criteria. There's no roadmap, milestone, or 1.0 checklist, and the changelog goes from v0.15.0 straight to \"next\". What follows is my reading of what v1.0 should mean here, based on the README's **Known gaps** section and the ADRs. The bar itself is your call.\n\n## 1. Known gaps closed or consciously accepted\nThese are the README's own admissions of untested or incomplete behavior:\n- **Overlap guard is per process.** `\u25b6` in the panel starts a separate process, so a manual run can overlap a scheduled run of the same automation. This is a correctness bug, not just a documentation gap.\n- **Pausing and resuming one automation** may record skipped occurrences as `missed`, while the global pause doesn't. The two should behave the same way.\n- **`close_workspace`** has only been tested against fakes. It needs one real end-to-end scheduled run. It also can't be set from the panel, although the v0.14.0 changelog says the panel now has a switch for it. Check whether that README line is stale.\n- **`env:`** hasn't been run against a real nvm install on macOS.\n- **Space adoption while the app is closed** is untested.\n- **`codex` under hc** is allowed but untested, and OpenCode doesn't report its state.\n\n## 2. Stability promises you'd be making\n1.0 usually means \"we won't break you\", so you need to decide and document what is frozen:\n- the `automations.yaml` schema (keys, defaults, the `backend`, `gate`, `env` and `close_workspace` semantics)\n- the CLI surface, including `list --json` and `put --entry`, which the panel depends on\n- the exit-code contract (for example, `gate` exits 75 to skip)\n- the `history` and run-state format on disk, with a migration story if it changes\n\nCONTRIBUTING.md and the README don't mention a compatibility policy. Write one before tagging.\n\n## 3. Platform support stated plainly\n- Windows is community-supported and was only checked by hand on Windows 10 by a contributor (ADR 0013). Decide whether 1.0 covers Windows or is \"macOS and Linux, Windows best effort\".\n- On Windows, a crashed scheduler isn't relaunched until the next login. Decide whether that's acceptable for 1.0.\n\n## 4. Install story\n- Installing the panel means cloning `main` and `tabs`, which the README says is temporary until Herdr makes panel buttons data-driven. That is an upstream dependency, so decide whether 1.0 waits on it.\n- The panel only finds the CLI on `PATH` or in `~/.local/bin`.\n\n## 5. Mechanical release checks\n- CI is green on macOS, Linux and Windows.\n- Checksum-verified release artifacts build for every listed platform, and the installers work against the tagged release.\n- The CHANGELOG has a v1.0.0 entry, and the README version pins are updated.\n\n## My suggestion\nTreat items 1 (overlap guard and pause/resume) and 2 (a written compatibility policy) as the real blockers. The rest can ship as documented known gaps.\n\nIf you want, I can turn this into a `docs/` checklist or a GitHub milestone, or check whether the `close_workspace` README line is stale.",
+    "ttft_ms": 1654,
+    "type": "result",
+    "duration_ms": 23790,
+    "uuid": "43c03b1f-516d-4705-bfb7-feb1d5f72b8b",
+    "ttft_stream_ms": 1280,
+    "time_to_request_ms": 497,
+    "first_content_frame_ms": 1281,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

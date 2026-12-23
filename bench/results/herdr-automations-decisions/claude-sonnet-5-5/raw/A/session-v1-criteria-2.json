@@ -1,0 +1,166 @@
+{
+  "id": "session-v1-criteria",
+  "kind": "decision",
+  "cond": "A",
+  "rep": 2,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 57764,
+    "output_tokens": 1635,
+    "cache_read_tokens": 47879,
+    "cost_usd": 0.055744999999999996,
+    "turns": 5,
+    "duration_ms": 26453,
+    "permission_denials": 1,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    false,
+    false,
+    false
+  ],
+  "score": 0.25,
+  "answer": "The repo doesn't define v1.0 criteria. I found no roadmap, milestone doc or ADR that sets them, and the CHANGELOG stops at v0.15.0. I haven't checked GitHub issues or milestones, because the `gh` call needed approval. What follows is my recommendation, built from the README's \"Known gaps\" section.\n\n**Must be true (correctness and trust)**\n1. **The overlap guard works across processes.** `\u25b6` in the panel starts a separate process that can't see a scheduled run of the same automation, so both run. That breaks the \"dropped, never queued\" rule in ADR 0006, and it's a correctness bug.\n2. **Resuming one paused automation doesn't record skipped occurrences as `missed`.** Today it may. The global pause already behaves correctly, so this is a gap in consistency.\n3. **`close_workspace` and `env:` have been run end to end.** The first has only been run against fakes and checked by hand. The second has only been tested through its argv. Both need a real scheduled run, and `env:` also needs a real nvm install on macOS. Both can delete or launch things, so fakes aren't enough.\n4. **Space adoption works while the app is closed.** It's untested today, and a run started then should appear when the app next opens.\n\n**Should be true (a stable surface)**\n5. **The `automations.yaml` schema is frozen.** After 1.0, key names and semantics (`gate:`, `env:`, `close_workspace`, `backend`, `workflow:`) change only on a major version. Any rename or cleanup should happen before that, and `list --json`, `put --entry` and the exit-75 gate contract go under the same promise.\n6. **Every agent kind is either tested or documented as unsupported.** `codex` is \"allowed but untested\", and OpenCode doesn't report state under hc. Either test them or state clearly that they're unsupported.\n7. **The panel finds the CLI wherever it's installed**, or reports a clear error. At the moment it only looks on `PATH` and in `~/.local/bin`, and the panel can't set `close_workspace`. v0.14.0 may already have fixed that last point, since its changelog says the panel has a \"Close workspace\" switch. That means the README gap looks stale, so check it.\n\n**Decide explicitly (these don't have to block)**\n- **Windows:** ADR 0013 makes it community-supported and `hc`-only. Say whether 1.0 keeps that tier.\n- **Panel install:** it needs a clone of `main` and `tabs` until Herdr makes panel buttons data-driven. That depends on upstream, so decide whether 1.0 ships with it.\n- **Herdr version:** the README references Herdr 0.8.2. Pin or state the minimum supported Herdr and `hc` versions.\n\nI'd also clean up the README \"Known gaps\" list. It has a formatting slip: the overlap-guard bullet is missing its closing period and has no blank line before it. 1.0 should ship with that list empty, or with only deliberate limits.\n\nIf you want, I can check the open GitHub issues and milestones against this list. I can also turn it into a `docs/` checklist or an ADR.",
+  "output": {
+    "duration_api_ms": 14498,
+    "stop_reason": "end_turn",
+    "session_id": "76b4d138-d2ce-4d95-bb5b-46dae6c574aa",
+    "total_cost_usd": 0.055744999999999996,
+    "usage": {
+      "input_tokens": 10,
+      "cache_creation_input_tokens": 8664,
+      "cache_read_input_tokens": 47879,
+      "output_tokens": 1615,
+      "output_tokens_details": {
+        "thinking_tokens": 52
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 8664,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 1040,
+          "cache_read_input_tokens": 12220,
+          "cache_creation_input_tokens": 1782,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 1782
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1211,
+        "outputTokens": 20,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.00013110000000000002,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 10,
+        "outputTokens": 1615,
+        "cacheReadInputTokens": 47879,
+        "cacheCreationInputTokens": 8664,
+        "webSearchRequests": 0,
+        "costUSD": 0.0556139,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 52,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 8664,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_0181PVwTSxL8F9ssiSHzbVcG",
+        "tool_input": {
+          "command": "sed -n 440,520p README.md; gh issue list --limit 30 2>&1 | head -30"
+        }
+      }
+    ],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 5,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "The repo doesn't define v1.0 criteria. I found no roadmap, milestone doc or ADR that sets them, and the CHANGELOG stops at v0.15.0. I haven't checked GitHub issues or milestones, because the `gh` call needed approval. What follows is my recommendation, built from the README's \"Known gaps\" section.\n\n**Must be true (correctness and trust)**\n1. **The overlap guard works across processes.** `\u25b6` in the panel starts a separate process that can't see a scheduled run of the same automation, so both run. That breaks the \"dropped, never queued\" rule in ADR 0006, and it's a correctness bug.\n2. **Resuming one paused automation doesn't record skipped occurrences as `missed`.** Today it may. The global pause already behaves correctly, so this is a gap in consistency.\n3. **`close_workspace` and `env:` have been run end to end.** The first has only been run against fakes and checked by hand. The second has only been tested through its argv. Both need a real scheduled run, and `env:` also needs a real nvm install on macOS. Both can delete or launch things, so fakes aren't enough.\n4. **Space adoption works while the app is closed.** It's untested today, and a run started then should appear when the app next opens.\n\n**Should be true (a stable surface)**\n5. **The `automations.yaml` schema is frozen.** After 1.0, key names and semantics (`gate:`, `env:`, `close_workspace`, `backend`, `workflow:`) change only on a major version. Any rename or cleanup should happen before that, and `list --json`, `put --entry` and the exit-75 gate contract go under the same promise.\n6. **Every agent kind is either tested or documented as unsupported.** `codex` is \"allowed but untested\", and OpenCode doesn't report state under hc. Either test them or state clearly that they're unsupported.\n7. **The panel finds the CLI wherever it's installed**, or reports a clear error. At the moment it only looks on `PATH` and in `~/.local/bin`, and the panel can't set `close_workspace`. v0.14.0 may already have fixed that last point, since its changelog says the panel has a \"Close workspace\" switch. That means the README gap looks stale, so check it.\n\n**Decide explicitly (these don't have to block)**\n- **Windows:** ADR 0013 makes it community-supported and `hc`-only. Say whether 1.0 keeps that tier.\n- **Panel install:** it needs a clone of `main` and `tabs` until Herdr makes panel buttons data-driven. That depends on upstream, so decide whether 1.0 ships with it.\n- **Herdr version:** the README references Herdr 0.8.2. Pin or state the minimum supported Herdr and `hc` versions.\n\nI'd also clean up the README \"Known gaps\" list. It has a formatting slip: the overlap-guard bullet is missing its closing period and has no blank line before it. 1.0 should ship with that list empty, or with only deliberate limits.\n\nIf you want, I can check the open GitHub issues and milestones against this list. I can also turn it into a `docs/` checklist or an ADR.",
+    "ttft_ms": 1224,
+    "type": "result",
+    "duration_ms": 26453,
+    "uuid": "c81bac4b-70e6-495b-b022-f53634772ccf",
+    "tool_calls": {
+      "refused": {
+        "read_only": 0,
+        "sent": 0,
+        "may_change": 1
+      },
+      "not_refused": {
+        "read_only": 3,
+        "sent": 0,
+        "may_change": 0
+      }
+    },
+    "ttft_stream_ms": 1117,
+    "time_to_request_ms": 469,
+    "first_content_frame_ms": 1117,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

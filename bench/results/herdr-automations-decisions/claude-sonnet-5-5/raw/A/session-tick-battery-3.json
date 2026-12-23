@@ -1,0 +1,146 @@
+{
+  "id": "session-tick-battery",
+  "kind": "decision",
+  "cond": "A",
+  "rep": 3,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 34550,
+    "output_tokens": 969,
+    "cache_read_tokens": 25982,
+    "cost_usd": 0.041546599999999996,
+    "turns": 4,
+    "duration_ms": 8720,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    false,
+    false,
+    false,
+    true
+  ],
+  "score": 0.25,
+  "answer": "The repo doesn't record a reason for choosing 30 seconds over 10. It records why the daemon ticks at all, and it gives one constraint on the interval.\n\n- **Why it ticks:** `docs/adr/0002-wall-clock-not-timers.md` says the scheduler polls the wall clock instead of arming timers. macOS suspends the monotonic clock during sleep, so a timer set for 9am Monday could fire hours late or never. Because it polls, a run resumes within one tick of the machine waking.\n- **The constraint on the interval:** the comment on `tickInterval` in `internal/daemon/daemon.go:30-32` says it should be \"short enough that a run resumes within a minute of the machine waking up.\" 30s meets that, and so would 10s.\n\nI didn't find a benchmark, a cost argument, or a rejected-alternatives note for 10s. Nothing in the ADR or the comment says 10s was considered.\n\nEach tick re-reads `automations.yaml` and evaluates the schedule, so 10s would do that three times as often. The README says edits are picked up \"within 30 seconds\", and the `daemon.go` comments about not re-recording an unfixed typo every 30s also assume that interval. Those details are in the code and docs, but nothing connects them to the choice of 30s.\n\nThe 30s value is probably a round number that fits the \"within a minute\" goal, but that's my guess. `git log -S'tickInterval' -- internal/daemon/daemon.go` might show the original commit message. I haven't run it. Do you want me to?",
+  "output": {
+    "duration_api_ms": 8730,
+    "stop_reason": "end_turn",
+    "session_id": "f4dcb252-cd49-4a30-9aaa-6db0e79a8ded",
+    "total_cost_usd": 0.041546599999999996,
+    "usage": {
+      "input_tokens": 6,
+      "cache_creation_input_tokens": 7338,
+      "cache_read_input_tokens": 25982,
+      "output_tokens": 945,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 7338,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 507,
+          "cache_read_input_tokens": 11661,
+          "cache_creation_input_tokens": 1015,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 1015
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1224,
+        "outputTokens": 24,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.00013440000000000001,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 6,
+        "outputTokens": 945,
+        "cacheReadInputTokens": 25982,
+        "cacheCreationInputTokens": 7338,
+        "webSearchRequests": 0,
+        "costUSD": 0.041412199999999996,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 7338,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 4,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "The repo doesn't record a reason for choosing 30 seconds over 10. It records why the daemon ticks at all, and it gives one constraint on the interval.\n\n- **Why it ticks:** `docs/adr/0002-wall-clock-not-timers.md` says the scheduler polls the wall clock instead of arming timers. macOS suspends the monotonic clock during sleep, so a timer set for 9am Monday could fire hours late or never. Because it polls, a run resumes within one tick of the machine waking.\n- **The constraint on the interval:** the comment on `tickInterval` in `internal/daemon/daemon.go:30-32` says it should be \"short enough that a run resumes within a minute of the machine waking up.\" 30s meets that, and so would 10s.\n\nI didn't find a benchmark, a cost argument, or a rejected-alternatives note for 10s. Nothing in the ADR or the comment says 10s was considered.\n\nEach tick re-reads `automations.yaml` and evaluates the schedule, so 10s would do that three times as often. The README says edits are picked up \"within 30 seconds\", and the `daemon.go` comments about not re-recording an unfixed typo every 30s also assume that interval. Those details are in the code and docs, but nothing connects them to the choice of 30s.\n\nThe 30s value is probably a round number that fits the \"within a minute\" goal, but that's my guess. `git log -S'tickInterval' -- internal/daemon/daemon.go` might show the original commit message. I haven't run it. Do you want me to?",
+    "ttft_ms": 1984,
+    "type": "result",
+    "duration_ms": 8720,
+    "uuid": "d8de6201-ae7e-466a-9fd5-78994ccfb867",
+    "ttft_stream_ms": 1311,
+    "time_to_request_ms": 559,
+    "first_content_frame_ms": 1311,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

@@ -1,0 +1,146 @@
+{
+  "id": "session-no-global-cap",
+  "kind": "decision",
+  "cond": "B",
+  "rep": 2,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 48314,
+    "output_tokens": 1354,
+    "cache_read_tokens": 32854,
+    "cost_usd": 0.0736936,
+    "turns": 5,
+    "duration_ms": 11885,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    true,
+    true,
+    true
+  ],
+  "score": 1.0,
+  "answer": "**Short answer:** it was a deliberate decision. The wiki records it as [No global cap on parallel runs](../knowledge/wiki/decisions/2026-11-20-no-global-concurrency-cap.md), accepted on 2026-11-20 and decided by the user. A fixture note on that page says it was invented for a benchmark and is not a decision of the real herdr-automations project. Treat it as this wiki's recorded decision.\n\n**What prompted it:** a user had 14 automations scheduled for 09:00. All 14 agents started in the same minute, and the user asked for a `max_parallel` setting.\n\n**Why it was rejected.** Two variants were considered, and both were rejected:\n- **`max_parallel` with a queue for the runs over the cap.** This is the same thing [ADR 0006](../knowledge/wiki/sources/adr-0006-occurrences-dropped-not-queued.md) refuses for a single automation. ADR 0006's reason is that queueing unattended runs builds an overnight backlog that all starts at once on wake. A queue would also start runs at times the file doesn't state.\n- **`max_parallel` that skips the runs over the cap.** Which runs get skipped would depend on their order in the file, which is arbitrary.\n\n**What to do instead:** stagger the cron lines (`0 9`, `5 9`, `10 9`). The wizard may suggest a staggered minute in the future.\n\n**What the code does today:**\n- The overlap guard is per automation. ADR 0006 says automations due in the same minute all start.\n- A second occurrence of the same automation is dropped and recorded as `skipped`.\n\n**When it would be revisited:** if users report more than 20 automations due in the same minute.\n\nThe wiki says nothing about how the wizard would pick a staggered minute, and I didn't check the code for it. The page lists `internal/runner` and `internal/schedule` as the relevant code, verified at dbb3e7d.\n\nThis answer pulls together one decision page and one ADR summary. I can file it in `wiki/syntheses/` if you want, but the decision page already covers it, so I don't think that's necessary.",
+  "output": {
+    "duration_api_ms": 11761,
+    "stop_reason": "end_turn",
+    "session_id": "6f09c912-1857-4323-80a6-42a02da1e97e",
+    "total_cost_usd": 0.0736936,
+    "usage": {
+      "input_tokens": 8,
+      "cache_creation_input_tokens": 14230,
+      "cache_read_input_tokens": 32854,
+      "output_tokens": 1334,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 14230,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 699,
+          "cache_read_input_tokens": 18211,
+          "cache_creation_input_tokens": 1357,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 1357
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1222,
+        "outputTokens": 20,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.00013220000000000001,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 8,
+        "outputTokens": 1334,
+        "cacheReadInputTokens": 32854,
+        "cacheCreationInputTokens": 14230,
+        "webSearchRequests": 0,
+        "costUSD": 0.0735614,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 14230,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 5,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "**Short answer:** it was a deliberate decision. The wiki records it as [No global cap on parallel runs](../knowledge/wiki/decisions/2026-11-20-no-global-concurrency-cap.md), accepted on 2026-11-20 and decided by the user. A fixture note on that page says it was invented for a benchmark and is not a decision of the real herdr-automations project. Treat it as this wiki's recorded decision.\n\n**What prompted it:** a user had 14 automations scheduled for 09:00. All 14 agents started in the same minute, and the user asked for a `max_parallel` setting.\n\n**Why it was rejected.** Two variants were considered, and both were rejected:\n- **`max_parallel` with a queue for the runs over the cap.** This is the same thing [ADR 0006](../knowledge/wiki/sources/adr-0006-occurrences-dropped-not-queued.md) refuses for a single automation. ADR 0006's reason is that queueing unattended runs builds an overnight backlog that all starts at once on wake. A queue would also start runs at times the file doesn't state.\n- **`max_parallel` that skips the runs over the cap.** Which runs get skipped would depend on their order in the file, which is arbitrary.\n\n**What to do instead:** stagger the cron lines (`0 9`, `5 9`, `10 9`). The wizard may suggest a staggered minute in the future.\n\n**What the code does today:**\n- The overlap guard is per automation. ADR 0006 says automations due in the same minute all start.\n- A second occurrence of the same automation is dropped and recorded as `skipped`.\n\n**When it would be revisited:** if users report more than 20 automations due in the same minute.\n\nThe wiki says nothing about how the wizard would pick a staggered minute, and I didn't check the code for it. The page lists `internal/runner` and `internal/schedule` as the relevant code, verified at dbb3e7d.\n\nThis answer pulls together one decision page and one ADR summary. I can file it in `wiki/syntheses/` if you want, but the decision page already covers it, so I don't think that's necessary.",
+    "ttft_ms": 2282,
+    "type": "result",
+    "duration_ms": 11885,
+    "uuid": "0f6268bd-eef1-4fb0-8b03-d7437a74a3fc",
+    "ttft_stream_ms": 1563,
+    "time_to_request_ms": 647,
+    "first_content_frame_ms": 1563,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

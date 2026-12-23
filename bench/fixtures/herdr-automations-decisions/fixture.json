@@ -1,0 +1,7 @@
+{
+  "name": "herdr-automations-decisions",
+  "repo": "https://github.com/DnzzL/herdr-automations.git",
+  "commit": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "why": "Knowledge that exists only in the wiki: decisions captured from agent sessions, which no file in the repository records. The decisions are invented for the benchmark and do not contradict the code.",
+  "wiki_from": "herdr-automations"
+}

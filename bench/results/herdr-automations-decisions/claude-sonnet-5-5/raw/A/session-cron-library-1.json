@@ -1,0 +1,146 @@
+{
+  "id": "session-cron-library",
+  "kind": "decision",
+  "cond": "A",
+  "rep": 1,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 41946,
+    "output_tokens": 1185,
+    "cache_read_tokens": 34828,
+    "cost_usd": 0.0388252,
+    "turns": 6,
+    "duration_ms": 24871,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    true,
+    false,
+    false
+  ],
+  "score": 0.5,
+  "answer": "No. I found no decision to replace it.\n\n- **The dependency:** `github.com/robfig/cron/v3 v3.0.1` in `go.mod`. It's used only for parsing, through `config.CronParser` (`internal/config/config.go:29`). The daemon, the wizard preview and config validation all share that parser, and `internal/schedule/schedule.go` calls it in three places.\n- **ADRs:** none of the 15 in `docs/adr/` (0001\u20130015) mention the cron library or `robfig`. ADRs 0002 and 0006 cover scheduling semantics (wall clock, dropped occurrences), but nothing about swapping the parser.\n- **Other records:** `CONTEXT.md`, `README.md` and `CHANGELOG.md` don't mention `robfig` or a replacement. The git history is a single commit, `release: v0.15.0`, so it has no discussion either.\n\nIf a decision was made, it's somewhere the repo doesn't record: an issue, a chat or a PR. Your question is fair, though. v3.0.1 dates from 2020, and the project has had few commits since.\n\nSwapping it out should be cheap. The parser sits behind one variable, and the code only needs 5-field syntax plus `@daily`-style descriptors. If you want to go ahead, I can compare alternatives such as `adhocore/gronx` and `netresearch/go-cron`. I can also write an ADR recording the outcome, whichever way it goes.",
+  "output": {
+    "duration_api_ms": 12108,
+    "stop_reason": "end_turn",
+    "session_id": "62dabf81-d9c1-4a21-8a97-c740bf5e3667",
+    "total_cost_usd": 0.0388252,
+    "usage": {
+      "input_tokens": 8,
+      "cache_creation_input_tokens": 5886,
+      "cache_read_input_tokens": 34828,
+      "output_tokens": 1165,
+      "output_tokens_details": {
+        "thinking_tokens": 19
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 5886,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 484,
+          "cache_read_input_tokens": 10630,
+          "cache_creation_input_tokens": 594,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 594
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1224,
+        "outputTokens": 20,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.00013240000000000002,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 8,
+        "outputTokens": 1165,
+        "cacheReadInputTokens": 34828,
+        "cacheCreationInputTokens": 5886,
+        "webSearchRequests": 0,
+        "costUSD": 0.0386928,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 19,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 5886,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 6,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "No. I found no decision to replace it.\n\n- **The dependency:** `github.com/robfig/cron/v3 v3.0.1` in `go.mod`. It's used only for parsing, through `config.CronParser` (`internal/config/config.go:29`). The daemon, the wizard preview and config validation all share that parser, and `internal/schedule/schedule.go` calls it in three places.\n- **ADRs:** none of the 15 in `docs/adr/` (0001\u20130015) mention the cron library or `robfig`. ADRs 0002 and 0006 cover scheduling semantics (wall clock, dropped occurrences), but nothing about swapping the parser.\n- **Other records:** `CONTEXT.md`, `README.md` and `CHANGELOG.md` don't mention `robfig` or a replacement. The git history is a single commit, `release: v0.15.0`, so it has no discussion either.\n\nIf a decision was made, it's somewhere the repo doesn't record: an issue, a chat or a PR. Your question is fair, though. v3.0.1 dates from 2020, and the project has had few commits since.\n\nSwapping it out should be cheap. The parser sits behind one variable, and the code only needs 5-field syntax plus `@daily`-style descriptors. If you want to go ahead, I can compare alternatives such as `adhocore/gronx` and `netresearch/go-cron`. I can also write an ADR recording the outcome, whichever way it goes.",
+    "ttft_ms": 1586,
+    "type": "result",
+    "duration_ms": 24871,
+    "uuid": "d0ca6834-3131-48f9-96c5-123b34d69dd9",
+    "ttft_stream_ms": 1498,
+    "time_to_request_ms": 633,
+    "first_content_frame_ms": 1498,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

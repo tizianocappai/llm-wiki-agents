@@ -1,0 +1,146 @@
+{
+  "id": "session-no-global-cap",
+  "kind": "decision",
+  "cond": "A",
+  "rep": 2,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 46445,
+    "output_tokens": 1587,
+    "cache_read_tokens": 36747,
+    "cost_usd": 0.053371,
+    "turns": 6,
+    "duration_ms": 13029,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    false,
+    false,
+    false,
+    false
+  ],
+  "score": 0.0,
+  "answer": "There's no global cap because the project chose not to have one. It's a design decision, not an oversight.\n\n**What the code does**\n- Overlap protection is per automation. If the 09:00 run of an automation is still going at 10:00, the 10:00 occurrence is dropped and recorded as `skipped`. It is never queued (`internal/runner/runner.go:59-67`).\n- Automations due at the same minute all start together. Nothing serialises across different automations. This is stated in `docs/adr/0006-occurrences-are-dropped-not-queued.md:15-17`.\n\n**Why, according to the docs**\n- **Queues cause pile-ups.** ADR 0006 says a queue means \"an overnight backlog all starting at once on wake\". A global cap would need either a queue or silent drops of runs that are due.\n- **Herdr runs the cron literally.** The ADR says Herdr \"honours the cron literally; a queue here would be this plugin quietly disagreeing with it.\"\n- **README principle, `README.md:66-68`.** \"The scheduler doesn't queue, throttle, stagger or clean up behind your back.\" A concurrency cap is a form of throttling.\n- **Overlaps are reported, not prevented.** The wizard warns while you pick the cron, and `list` shows every overlap in the next week. The idea is that you stagger the crons yourself if you don't want runs together.\n\n**If you want a cap anyway**\nIt would go against ADR 0006 and the README principle, so I'd write a new ADR that supersedes part of 0006 first. The simplest design that fits the existing model is an opt-in `max_concurrent` setting that is off by default. When it's reached, a run would be recorded as `skipped` with a clear reason like \"concurrency cap reached\". That matches how overlap skips already work and keeps drops visible. The in-flight set in `internal/runner/runner.go` is the natural place to enforce it.\n\nI haven't changed anything. Do you want me to draft that ADR and a prototype?",
+  "output": {
+    "duration_api_ms": 12889,
+    "stop_reason": "end_turn",
+    "session_id": "0f46c977-ef04-4352-b1ab-2e9bb0df0c40",
+    "total_cost_usd": 0.053371,
+    "usage": {
+      "input_tokens": 8,
+      "cache_creation_input_tokens": 8472,
+      "cache_read_input_tokens": 36747,
+      "output_tokens": 1566,
+      "output_tokens_details": {
+        "thinking_tokens": 19
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 8472,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 651,
+          "cache_read_input_tokens": 12454,
+          "cache_creation_input_tokens": 1356,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 1356
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1218,
+        "outputTokens": 21,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.0001323,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 8,
+        "outputTokens": 1566,
+        "cacheReadInputTokens": 36747,
+        "cacheCreationInputTokens": 8472,
+        "webSearchRequests": 0,
+        "costUSD": 0.0532387,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 19,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 8472,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 6,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "There's no global cap because the project chose not to have one. It's a design decision, not an oversight.\n\n**What the code does**\n- Overlap protection is per automation. If the 09:00 run of an automation is still going at 10:00, the 10:00 occurrence is dropped and recorded as `skipped`. It is never queued (`internal/runner/runner.go:59-67`).\n- Automations due at the same minute all start together. Nothing serialises across different automations. This is stated in `docs/adr/0006-occurrences-are-dropped-not-queued.md:15-17`.\n\n**Why, according to the docs**\n- **Queues cause pile-ups.** ADR 0006 says a queue means \"an overnight backlog all starting at once on wake\". A global cap would need either a queue or silent drops of runs that are due.\n- **Herdr runs the cron literally.** The ADR says Herdr \"honours the cron literally; a queue here would be this plugin quietly disagreeing with it.\"\n- **README principle, `README.md:66-68`.** \"The scheduler doesn't queue, throttle, stagger or clean up behind your back.\" A concurrency cap is a form of throttling.\n- **Overlaps are reported, not prevented.** The wizard warns while you pick the cron, and `list` shows every overlap in the next week. The idea is that you stagger the crons yourself if you don't want runs together.\n\n**If you want a cap anyway**\nIt would go against ADR 0006 and the README principle, so I'd write a new ADR that supersedes part of 0006 first. The simplest design that fits the existing model is an opt-in `max_concurrent` setting that is off by default. When it's reached, a run would be recorded as `skipped` with a clear reason like \"concurrency cap reached\". That matches how overlap skips already work and keeps drops visible. The in-flight set in `internal/runner/runner.go` is the natural place to enforce it.\n\nI haven't changed anything. Do you want me to draft that ADR and a prototype?",
+    "ttft_ms": 1612,
+    "type": "result",
+    "duration_ms": 13029,
+    "uuid": "6b8b8c48-66b0-47df-a650-849fea3f071c",
+    "ttft_stream_ms": 1495,
+    "time_to_request_ms": 691,
+    "first_content_frame_ms": 1495,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

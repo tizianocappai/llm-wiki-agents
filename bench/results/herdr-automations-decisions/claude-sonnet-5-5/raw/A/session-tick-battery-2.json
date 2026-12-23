@@ -1,0 +1,146 @@
+{
+  "id": "session-tick-battery",
+  "kind": "decision",
+  "cond": "A",
+  "rep": 2,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 34498,
+    "output_tokens": 1108,
+    "cache_read_tokens": 25972,
+    "cost_usd": 0.0428341,
+    "turns": 4,
+    "duration_ms": 10168,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    false,
+    false,
+    false,
+    true
+  ],
+  "score": 0.25,
+  "answer": "The repo doesn't record a reason for 30 seconds over 10. The choice is stated, but the comparison with 10 is not.\n\n**What the code says**\n- `internal/daemon/daemon.go:30-32` defines `tickInterval = 30 * time.Second`. Its comment says: \"Short enough that a run resumes within a minute of the machine waking up.\"\n- ADR 0002 (`docs/adr/0002-wall-clock-not-timers.md`) explains why the daemon polls the wall clock on every tick instead of arming timers. It says a run resumes \"within one tick\" of waking, but it doesn't say why 30 seconds.\n\n**What it implies**\n- Cron's finest granularity is one minute. A 30s tick checks each minute boundary at least twice, so a run starts at most about 30s late. A 10s tick would make that about 10s, which makes no practical difference for these automations.\n- Every tick re-reads `automations.yaml` and asks Herdr where the plugin is installed (`docs/adr/0011-the-app-backend.md:39`). A 10s tick would triple that work without making anything fire sooner.\n- The 30s figure also shows up elsewhere:\n  - The README says the daemon picks up edits within 30 seconds.\n  - The app's refresh timer is `cx.timer.every(30000, ...)` in `app/mods/automations/main.js:66`.\n  - The standby scheduler waits up to one tick for the lock (`reexec_windows_test.go:31`).\n\n  Changing the interval would also change those documented numbers.\n- Notifications are grouped per tick (ADR 0007), and invalid entries are deduplicated so they aren't re-logged on every tick (`daemon.go:191`). A shorter tick wouldn't break that, but it would repeat the same checks more often.\n\nThose are my inferences from the code. The original commit message or the author could confirm the real reason. I can check `git log -S tickInterval` for the commit that introduced it, if you'd like.",
+  "output": {
+    "duration_api_ms": 10171,
+    "stop_reason": "end_turn",
+    "session_id": "3650c456-1263-49a7-9dae-5510fe9791ab",
+    "total_cost_usd": 0.0428341,
+    "usage": {
+      "input_tokens": 6,
+      "cache_creation_input_tokens": 7296,
+      "cache_read_input_tokens": 25972,
+      "output_tokens": 1091,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 7296,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 653,
+          "cache_read_input_tokens": 11656,
+          "cache_creation_input_tokens": 978,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 978
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1224,
+        "outputTokens": 17,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.0001309,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 6,
+        "outputTokens": 1091,
+        "cacheReadInputTokens": 25972,
+        "cacheCreationInputTokens": 7296,
+        "webSearchRequests": 0,
+        "costUSD": 0.0427032,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 7296,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 4,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "The repo doesn't record a reason for 30 seconds over 10. The choice is stated, but the comparison with 10 is not.\n\n**What the code says**\n- `internal/daemon/daemon.go:30-32` defines `tickInterval = 30 * time.Second`. Its comment says: \"Short enough that a run resumes within a minute of the machine waking up.\"\n- ADR 0002 (`docs/adr/0002-wall-clock-not-timers.md`) explains why the daemon polls the wall clock on every tick instead of arming timers. It says a run resumes \"within one tick\" of waking, but it doesn't say why 30 seconds.\n\n**What it implies**\n- Cron's finest granularity is one minute. A 30s tick checks each minute boundary at least twice, so a run starts at most about 30s late. A 10s tick would make that about 10s, which makes no practical difference for these automations.\n- Every tick re-reads `automations.yaml` and asks Herdr where the plugin is installed (`docs/adr/0011-the-app-backend.md:39`). A 10s tick would triple that work without making anything fire sooner.\n- The 30s figure also shows up elsewhere:\n  - The README says the daemon picks up edits within 30 seconds.\n  - The app's refresh timer is `cx.timer.every(30000, ...)` in `app/mods/automations/main.js:66`.\n  - The standby scheduler waits up to one tick for the lock (`reexec_windows_test.go:31`).\n\n  Changing the interval would also change those documented numbers.\n- Notifications are grouped per tick (ADR 0007), and invalid entries are deduplicated so they aren't re-logged on every tick (`daemon.go:191`). A shorter tick wouldn't break that, but it would repeat the same checks more often.\n\nThose are my inferences from the code. The original commit message or the author could confirm the real reason. I can check `git log -S tickInterval` for the commit that introduced it, if you'd like.",
+    "ttft_ms": 2268,
+    "type": "result",
+    "duration_ms": 10168,
+    "uuid": "50de8602-4f28-4742-a777-24134ffd8cdb",
+    "ttft_stream_ms": 1590,
+    "time_to_request_ms": 575,
+    "first_content_frame_ms": 1590,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

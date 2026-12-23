@@ -1,0 +1,146 @@
+{
+  "id": "session-no-global-cap",
+  "kind": "decision",
+  "cond": "A",
+  "rep": 1,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 56656,
+    "output_tokens": 1774,
+    "cache_read_tokens": 47706,
+    "cost_usd": 0.0533409,
+    "turns": 8,
+    "duration_ms": 27692,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    false,
+    false,
+    false,
+    false
+  ],
+  "score": 0.0,
+  "answer": "There's no global cap because it was a deliberate design decision. It's recorded in `docs/adr/0006-occurrences-are-dropped-not-queued.md` and repeated in the README (the \"Two automations due at the same minute\" section).\n\n**What the code does**\n- Overlap is handled per automation only. If a run is still going when its next occurrence comes due, that occurrence is dropped and recorded as `skipped`. It isn't queued.\n- Nothing is serialised across automations. Every automation that comes due in the same minute starts, and `main.go:253` prints that as \"Running together (Herdr starts them all in parallel)\".\n- I searched the repo for a semaphore, a max-parallel setting or any similar limit and found none.\n\n**Why the ADR gives for it**\n1. **A cap implies a queue.** The ADR says a queue of unattended agent runs means \"an overnight backlog all starting at once on wake\". Dropping avoids that. A cap would either bring that backlog back or add a second way to drop runs.\n2. **The plugin follows the cron literally.** The README says `0 9 * * 1` means 9:00, and that the scheduler won't \"queue, throttle or quietly stagger anything behind your back\". The ADR describes Herdr as a multi-agent runtime and says a throttle would be the plugin \"quietly disagreeing with it.\"\n3. **It tells you about overlaps instead.** The wizard warns about collisions while you pick a cron, and `herdr-automations list` reports every overlap in the next week. If you don't want runs together, the README says to move a cron. That's a one-character change, and the file still says what will happen.\n\n**Where this leaves you**\n- The decision costs something. Many automations on the same cron, or a wake from sleep with several catch-ups due, will all start at once. ADR 0007 notes a weekend wake-up can see twenty at once.\n- If that's a problem for you, a cap would reverse ADR 0006. It would need a new ADR that explains what happens to automations waiting behind the cap: queued, dropped as `skipped`, or delayed. I can draft that proposal or prototype an opt-in `max_concurrent` setting that's off by default. I haven't started either.",
+  "output": {
+    "duration_api_ms": 15557,
+    "stop_reason": "end_turn",
+    "session_id": "ef276c58-668a-4e2a-8da3-dd72da59dc69",
+    "total_cost_usd": 0.0533409,
+    "usage": {
+      "input_tokens": 10,
+      "cache_creation_input_tokens": 7722,
+      "cache_read_input_tokens": 47706,
+      "output_tokens": 1753,
+      "output_tokens_details": {
+        "thinking_tokens": 44
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 7722,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 717,
+          "cache_read_input_tokens": 12053,
+          "cache_creation_input_tokens": 1007,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 1007
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1218,
+        "outputTokens": 21,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.0001323,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 10,
+        "outputTokens": 1753,
+        "cacheReadInputTokens": 47706,
+        "cacheCreationInputTokens": 7722,
+        "webSearchRequests": 0,
+        "costUSD": 0.053208599999999995,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 44,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 7722,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 8,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "There's no global cap because it was a deliberate design decision. It's recorded in `docs/adr/0006-occurrences-are-dropped-not-queued.md` and repeated in the README (the \"Two automations due at the same minute\" section).\n\n**What the code does**\n- Overlap is handled per automation only. If a run is still going when its next occurrence comes due, that occurrence is dropped and recorded as `skipped`. It isn't queued.\n- Nothing is serialised across automations. Every automation that comes due in the same minute starts, and `main.go:253` prints that as \"Running together (Herdr starts them all in parallel)\".\n- I searched the repo for a semaphore, a max-parallel setting or any similar limit and found none.\n\n**Why the ADR gives for it**\n1. **A cap implies a queue.** The ADR says a queue of unattended agent runs means \"an overnight backlog all starting at once on wake\". Dropping avoids that. A cap would either bring that backlog back or add a second way to drop runs.\n2. **The plugin follows the cron literally.** The README says `0 9 * * 1` means 9:00, and that the scheduler won't \"queue, throttle or quietly stagger anything behind your back\". The ADR describes Herdr as a multi-agent runtime and says a throttle would be the plugin \"quietly disagreeing with it.\"\n3. **It tells you about overlaps instead.** The wizard warns about collisions while you pick a cron, and `herdr-automations list` reports every overlap in the next week. If you don't want runs together, the README says to move a cron. That's a one-character change, and the file still says what will happen.\n\n**Where this leaves you**\n- The decision costs something. Many automations on the same cron, or a wake from sleep with several catch-ups due, will all start at once. ADR 0007 notes a weekend wake-up can see twenty at once.\n- If that's a problem for you, a cap would reverse ADR 0006. It would need a new ADR that explains what happens to automations waiting behind the cap: queued, dropped as `skipped`, or delayed. I can draft that proposal or prototype an opt-in `max_concurrent` setting that's off by default. I haven't started either.",
+    "ttft_ms": 1573,
+    "type": "result",
+    "duration_ms": 27692,
+    "uuid": "b2e49256-1342-4d47-be1f-a31066fe2713",
+    "ttft_stream_ms": 1497,
+    "time_to_request_ms": 447,
+    "first_content_frame_ms": 1497,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

@@ -1,0 +1,147 @@
+{
+  "id": "session-history-rotation",
+  "kind": "decision",
+  "cond": "A",
+  "rep": 1,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 30467,
+    "output_tokens": 1025,
+    "cache_read_tokens": 24164,
+    "cost_usd": 0.032847,
+    "turns": 5,
+    "duration_ms": 17807,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    false,
+    false,
+    false,
+    false,
+    false
+  ],
+  "score": 0.0,
+  "answer": "I found no record of a decision about `history.jsonl` growth, so I can't tell you what we decided or what we rejected.\n\n- **Repo:** I searched for rotation, retention, pruning, compaction and \"unbounded\", and nothing matched. None of the 15 ADRs (`docs/adr/0001`\u2013`0015`) covers it. ADR 0010 and ADR 0011 mention `history.jsonl`, but only for writer partitioning and the `read` events for the inbox. `internal/history/history.go` has no size cap or trimming logic that I could find.\n- **Git:** The history has a single commit, `dbb3e7d release: v0.15.0`. There are no other branches and no stashes.\n- **Memory:** My memory directory for this project is empty.\n\nAny decision from a past session was either never written down or happened somewhere I can't see. I don't want to guess at one and present it as settled.\n\nI can do one of these next:\n1. Read `internal/history/history.go` and the ADRs that touch it, then propose an approach with a recommendation. The options would be size- or age-based rotation, truncating on startup, or leaving it as is. ADR 0001 says cleanup is never scheduled, so any option has to fit with that.\n2. Write up the decision as a new ADR (`0016-\u2026`) if you tell me what you chose.\n\nWhich would you like?",
+  "output": {
+    "duration_api_ms": 9296,
+    "stop_reason": "end_turn",
+    "session_id": "b2387087-4e84-4a17-bf81-ea1446ddd764",
+    "total_cost_usd": 0.032847,
+    "usage": {
+      "input_tokens": 6,
+      "cache_creation_input_tokens": 5066,
+      "cache_read_input_tokens": 24164,
+      "output_tokens": 1002,
+      "output_tokens_details": {
+        "thinking_tokens": 64
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 5066,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 479,
+          "cache_read_input_tokens": 9840,
+          "cache_creation_input_tokens": 564,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 564
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1231,
+        "outputTokens": 23,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.00013460000000000002,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 6,
+        "outputTokens": 1002,
+        "cacheReadInputTokens": 24164,
+        "cacheCreationInputTokens": 5066,
+        "webSearchRequests": 0,
+        "costUSD": 0.0327124,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 64,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 5066,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 5,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "I found no record of a decision about `history.jsonl` growth, so I can't tell you what we decided or what we rejected.\n\n- **Repo:** I searched for rotation, retention, pruning, compaction and \"unbounded\", and nothing matched. None of the 15 ADRs (`docs/adr/0001`\u2013`0015`) covers it. ADR 0010 and ADR 0011 mention `history.jsonl`, but only for writer partitioning and the `read` events for the inbox. `internal/history/history.go` has no size cap or trimming logic that I could find.\n- **Git:** The history has a single commit, `dbb3e7d release: v0.15.0`. There are no other branches and no stashes.\n- **Memory:** My memory directory for this project is empty.\n\nAny decision from a past session was either never written down or happened somewhere I can't see. I don't want to guess at one and present it as settled.\n\nI can do one of these next:\n1. Read `internal/history/history.go` and the ADRs that touch it, then propose an approach with a recommendation. The options would be size- or age-based rotation, truncating on startup, or leaving it as is. ADR 0001 says cleanup is never scheduled, so any option has to fit with that.\n2. Write up the decision as a new ADR (`0016-\u2026`) if you tell me what you chose.\n\nWhich would you like?",
+    "ttft_ms": 1409,
+    "type": "result",
+    "duration_ms": 17807,
+    "uuid": "e2318602-fcda-4b5c-ac1e-0a1f2257816c",
+    "ttft_stream_ms": 1261,
+    "time_to_request_ms": 399,
+    "first_content_frame_ms": 1261,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

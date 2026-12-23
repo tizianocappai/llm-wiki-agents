@@ -1,0 +1,146 @@
+{
+  "id": "session-config-split",
+  "kind": "decision",
+  "cond": "B",
+  "rep": 3,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 47617,
+    "output_tokens": 1132,
+    "cache_read_tokens": 32577,
+    "cost_usd": 0.06970670000000001,
+    "turns": 5,
+    "duration_ms": 9867,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    true,
+    true,
+    true
+  ],
+  "score": 1.0,
+  "answer": "**No. `automations.yaml` stays a single file.** This was decided on 2026-12-09, after a user with 31 automations across 6 repos asked for one file per repo ([decision](knowledge/wiki/decisions/2026-12-09-one-config-file.md), [session](knowledge/wiki/sources/session-2026-12-09-config-split.md)).\n\n**Why the two split designs were rejected:**\n- **An `include:` key:** `Save` rewrites the file from its YAML node so comments survive. With includes, it would have to decide which file an edited entry goes back to. The wizard and the panel would then write into files the user never opened.\n- **A `conf.d/` folder read in name order:** two files could define the same automation name. Which one wins would then depend on file names.\n\n**What you can do instead:**\n- Keep per-repo files yourself and generate the single `automations.yaml` with a script. The `name` of each entry must stay unique.\n- Revisit the decision after v1.0 if more than five users ask for it.\n\n`config.Load` still reads one path.\n\nThe decision page says it is a benchmark fixture. It is not a decision of the herdr-automations project, and nothing in the project's repository records it. I only read the wiki and did not check the code. The point about `Save` rewriting from the YAML node matches the [ADR 0005](knowledge/wiki/sources/adr-0005-partial-config-load.md) keywords, but I didn't open that page.\n\nI can file this answer as a synthesis in `wiki/syntheses/` if you want it kept.",
+  "output": {
+    "duration_api_ms": 8640,
+    "stop_reason": "end_turn",
+    "session_id": "accd0d4f-476d-4bee-8074-9d6af9a6ee5f",
+    "total_cost_usd": 0.06970670000000001,
+    "usage": {
+      "input_tokens": 8,
+      "cache_creation_input_tokens": 13807,
+      "cache_read_input_tokens": 32577,
+      "output_tokens": 1107,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 13807,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 503,
+          "cache_read_input_tokens": 17939,
+          "cache_creation_input_tokens": 1206,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 1206
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1225,
+        "outputTokens": 25,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.000135,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 8,
+        "outputTokens": 1107,
+        "cacheReadInputTokens": 32577,
+        "cacheCreationInputTokens": 13807,
+        "webSearchRequests": 0,
+        "costUSD": 0.06957170000000001,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 13807,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 5,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "**No. `automations.yaml` stays a single file.** This was decided on 2026-12-09, after a user with 31 automations across 6 repos asked for one file per repo ([decision](knowledge/wiki/decisions/2026-12-09-one-config-file.md), [session](knowledge/wiki/sources/session-2026-12-09-config-split.md)).\n\n**Why the two split designs were rejected:**\n- **An `include:` key:** `Save` rewrites the file from its YAML node so comments survive. With includes, it would have to decide which file an edited entry goes back to. The wizard and the panel would then write into files the user never opened.\n- **A `conf.d/` folder read in name order:** two files could define the same automation name. Which one wins would then depend on file names.\n\n**What you can do instead:**\n- Keep per-repo files yourself and generate the single `automations.yaml` with a script. The `name` of each entry must stay unique.\n- Revisit the decision after v1.0 if more than five users ask for it.\n\n`config.Load` still reads one path.\n\nThe decision page says it is a benchmark fixture. It is not a decision of the herdr-automations project, and nothing in the project's repository records it. I only read the wiki and did not check the code. The point about `Save` rewriting from the YAML node matches the [ADR 0005](knowledge/wiki/sources/adr-0005-partial-config-load.md) keywords, but I didn't open that page.\n\nI can file this answer as a synthesis in `wiki/syntheses/` if you want it kept.",
+    "ttft_ms": 2821,
+    "type": "result",
+    "duration_ms": 9867,
+    "uuid": "416fb6a0-dd34-40b6-a82e-dc75684c9bb1",
+    "ttft_stream_ms": 2263,
+    "time_to_request_ms": 1527,
+    "first_content_frame_ms": 2264,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

@@ -1,0 +1,147 @@
+{
+  "id": "session-history-rotation",
+  "kind": "decision",
+  "cond": "A",
+  "rep": 2,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 30778,
+    "output_tokens": 1008,
+    "cache_read_tokens": 24281,
+    "cost_usd": 0.0334647,
+    "turns": 5,
+    "duration_ms": 25066,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    false,
+    false,
+    false,
+    false,
+    false
+  ],
+  "score": 0.0,
+  "answer": "I couldn't find a decision about `history.jsonl` growth, so I can't tell you what we decided or which alternatives we rejected.\n\n- **No ADR covers it.** There are 15 under `docs/adr/`, and none is about history size, rotation, retention or compaction. ADR 0010 and ADR 0011 mention `history.jsonl`, but only for writer partitioning and the inbox `read` event.\n- **The code has no limit.** A search of the `.md` and `.go` files for rotation, pruning, retention, compaction and \"unbounded\" found nothing relevant. `internal/history/history.go` also has no size limit.\n- **Git has nothing.** The only commit is `release: v0.15.0`, and there are no other branches or stashes.\n- **I have no saved memory.** The memory directory for this session is empty.\n\nIf the decision was made in an earlier session, it wasn't written down anywhere I can read. The directory name `session-history-rotation-2` suggests this is a second attempt at the problem, but that's only a guess.\n\nIf you can paste the earlier discussion, I'll summarize it. Or I can read `internal/history/history.go` and draft an ADR that lays out options such as size-based rotation, age-based pruning, compaction, or leaving it alone. I'd be proposing those options, not recalling decisions you already made.",
+  "output": {
+    "duration_api_ms": 10202,
+    "stop_reason": "end_turn",
+    "session_id": "e9e6168a-02a2-499f-98bf-afa0ad7f8c43",
+    "total_cost_usd": 0.0334647,
+    "usage": {
+      "input_tokens": 6,
+      "cache_creation_input_tokens": 5260,
+      "cache_read_input_tokens": 24281,
+      "output_tokens": 985,
+      "output_tokens_details": {
+        "thinking_tokens": 37
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 5260,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 435,
+          "cache_read_input_tokens": 9954,
+          "cache_creation_input_tokens": 644,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 644
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1231,
+        "outputTokens": 23,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.00013460000000000002,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 6,
+        "outputTokens": 985,
+        "cacheReadInputTokens": 24281,
+        "cacheCreationInputTokens": 5260,
+        "webSearchRequests": 0,
+        "costUSD": 0.0333301,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 37,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 5260,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 5,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "I couldn't find a decision about `history.jsonl` growth, so I can't tell you what we decided or which alternatives we rejected.\n\n- **No ADR covers it.** There are 15 under `docs/adr/`, and none is about history size, rotation, retention or compaction. ADR 0010 and ADR 0011 mention `history.jsonl`, but only for writer partitioning and the inbox `read` event.\n- **The code has no limit.** A search of the `.md` and `.go` files for rotation, pruning, retention, compaction and \"unbounded\" found nothing relevant. `internal/history/history.go` also has no size limit.\n- **Git has nothing.** The only commit is `release: v0.15.0`, and there are no other branches or stashes.\n- **I have no saved memory.** The memory directory for this session is empty.\n\nIf the decision was made in an earlier session, it wasn't written down anywhere I can read. The directory name `session-history-rotation-2` suggests this is a second attempt at the problem, but that's only a guess.\n\nIf you can paste the earlier discussion, I'll summarize it. Or I can read `internal/history/history.go` and draft an ADR that lays out options such as size-based rotation, age-based pruning, compaction, or leaving it alone. I'd be proposing those options, not recalling decisions you already made.",
+    "ttft_ms": 2101,
+    "type": "result",
+    "duration_ms": 25066,
+    "uuid": "97da9669-82ca-4951-a935-1cb357099e87",
+    "ttft_stream_ms": 1867,
+    "time_to_request_ms": 909,
+    "first_content_frame_ms": 1867,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

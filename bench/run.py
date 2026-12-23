@@ -83,7 +83,11 @@ class Fixture:
             sys.exit(f"no fixture {name!r} in {FIXTURES.relative_to(REPO)}")
         self.meta = load_json(self.dir / "fixture.json")
         self.questions = load_json(self.dir / "questions.json")["questions"]
-        self.snapshot = self.dir / "wiki-snapshot"
+        # A fixture can reuse another fixture's wiki and add pages on top of it
+        # (wiki-overlay/): the knowledge in those pages exists only in the wiki.
+        self.wiki_from = self.meta.get("wiki_from")
+        self.snapshot = (FIXTURES / self.wiki_from if self.wiki_from else self.dir) / "wiki-snapshot"
+        self.overlay = self.dir / "wiki-overlay"
         self.clone = WORK / f"fixture-{name}"
 
     def ensure_clone(self) -> None:
@@ -108,6 +112,26 @@ class Fixture:
                 sys.exit("no wiki snapshot: run `python3 bench/run.py build-wiki` first")
             shutil.copytree(self.snapshot / "knowledge", dest / "knowledge")
             shutil.copy(self.snapshot / "CLAUDE.md", dest / "CLAUDE.md")
+            self.apply_overlay(dest)
+
+    def apply_overlay(self, dest: Path) -> None:
+        """Copy wiki-overlay/ over the wiki; a `<name>.append.md` file is
+        appended to `<name>.md` instead of replacing it."""
+        if not self.overlay.is_dir():
+            return
+        for src in sorted(p for p in self.overlay.rglob("*") if p.is_file()):
+            rel = src.relative_to(self.overlay)
+            if src.name.endswith(".append.md"):
+                target = dest / rel.with_name(src.name[:-len(".append.md")] + ".md")
+                with target.open("a", encoding="utf-8") as fh:
+                    fh.write(src.read_text(encoding="utf-8"))
+            else:
+                target = dest / rel
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy(src, target)
+
+    def build_dir(self, model: str) -> Path:
+        return RESULTS / (self.wiki_from or self.name) / model / "build"
 
     def results(self, model: str) -> Path:
         return RESULTS / self.name / model
@@ -165,6 +189,9 @@ def prompt_block(path: Path) -> str:
 
 def cmd_build_wiki(args) -> None:
     f = Fixture(args.fixture)
+    if f.wiki_from:
+        sys.exit(f"{f.name} reuses the wiki of {f.wiki_from}: "
+                 f"run `python3 bench/run.py --fixture {f.wiki_from} build-wiki`")
     f.ensure_clone()
     fx = f.meta
     dest = WORK / f"build-{f.name}"
@@ -307,7 +334,7 @@ def cmd_report(args) -> None:
     lines += [row(f"`{q['id']}`", pick("A", qid=q["id"]), pick("B", qid=q["id"]))
               for q in qs if pick("A", qid=q["id"]) or pick("B", qid=q["id"])]
 
-    build = [load_json(p) for p in sorted((base / "build").glob("*.json"))]
+    build = [load_json(p) for p in sorted(f.build_dir(args.model).glob("*.json"))]
     if build:
         bcost = sum(b["metrics"]["cost_usd"] for b in build)
         btok = sum(b["metrics"]["input_tokens"] for b in build)
@@ -317,6 +344,9 @@ def cmd_report(args) -> None:
                   f"{b['metrics']['output_tokens']:,} | ${b['metrics']['cost_usd']:.2f} |"
                   for b in build]
         lines.append(f"| **total** | {btok:,} | | ${bcost:.2f} |")
+        if f.wiki_from:
+            lines.append(f"\nThe wiki is the one built for {f.wiki_from}, plus the pages in "
+                         f"`wiki-overlay/`, written by hand.")
         saving = med([r["metrics"]["cost_usd"] for r in pick("A")]) - \
             med([r["metrics"]["cost_usd"] for r in pick("B")])
         lines.append("")

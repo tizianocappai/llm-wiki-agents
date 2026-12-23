@@ -1,0 +1,146 @@
+{
+  "id": "session-no-global-cap",
+  "kind": "decision",
+  "cond": "A",
+  "rep": 3,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 46564,
+    "output_tokens": 1601,
+    "cache_read_tokens": 36471,
+    "cost_usd": 0.0550634,
+    "turns": 6,
+    "duration_ms": 14653,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    false,
+    false,
+    false,
+    false
+  ],
+  "score": 0.0,
+  "answer": "There's no global cap because leaving it out was a deliberate design decision. Nothing in the code is missing.\n\n**What the design says**\n- **ADR 0006** (`docs/adr/0006-occurrences-are-dropped-not-queued.md`) covers it directly. It says \"Automations due at the same minute all start: nothing serialises across automations either.\"\n- **The only guard is per automation.** If a run of the same automation is still in flight, the next tick is dropped and recorded as `skipped`. It isn't queued (`internal/runner/runner.go:59-67`). The in-flight set is keyed by automation, so a long nightly job never blocks the morning triage.\n- **README, \"What it isn't\":** \"The scheduler doesn't queue, throttle, stagger or clean up behind your back.\" A global cap would be throttling. Once the cap was hit, you'd have to either queue the extra runs or drop them.\n\n**The reasoning behind it**\n1. **Queuing is rejected.** The ADR's concern is an overnight backlog that all starts at once when the laptop wakes. A queue would also mean the plugin \"quietly disagreeing\" with Herdr, which runs the cron literally.\n2. **Dropping is only acceptable when it's visible.** Per-automation skips are recorded as `skipped`. A global cap would drop runs the same way, and those runs would be ones the user never asked to skip.\n3. **It reports instead of enforcing.** `list` and the wizard warn about overlapping schedules while you can still change the cron (`internal/schedule/schedule.go:190-203`). The plugin tells you about the collision and leaves the fix to you, which is to stagger the crons. `skills/creating-automations/SKILL.md:76` gives the same advice.\n\n**If you want a cap anyway**\nIt would reverse the position in ADR 0006, so it needs a new ADR that supersedes the old one. The main design question is what happens to the excess runs. Dropping them as `skipped` is consistent with the existing model. Queuing is what the ADR argued against. A per-automation opt-in, such as a `max_concurrent` setting that defaults to off, would keep the \"nothing happens that the file doesn't say\" rule intact.\n\nI can sketch that change in `internal/runner/runner.go` if you'd like.",
+  "output": {
+    "duration_api_ms": 14761,
+    "stop_reason": "end_turn",
+    "session_id": "649a638c-b2db-4212-b743-0a1658559141",
+    "total_cost_usd": 0.0550634,
+    "usage": {
+      "input_tokens": 8,
+      "cache_creation_input_tokens": 8867,
+      "cache_read_input_tokens": 36471,
+      "output_tokens": 1580,
+      "output_tokens_details": {
+        "thinking_tokens": 21
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 8867,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 750,
+          "cache_read_input_tokens": 12057,
+          "cache_creation_input_tokens": 2148,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 2148
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1218,
+        "outputTokens": 21,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.0001323,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 8,
+        "outputTokens": 1580,
+        "cacheReadInputTokens": 36471,
+        "cacheCreationInputTokens": 8867,
+        "webSearchRequests": 0,
+        "costUSD": 0.0549311,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 21,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 8867,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 6,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "There's no global cap because leaving it out was a deliberate design decision. Nothing in the code is missing.\n\n**What the design says**\n- **ADR 0006** (`docs/adr/0006-occurrences-are-dropped-not-queued.md`) covers it directly. It says \"Automations due at the same minute all start: nothing serialises across automations either.\"\n- **The only guard is per automation.** If a run of the same automation is still in flight, the next tick is dropped and recorded as `skipped`. It isn't queued (`internal/runner/runner.go:59-67`). The in-flight set is keyed by automation, so a long nightly job never blocks the morning triage.\n- **README, \"What it isn't\":** \"The scheduler doesn't queue, throttle, stagger or clean up behind your back.\" A global cap would be throttling. Once the cap was hit, you'd have to either queue the extra runs or drop them.\n\n**The reasoning behind it**\n1. **Queuing is rejected.** The ADR's concern is an overnight backlog that all starts at once when the laptop wakes. A queue would also mean the plugin \"quietly disagreeing\" with Herdr, which runs the cron literally.\n2. **Dropping is only acceptable when it's visible.** Per-automation skips are recorded as `skipped`. A global cap would drop runs the same way, and those runs would be ones the user never asked to skip.\n3. **It reports instead of enforcing.** `list` and the wizard warn about overlapping schedules while you can still change the cron (`internal/schedule/schedule.go:190-203`). The plugin tells you about the collision and leaves the fix to you, which is to stagger the crons. `skills/creating-automations/SKILL.md:76` gives the same advice.\n\n**If you want a cap anyway**\nIt would reverse the position in ADR 0006, so it needs a new ADR that supersedes the old one. The main design question is what happens to the excess runs. Dropping them as `skipped` is consistent with the existing model. Queuing is what the ADR argued against. A per-automation opt-in, such as a `max_concurrent` setting that defaults to off, would keep the \"nothing happens that the file doesn't say\" rule intact.\n\nI can sketch that change in `internal/runner/runner.go` if you'd like.",
+    "ttft_ms": 1759,
+    "type": "result",
+    "duration_ms": 14653,
+    "uuid": "acc92944-7c84-425f-86c0-a80dd83dafa2",
+    "ttft_stream_ms": 1561,
+    "time_to_request_ms": 446,
+    "first_content_frame_ms": 1561,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

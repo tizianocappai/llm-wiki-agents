@@ -1,0 +1,146 @@
+{
+  "id": "session-config-split",
+  "kind": "decision",
+  "cond": "A",
+  "rep": 2,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 42361,
+    "output_tokens": 1546,
+    "cache_read_tokens": 25601,
+    "cost_usd": 0.0800487,
+    "turns": 5,
+    "duration_ms": 13368,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    false,
+    false,
+    true,
+    false
+  ],
+  "score": 0.25,
+  "answer": "**Not today.** Nothing in the plugin supports it. I found no ADR that forbids it, so it's a missing feature, not a design rule. I grepped the ADRs for this and didn't read each one in full.\n\n**Why it doesn't work now**\n- **One hardcoded path.** `config.Path()` returns `<config dir>/automations.yaml` (`internal/config/config.go:328`). `Load()` reads only that file, and nothing includes or globs other files. Extra `*.yaml` files in the config dir are ignored.\n- **Writes assume one file.** `Save()` marshals the whole config back to that path. `internal/config/edit.go:268` does the same for comment-preserving edits, using a temp file and a rename onto `automations.yaml`. The wizard's `add`, the board's pause and edit keys, and the daemon's per-tick reload all go through these.\n- **Diagnostics assume one file.** `Automation.Line` and `Diagnostic` carry a line number but no filename. `Diagnostic.String()` prints `automations.yaml:<line>` using `Path()`. The board's `e` key opens that one file at that line.\n- **Some settings are global.** `backend:` and `paused:` are top-level keys that apply to every automation. In a per-repo layout, each file could set a different `backend`, or none. The duplicate-name check is also file-wide.\n\n**What it would take**\n1. Make `Load` read `automations.yaml` plus `automations.d/*.yaml`, or one file per repo. Keep `backend` and `paused` in the main file only.\n2. Add a `File` field to `Automation` and `Diagnostic`, so errors and `e` point at the right file.\n3. Make `Save` and the edit functions write back to the file each entry came from. `add` would need a rule for choosing the target file, for example by repo.\n4. Keep the duplicate-name check across all files.\n\nSteps 2 and 3 are the real work. Step 1 alone would let you hand-write split files, but the plugin would then refuse or mishandle edits made through the UI.\n\n**Workaround today:** keep per-repo files in your own dotfiles and concatenate them into `automations.yaml` with a script. That is one-way, though. Anything the wizard or board writes would be overwritten the next time you regenerate.\n\nI can sketch the `automations.d/` change if you want it.",
+  "output": {
+    "duration_api_ms": 13501,
+    "stop_reason": "end_turn",
+    "session_id": "99e06443-0c41-4ccc-aed5-dc4025cc4277",
+    "total_cost_usd": 0.0800487,
+    "usage": {
+      "input_tokens": 6,
+      "cache_creation_input_tokens": 15533,
+      "cache_read_input_tokens": 25601,
+      "output_tokens": 1521,
+      "output_tokens_details": {
+        "thinking_tokens": 257
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 15533,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 1030,
+          "cache_read_input_tokens": 11292,
+          "cache_creation_input_tokens": 9579,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 9579
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1221,
+        "outputTokens": 25,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.00013460000000000002,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 6,
+        "outputTokens": 1521,
+        "cacheReadInputTokens": 25601,
+        "cacheCreationInputTokens": 15533,
+        "webSearchRequests": 0,
+        "costUSD": 0.07991410000000002,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 257,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 15533,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 5,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "**Not today.** Nothing in the plugin supports it. I found no ADR that forbids it, so it's a missing feature, not a design rule. I grepped the ADRs for this and didn't read each one in full.\n\n**Why it doesn't work now**\n- **One hardcoded path.** `config.Path()` returns `<config dir>/automations.yaml` (`internal/config/config.go:328`). `Load()` reads only that file, and nothing includes or globs other files. Extra `*.yaml` files in the config dir are ignored.\n- **Writes assume one file.** `Save()` marshals the whole config back to that path. `internal/config/edit.go:268` does the same for comment-preserving edits, using a temp file and a rename onto `automations.yaml`. The wizard's `add`, the board's pause and edit keys, and the daemon's per-tick reload all go through these.\n- **Diagnostics assume one file.** `Automation.Line` and `Diagnostic` carry a line number but no filename. `Diagnostic.String()` prints `automations.yaml:<line>` using `Path()`. The board's `e` key opens that one file at that line.\n- **Some settings are global.** `backend:` and `paused:` are top-level keys that apply to every automation. In a per-repo layout, each file could set a different `backend`, or none. The duplicate-name check is also file-wide.\n\n**What it would take**\n1. Make `Load` read `automations.yaml` plus `automations.d/*.yaml`, or one file per repo. Keep `backend` and `paused` in the main file only.\n2. Add a `File` field to `Automation` and `Diagnostic`, so errors and `e` point at the right file.\n3. Make `Save` and the edit functions write back to the file each entry came from. `add` would need a rule for choosing the target file, for example by repo.\n4. Keep the duplicate-name check across all files.\n\nSteps 2 and 3 are the real work. Step 1 alone would let you hand-write split files, but the plugin would then refuse or mishandle edits made through the UI.\n\n**Workaround today:** keep per-repo files in your own dotfiles and concatenate them into `automations.yaml` with a script. That is one-way, though. Anything the wizard or board writes would be overwritten the next time you regenerate.\n\nI can sketch the `automations.d/` change if you want it.",
+    "ttft_ms": 1440,
+    "type": "result",
+    "duration_ms": 13368,
+    "uuid": "6f712b25-b0a2-4229-a0cb-7d92d02af190",
+    "ttft_stream_ms": 1182,
+    "time_to_request_ms": 481,
+    "first_content_frame_ms": 1182,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

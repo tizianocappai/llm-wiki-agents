@@ -1,0 +1,146 @@
+{
+  "id": "session-v1-criteria",
+  "kind": "decision",
+  "cond": "B",
+  "rep": 2,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 47312,
+    "output_tokens": 1126,
+    "cache_read_tokens": 32692,
+    "cost_usd": 0.06806469999999999,
+    "turns": 4,
+    "duration_ms": 9530,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    true,
+    true,
+    true
+  ],
+  "score": 1.0,
+  "answer": "According to the wiki's [v1.0 criteria decision](knowledge/wiki/decisions/2026-12-02-v1-criteria.md), accepted 2026-12-02 and decided by the user, v1.0 ships when all three of these are true:\n\n1. **The `automations.yaml` schema is frozen.** No key is renamed or removed. Only new optional keys are allowed.\n2. **The hc backend passes the Linux CI job on 30 consecutive days.**\n3. **There is no open P1 bug.**\n\n- **Key renames:** any rename has to happen before v1.0.\n- **Rejected options:** a release date, because it says nothing about stability, and a complete feature list, because there is no fixed one.\n- **Where the project is now:** v0.15.0, per [the codebase source](knowledge/wiki/sources/codebase-dbb3e7d.md).\n- **Related decision:** [One automations.yaml, no include](knowledge/wiki/decisions/2026-12-09-one-config-file.md) says to revisit the per-repo config request after v1.0 if more than five users ask.\n\n**Fixture note:** the decision page says it is a benchmark fixture. It was invented for `bench/fixtures/herdr-automations-decisions`, and nothing in the herdr-automations repository records it. Treat it as a test fixture, not a real project decision.\n\n**[not in wiki]:** the current status of each criterion. That covers whether the schema is frozen yet, how many consecutive green days the hc Linux job has, and whether any P1 is open. I didn't read the code or CI for this, because the wiki has no page on it. Checking would mean looking at `.github/workflows/ci.yml` run history and the issue tracker. Say so if you want me to.\n\nThis answer wasn't filed. I can save it as a synthesis in `wiki/syntheses/`, but it only restates one decision page, so I don't think it's worth filing.",
+  "output": {
+    "duration_api_ms": 9417,
+    "stop_reason": "end_turn",
+    "session_id": "0d9b56ed-6abf-4682-80a2-d51cfed7d035",
+    "total_cost_usd": 0.06806469999999999,
+    "usage": {
+      "input_tokens": 8,
+      "cache_creation_input_tokens": 13397,
+      "cache_read_input_tokens": 32692,
+      "output_tokens": 1106,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 13397,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 630,
+          "cache_read_input_tokens": 18053,
+          "cache_creation_input_tokens": 682,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 682
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1215,
+        "outputTokens": 20,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.0001315,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 8,
+        "outputTokens": 1106,
+        "cacheReadInputTokens": 32692,
+        "cacheCreationInputTokens": 13397,
+        "webSearchRequests": 0,
+        "costUSD": 0.0679332,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 13397,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 4,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "According to the wiki's [v1.0 criteria decision](knowledge/wiki/decisions/2026-12-02-v1-criteria.md), accepted 2026-12-02 and decided by the user, v1.0 ships when all three of these are true:\n\n1. **The `automations.yaml` schema is frozen.** No key is renamed or removed. Only new optional keys are allowed.\n2. **The hc backend passes the Linux CI job on 30 consecutive days.**\n3. **There is no open P1 bug.**\n\n- **Key renames:** any rename has to happen before v1.0.\n- **Rejected options:** a release date, because it says nothing about stability, and a complete feature list, because there is no fixed one.\n- **Where the project is now:** v0.15.0, per [the codebase source](knowledge/wiki/sources/codebase-dbb3e7d.md).\n- **Related decision:** [One automations.yaml, no include](knowledge/wiki/decisions/2026-12-09-one-config-file.md) says to revisit the per-repo config request after v1.0 if more than five users ask.\n\n**Fixture note:** the decision page says it is a benchmark fixture. It was invented for `bench/fixtures/herdr-automations-decisions`, and nothing in the herdr-automations repository records it. Treat it as a test fixture, not a real project decision.\n\n**[not in wiki]:** the current status of each criterion. That covers whether the schema is frozen yet, how many consecutive green days the hc Linux job has, and whether any P1 is open. I didn't read the code or CI for this, because the wiki has no page on it. Checking would mean looking at `.github/workflows/ci.yml` run history and the issue tracker. Say so if you want me to.\n\nThis answer wasn't filed. I can save it as a synthesis in `wiki/syntheses/`, but it only restates one decision page, so I don't think it's worth filing.",
+    "ttft_ms": 2546,
+    "type": "result",
+    "duration_ms": 9530,
+    "uuid": "ddba5806-218c-4f1a-9231-a8f6160ace60",
+    "ttft_stream_ms": 1979,
+    "time_to_request_ms": 535,
+    "first_content_frame_ms": 1980,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

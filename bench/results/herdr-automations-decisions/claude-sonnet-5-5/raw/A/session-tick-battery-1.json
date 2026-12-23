@@ -1,0 +1,146 @@
+{
+  "id": "session-tick-battery",
+  "kind": "decision",
+  "cond": "A",
+  "rep": 1,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 34596,
+    "output_tokens": 1113,
+    "cache_read_tokens": 25978,
+    "cost_usd": 0.0432527,
+    "turns": 4,
+    "duration_ms": 9871,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    false,
+    false,
+    false,
+    true
+  ],
+  "score": 0.25,
+  "answer": "The repo doesn't record why 30 seconds was chosen over 10. It only records why the daemon ticks at all.\n\n**What the code says**\n- `internal/daemon/daemon.go:30-32` sets `tickInterval = 30 * time.Second`. The comment reads: \"Short enough that a run resumes within a minute of the machine waking up.\"\n- `docs/adr/0002-wall-clock-not-timers.md` explains why the daemon polls instead of arming timers. macOS suspends the monotonic clock during sleep, so a timer set for 9am Monday can fire late or never. The daemon compares `time.Now()` to the last recorded occurrence on every tick. The ADR lists \"a run resumes within one tick of the machine waking\" as a consequence.\n\n**What that implies for 30s vs 10s**\n- Cron schedules resolve to the minute. With a 30s tick, a run starts at most about 30s after its scheduled time, and after a wake it starts within about 30s. That meets the \"within a minute\" goal in the comment. A 10s tick would only trim that delay.\n- Each tick re-reads `automations.yaml`, so a shorter interval means more disk reads and more work for the same result. The README's \"picks up edits within 30 seconds\" is a direct consequence of the interval.\n- The app (`app/mods/automations/main.js:66`) also refreshes every 30s. The two are separate timers, so they may just share a convention.\n\n**What's not documented**\n- I found no benchmark, issue or ADR comparing 10s with 30s. The choice looks like a \"fast enough, cheap enough\" default.\n- Several places hardcode 30s: the README, the CHANGELOG (line 81), the comments at `daemon.go:192` and `daemon_test.go:39`, and `reexec_windows_test.go:32`, which waits one `tickInterval`. Changing the constant would need those updated.\n\n`git log -S'tickInterval'` might show whether the original commit message gives a reason. I can run it if you want.",
+  "output": {
+    "duration_api_ms": 9799,
+    "stop_reason": "end_turn",
+    "session_id": "a699148d-4aa3-4df6-87d0-58bdde0bfc94",
+    "total_cost_usd": 0.0432527,
+    "usage": {
+      "input_tokens": 6,
+      "cache_creation_input_tokens": 7388,
+      "cache_read_input_tokens": 25978,
+      "output_tokens": 1096,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 7388,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 658,
+          "cache_read_input_tokens": 11659,
+          "cache_creation_input_tokens": 1067,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 1067
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1224,
+        "outputTokens": 17,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.0001309,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 6,
+        "outputTokens": 1096,
+        "cacheReadInputTokens": 25978,
+        "cacheCreationInputTokens": 7388,
+        "webSearchRequests": 0,
+        "costUSD": 0.0431218,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 7388,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 4,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "The repo doesn't record why 30 seconds was chosen over 10. It only records why the daemon ticks at all.\n\n**What the code says**\n- `internal/daemon/daemon.go:30-32` sets `tickInterval = 30 * time.Second`. The comment reads: \"Short enough that a run resumes within a minute of the machine waking up.\"\n- `docs/adr/0002-wall-clock-not-timers.md` explains why the daemon polls instead of arming timers. macOS suspends the monotonic clock during sleep, so a timer set for 9am Monday can fire late or never. The daemon compares `time.Now()` to the last recorded occurrence on every tick. The ADR lists \"a run resumes within one tick of the machine waking\" as a consequence.\n\n**What that implies for 30s vs 10s**\n- Cron schedules resolve to the minute. With a 30s tick, a run starts at most about 30s after its scheduled time, and after a wake it starts within about 30s. That meets the \"within a minute\" goal in the comment. A 10s tick would only trim that delay.\n- Each tick re-reads `automations.yaml`, so a shorter interval means more disk reads and more work for the same result. The README's \"picks up edits within 30 seconds\" is a direct consequence of the interval.\n- The app (`app/mods/automations/main.js:66`) also refreshes every 30s. The two are separate timers, so they may just share a convention.\n\n**What's not documented**\n- I found no benchmark, issue or ADR comparing 10s with 30s. The choice looks like a \"fast enough, cheap enough\" default.\n- Several places hardcode 30s: the README, the CHANGELOG (line 81), the comments at `daemon.go:192` and `daemon_test.go:39`, and `reexec_windows_test.go:32`, which waits one `tickInterval`. Changing the constant would need those updated.\n\n`git log -S'tickInterval'` might show whether the original commit message gives a reason. I can run it if you want.",
+    "ttft_ms": 1852,
+    "type": "result",
+    "duration_ms": 9871,
+    "uuid": "a3c29bd8-4151-41ff-bb3a-9db5c95de30b",
+    "ttft_stream_ms": 1185,
+    "time_to_request_ms": 513,
+    "first_content_frame_ms": 1185,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

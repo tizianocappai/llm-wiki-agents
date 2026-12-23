@@ -1,0 +1,146 @@
+{
+  "id": "session-config-split",
+  "kind": "decision",
+  "cond": "A",
+  "rep": 3,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 51085,
+    "output_tokens": 1497,
+    "cache_read_tokens": 40191,
+    "cost_usd": 0.057549699999999995,
+    "turns": 6,
+    "duration_ms": 14719,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    false,
+    false,
+    false,
+    false
+  ],
+  "score": 0.0,
+  "answer": "**Not today.** The plugin reads exactly one file, and nothing in it supports splitting.\n\n- **Hard-coded path.** `Path()` returns `<config dir>/automations.yaml` (`internal/config/config.go:328`). `Load()` reads only that path, with a single `os.ReadFile` (`config.go:336`). The code has no include, glob, or directory-scan mechanism.\n- **Single source of truth.** The package comment at `config.go:1` says this file is the single source of truth. The wizard, the board, the daemon and the CLI all read or rewrite it.\n- **Writers assume one file.** `internal/config/edit.go` edits entries in place so the file's comments survive. It reads `Path()` (`edit.go:121`) and renames a temp file over `automations.yaml` (`edit.go:268`). Adding, pausing or deleting an automation from the board or CLI would need a way to find which file holds the entry.\n- **Line numbers.** `Automation.Line` and the diagnostics (`automations.yaml:3`) assume one file. The board's `e` key opens `$EDITOR` at that line. Both would also need a filename.\n- **Top-level settings.** `backend:` and `paused:` are global, at the top of the file. With split files you would have to decide which file owns them, or what happens when they conflict.\n\nI found no ADR that rules out splitting. It just isn't built.\n\n**Workarounds today:**\n- Keep one file, and use YAML comments or sections to group entries by repo.\n- Generate `automations.yaml` from per-repo files with a small script (`cat`, or `yq` to merge). Treat the generated file as read-only. The board's edit actions would write to it and your next merge would overwrite those edits.\n\n**If you want it built.** The smallest design is an optional `automations.d/*.yaml` directory loaded after the main file. Each file would contain only `automations:`, and `backend` and `paused` would stay in the main file. The main cost is the write path in `edit.go`. It would need to remember which file each entry came from, and diagnostics would need the filename. I can sketch that or write an ADR if you like.",
+  "output": {
+    "duration_api_ms": 14113,
+    "stop_reason": "end_turn",
+    "session_id": "9a9e9fb8-638d-45d4-b0b3-420bd5745684",
+    "total_cost_usd": 0.057549699999999995,
+    "usage": {
+      "input_tokens": 8,
+      "cache_creation_input_tokens": 9665,
+      "cache_read_input_tokens": 40191,
+      "output_tokens": 1472,
+      "output_tokens_details": {
+        "thinking_tokens": 25
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 9665,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 699,
+          "cache_read_input_tokens": 14600,
+          "cache_creation_input_tokens": 403,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 403
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1221,
+        "outputTokens": 25,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.00013460000000000002,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 8,
+        "outputTokens": 1472,
+        "cacheReadInputTokens": 40191,
+        "cacheCreationInputTokens": 9665,
+        "webSearchRequests": 0,
+        "costUSD": 0.0574151,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 25,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 9665,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 6,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "**Not today.** The plugin reads exactly one file, and nothing in it supports splitting.\n\n- **Hard-coded path.** `Path()` returns `<config dir>/automations.yaml` (`internal/config/config.go:328`). `Load()` reads only that path, with a single `os.ReadFile` (`config.go:336`). The code has no include, glob, or directory-scan mechanism.\n- **Single source of truth.** The package comment at `config.go:1` says this file is the single source of truth. The wizard, the board, the daemon and the CLI all read or rewrite it.\n- **Writers assume one file.** `internal/config/edit.go` edits entries in place so the file's comments survive. It reads `Path()` (`edit.go:121`) and renames a temp file over `automations.yaml` (`edit.go:268`). Adding, pausing or deleting an automation from the board or CLI would need a way to find which file holds the entry.\n- **Line numbers.** `Automation.Line` and the diagnostics (`automations.yaml:3`) assume one file. The board's `e` key opens `$EDITOR` at that line. Both would also need a filename.\n- **Top-level settings.** `backend:` and `paused:` are global, at the top of the file. With split files you would have to decide which file owns them, or what happens when they conflict.\n\nI found no ADR that rules out splitting. It just isn't built.\n\n**Workarounds today:**\n- Keep one file, and use YAML comments or sections to group entries by repo.\n- Generate `automations.yaml` from per-repo files with a small script (`cat`, or `yq` to merge). Treat the generated file as read-only. The board's edit actions would write to it and your next merge would overwrite those edits.\n\n**If you want it built.** The smallest design is an optional `automations.d/*.yaml` directory loaded after the main file. Each file would contain only `automations:`, and `backend` and `paused` would stay in the main file. The main cost is the write path in `edit.go`. It would need to remember which file each entry came from, and diagnostics would need the filename. I can sketch that or write an ADR if you like.",
+    "ttft_ms": 2029,
+    "type": "result",
+    "duration_ms": 14719,
+    "uuid": "2bf8edaa-b5db-4283-989f-133ed3d0d9bb",
+    "ttft_stream_ms": 1752,
+    "time_to_request_ms": 1061,
+    "first_content_frame_ms": 1752,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

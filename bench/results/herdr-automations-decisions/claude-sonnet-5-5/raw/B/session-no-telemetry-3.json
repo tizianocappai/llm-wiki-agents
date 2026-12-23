@@ -1,0 +1,146 @@
+{
+  "id": "session-no-telemetry",
+  "kind": "decision",
+  "cond": "B",
+  "rep": 3,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 45519,
+    "output_tokens": 1175,
+    "cache_read_tokens": 31527,
+    "cost_usd": 0.0658967,
+    "turns": 5,
+    "duration_ms": 8996,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    true,
+    true,
+    true
+  ],
+  "score": 1.0,
+  "answer": "Yes, we considered it and rejected it. The decision was made on 2026-11-12 and its status is accepted, decided by the user ([No telemetry](knowledge/wiki/decisions/2026-11-12-no-telemetry.md), from [session 2026-11-12](knowledge/wiki/sources/session-2026-11-12-history-and-privacy.md)).\n\n**The question:** would usage data, such as which agents run and how often runs fail, help decide what to build next?\n\n**Options rejected:**\n- **Opt-in telemetry through PostHog.** The tool starts unattended agents inside private repos. Automation names and prompts often name private repos and customers, so even opt-in, one leaked field is too many.\n- **Anonymous counters only.** Rejected for the same privacy reason. Also, a counter without context doesn't answer the product questions.\n\n**Decision:** herdr-automations sends nothing off the machine, now or later. When we need data from a user, we ask them to paste the `--json` output of `list` or `history` into an issue.\n\n**Consequence:** product decisions rest on issues and on our own use.\n\nThe decision page and the session page both carry a note saying this decision was invented for the benchmark fixture `bench/fixtures/herdr-automations-decisions`. It isn't a decision of the real herdr-automations project, and nothing in its repository records it. I didn't check the code for telemetry. The wiki marks `code_paths` as empty for this decision, and nothing else in the wiki mentions telemetry.\n\nThis answer has no lasting value beyond the decision page itself, so I haven't offered to file a synthesis. I wrote nothing.",
+  "output": {
+    "duration_api_ms": 9045,
+    "stop_reason": "end_turn",
+    "session_id": "2507085d-3db7-4fb2-afc4-87ff99f0ae35",
+    "total_cost_usd": 0.0658967,
+    "usage": {
+      "input_tokens": 8,
+      "cache_creation_input_tokens": 12759,
+      "cache_read_input_tokens": 31527,
+      "output_tokens": 1156,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 12759,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 537,
+          "cache_read_input_tokens": 16878,
+          "cache_creation_input_tokens": 1219,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 1219
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1225,
+        "outputTokens": 19,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.000132,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 8,
+        "outputTokens": 1156,
+        "cacheReadInputTokens": 31527,
+        "cacheCreationInputTokens": 12759,
+        "webSearchRequests": 0,
+        "costUSD": 0.0657647,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 12759,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 5,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "Yes, we considered it and rejected it. The decision was made on 2026-11-12 and its status is accepted, decided by the user ([No telemetry](knowledge/wiki/decisions/2026-11-12-no-telemetry.md), from [session 2026-11-12](knowledge/wiki/sources/session-2026-11-12-history-and-privacy.md)).\n\n**The question:** would usage data, such as which agents run and how often runs fail, help decide what to build next?\n\n**Options rejected:**\n- **Opt-in telemetry through PostHog.** The tool starts unattended agents inside private repos. Automation names and prompts often name private repos and customers, so even opt-in, one leaked field is too many.\n- **Anonymous counters only.** Rejected for the same privacy reason. Also, a counter without context doesn't answer the product questions.\n\n**Decision:** herdr-automations sends nothing off the machine, now or later. When we need data from a user, we ask them to paste the `--json` output of `list` or `history` into an issue.\n\n**Consequence:** product decisions rest on issues and on our own use.\n\nThe decision page and the session page both carry a note saying this decision was invented for the benchmark fixture `bench/fixtures/herdr-automations-decisions`. It isn't a decision of the real herdr-automations project, and nothing in its repository records it. I didn't check the code for telemetry. The wiki marks `code_paths` as empty for this decision, and nothing else in the wiki mentions telemetry.\n\nThis answer has no lasting value beyond the decision page itself, so I haven't offered to file a synthesis. I wrote nothing.",
+    "ttft_ms": 1997,
+    "type": "result",
+    "duration_ms": 8996,
+    "uuid": "97b08e38-8da7-4c40-ac3e-30ae44959bc4",
+    "ttft_stream_ms": 1435,
+    "time_to_request_ms": 578,
+    "first_content_frame_ms": 1435,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}

@@ -1,0 +1,146 @@
+{
+  "id": "session-config-split",
+  "kind": "decision",
+  "cond": "B",
+  "rep": 1,
+  "model": "claude-sonnet-5-5",
+  "claude": "2.1.352 (Claude Code)",
+  "date": "2026-12-23",
+  "fixture": "dbb3e7d6d0d9e94f698eaf458285db2e1b0f0977",
+  "metrics": {
+    "input_tokens": 55779,
+    "output_tokens": 1158,
+    "cache_read_tokens": 36657,
+    "cost_usd": 0.08673120000000001,
+    "turns": 5,
+    "duration_ms": 9677,
+    "permission_denials": 0,
+    "is_error": false
+  },
+  "facts_hit": [
+    true,
+    true,
+    true,
+    true
+  ],
+  "score": 1.0,
+  "answer": "**No. `automations.yaml` stays a single file.** The project decided this on 2026-12-09 ([decision page](knowledge/wiki/decisions/2026-12-09-one-config-file.md), from [the session source](knowledge/wiki/sources/session-2026-12-09-config-split.md)). The request came from a user with 31 automations across 6 repos. That is the same case you describe.\n\nTwo designs were considered and both were rejected:\n\n- **An `include:` key.** `Save` rewrites the file from its YAML node so that comments survive. With includes, it would have to decide which file an edited entry goes back to. The wizard and the panel would then write into files the user never opened.\n- **A `conf.d/` folder read in name order.** Two files could define an automation with the same name. Which one wins would then depend on the file names.\n\nSo `config.Load` reads one path. The `name` of each entry stays the unique key.\n\n**Workaround:** the decision says you can keep per-repo files yourself and generate the single `automations.yaml` from them with a script. Be careful if you use the wizard or the panel. `Save` edits the generated file, so those edits would not flow back into your per-repo sources.\n\n**Revisit:** after v1.0, if more than five users ask.\n\nThe decision page is marked as an invented benchmark fixture, not a decision of the real herdr-automations project. The wiki is the only place it is recorded, so treat it as the wiki's position. I didn't check the code for this, because the wiki fully covers the question.\n\nI can file this as a note in `wiki/syntheses/` if you want to keep it.",
+  "output": {
+    "duration_api_ms": 9578,
+    "stop_reason": "end_turn",
+    "session_id": "1123bccd-3eeb-45bf-859c-7e1d46c43395",
+    "total_cost_usd": 0.08673120000000001,
+    "usage": {
+      "input_tokens": 8,
+      "cache_creation_input_tokens": 17889,
+      "cache_read_input_tokens": 36657,
+      "output_tokens": 1136,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 17889,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 515,
+          "cache_read_input_tokens": 22021,
+          "cache_creation_input_tokens": 1206,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 1206
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1225,
+        "outputTokens": 22,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.0001335,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-sonnet-5-5": {
+        "inputTokens": 8,
+        "outputTokens": 1136,
+        "cacheReadInputTokens": 36657,
+        "cacheCreationInputTokens": 17889,
+        "webSearchRequests": 0,
+        "costUSD": 0.0865977,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 17889,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 5,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "**No. `automations.yaml` stays a single file.** The project decided this on 2026-12-09 ([decision page](knowledge/wiki/decisions/2026-12-09-one-config-file.md), from [the session source](knowledge/wiki/sources/session-2026-12-09-config-split.md)). The request came from a user with 31 automations across 6 repos. That is the same case you describe.\n\nTwo designs were considered and both were rejected:\n\n- **An `include:` key.** `Save` rewrites the file from its YAML node so that comments survive. With includes, it would have to decide which file an edited entry goes back to. The wizard and the panel would then write into files the user never opened.\n- **A `conf.d/` folder read in name order.** Two files could define an automation with the same name. Which one wins would then depend on the file names.\n\nSo `config.Load` reads one path. The `name` of each entry stays the unique key.\n\n**Workaround:** the decision says you can keep per-repo files yourself and generate the single `automations.yaml` from them with a script. Be careful if you use the wizard or the panel. `Save` edits the generated file, so those edits would not flow back into your per-repo sources.\n\n**Revisit:** after v1.0, if more than five users ask.\n\nThe decision page is marked as an invented benchmark fixture, not a decision of the real herdr-automations project. The wiki is the only place it is recorded, so treat it as the wiki's position. I didn't check the code for this, because the wiki fully covers the question.\n\nI can file this as a note in `wiki/syntheses/` if you want to keep it.",
+    "ttft_ms": 2237,
+    "type": "result",
+    "duration_ms": 9677,
+    "uuid": "8a9a0537-1c08-4173-ba56-fcc85ccc37a1",
+    "ttft_stream_ms": 1537,
+    "time_to_request_ms": 658,
+    "first_content_frame_ms": 1537,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2027-01-19T20:08:26.351Z"
+  }
+}
