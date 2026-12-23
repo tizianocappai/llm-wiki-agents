@@ -17,7 +17,7 @@ This task is READ-ONLY.
    - C. Empty repo: no commits, or only files such as .gitignore and LICENSE.
    Tell me the state in one line.
 2. Collect the data for the examples:
-   - A: read [WIKI_DIR]/AGENTS.md, [WIKI_DIR]/wiki/index.md and the last 5 log entries (`grep "^## \[" [WIKI_DIR]/wiki/log.md | tail -5`). List the files in raw/ (not .gitkeep, not raw/assets/). Mark each one that has no matching wiki/sources/<slug>.md as "not ingested". Find the date of the last lint entry (`grep "^## \[.*\] lint |" [WIKI_DIR]/wiki/log.md | tail -1`) and check whether the log has a bootstrap entry.
+   - A: read [WIKI_DIR]/AGENTS.md, [WIKI_DIR]/wiki/index.md and the last 5 log entries (`grep "^## \[" [WIKI_DIR]/wiki/log.md | tail -5`). List the files in raw/ (not .gitkeep, not raw/assets/). Mark each one that has no matching wiki/sources/<slug>.md as "not ingested". Find the date of the last lint entry (`grep "^## \[.*\] lint |" [WIKI_DIR]/wiki/log.md | tail -1`) and check whether the log has a bootstrap entry. Check whether the schema has a DIAGRAM workflow.
    - B: list the project files with `git ls-files`. Pick real files for the examples: README, docs/, ADRs, specs, main source folders. If the repo has no commits yet, say that bootstrap needs a first commit.
    - C: read nothing. Use generic examples and mark each one "(example)".
 3. Show one table with these columns: Command | When to use it | What it produces | Example. One row per command, in this order:
@@ -32,7 +32,7 @@ This task is READ-ONLY.
    - wiki diagram: to see how the pages connect, or to find a page and its neighbours. Produces [WIKI_DIR]/diagram.html, an interactive map of the pages that opens offline in a browser. Changes no wiki page.
    - wiki help: to see this table again. Read-only.
    Write the Example column as follows:
-   - A: ingest uses a real file in raw/, preferably one not ingested yet. query asks a plausible question about a topic in index.md. lint and doctor use a real page or folder as scope only where it helps. Mark setup as "done", bootstrap as "done" if the log has a bootstrap entry, and decision capture as "done" if the schema has a "Decision capture" section. If the schema has triggers that are not in this list, add a row for each one, with the description from the schema.
+   - A: ingest uses a real file in raw/, preferably one not ingested yet. query asks a plausible question about a topic in index.md. lint and doctor use a real page or folder as scope only where it helps. Mark setup as "done", bootstrap as "done" if the log has a bootstrap entry, and decision capture as "done" if the schema has a "Decision capture" section. If the schema has no DIAGRAM workflow, the example for wiki diagram is "run update first". If the schema has triggers that are not in this list, add a row for each one, with the description from the schema.
    - B: ingest uses a real document from the repo, and says that it goes into raw/ first. query asks about a real module or folder.
    - C: generic examples, such as `wiki ingest knowledge/raw/meeting-notes.md` (example).
    For setup, bootstrap, update and decision capture, the example is the request in plain words, such as "set up an LLM Wiki", or the prompt file to paste.
